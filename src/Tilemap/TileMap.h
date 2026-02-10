@@ -21,11 +21,16 @@ class TileMap {
 public:
     TileMap(int width, int height);
 
+    bool load_tileset(const std::string &path, float source_size);
+
     TileData* getTile(int x, int y);
     void setTile(int x, int y, int background_id);
 
     bool in_bounds(int x, int y) const;
-    sf::Vector2i worldToGrid(sf::Vector2f world_pos) const;
+
+    static sf::Vector2i worldToGrid(sf::Vector2f world_pos);
+
+    void render_grid(sf::RenderTarget& target, sf::RenderStates states) const;
 
     // Debug
     static float get_tile_size() { return TILE_SIZE;}
@@ -36,8 +41,12 @@ private:
     int m_width;
     int m_height;
     static constexpr float TILE_SIZE = 64.0f;
+    float m_source_tile_size;
 
     std::vector<TileData> m_grid;
+
+    sf::Texture m_tileset;
+    sf::VertexArray m_vertices;
 
 
 };

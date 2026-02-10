@@ -19,7 +19,7 @@ private:
 	sf::RenderWindow& window;
 
 	TileMap tilemap;
-	static constexpr int WORLD_SIZE = 8;
+	static constexpr int WORLD_SIZE = 32;
 
 
 
