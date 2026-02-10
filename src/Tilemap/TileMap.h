@@ -22,15 +22,20 @@ public:
     TileMap(int width, int height);
 
     TileData* getTile(int x, int y);
+    void setTile(int x, int y, int background_id);
+
     bool in_bounds(int x, int y) const;
     sf::Vector2i worldToGrid(sf::Vector2f world_pos) const;
+
+    // Debug
+    static float get_tile_size() { return TILE_SIZE;}
 
 
 // Vars
 private:
     int m_width;
     int m_height;
-    constexpr float TILE_SIZE = 32.0f;
+    static constexpr float TILE_SIZE = 64.0f;
 
     std::vector<TileData> m_grid;
 

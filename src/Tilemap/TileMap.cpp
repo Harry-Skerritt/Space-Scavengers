@@ -22,6 +22,12 @@ TileData *TileMap::getTile(const int x, const int y) {
     return nullptr;
 }
 
+void TileMap::setTile(const int x, const int y, const int background_id) {
+    if (!in_bounds(x, y)) return;
+    m_grid[x + y * m_width].background_id = background_id;
+}
+
+
 sf::Vector2i TileMap::worldToGrid(const sf::Vector2f world_pos) const {
     return sf::Vector2i(
         static_cast<int>(world_pos.x / TILE_SIZE),
