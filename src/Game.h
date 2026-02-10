@@ -4,17 +4,23 @@
 
 #include <SFML/Graphics.hpp>
 
+#include "Tilemap/TileMap.h"
+
 class Game
 {
-	public:
-		Game(sf::RenderWindow& window);
-		~Game();
-		bool init();
-		void update(float dt);
-		void render();
+public:
+	Game(sf::RenderWindow& window);
+	~Game();
+	bool init();
+	void update(float dt);
+	void render();
 
-	private:
-		sf::RenderWindow& window;
+private:
+	sf::RenderWindow& window;
+
+	TileMap tilemap;
+	static constexpr int WORLD_SIZE = 32;
+
 
 
 };
