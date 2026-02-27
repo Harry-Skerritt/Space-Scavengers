@@ -7,6 +7,8 @@
 
 #include <SFML/Graphics.hpp>
 
+#include "../../GameObjects/Player/Player.h"
+
 #include "../../Managers/StateManager/State.h"
 #include "../../Managers/SharedContext.h"
 
@@ -35,6 +37,9 @@ public:
 // Vars
 private:
     SharedContext* m_context;
+
+    // Player
+    Player player;
 
     // World & Tile Map
     TileMap tilemap;

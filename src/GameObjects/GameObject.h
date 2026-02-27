@@ -13,9 +13,9 @@ class GameObject : public sf::Drawable, public sf::Transformable {
 
 // Funcs
 public:
+    virtual ~GameObject() = default;
 
-    virtual ~GameObject();
-
+    virtual void init();
     virtual void update(float dt);
 
 protected:

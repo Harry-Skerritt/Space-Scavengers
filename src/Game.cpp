@@ -18,6 +18,8 @@ bool Game::init()
 	// Load Textures
 	textures.loadTexture("main-tileset", "../Data/Images/kenney_tiny-town/Tilemap/tilemap_packed.png");
 
+	textures.loadTexture("player-idle", "../Data/Images/kenney_tooncharacters1/Robot/Poses/character_robot_idle.png");
+
 	// Create Context
 	shared_context.window = &window;
 	shared_context.textures = &textures;

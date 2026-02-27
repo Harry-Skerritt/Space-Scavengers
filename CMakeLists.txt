@@ -37,6 +37,11 @@ set(SOURCE_FILES
 
         src/States/GameState/GameState.h
         src/States/GameState/GameState.cpp
+
+        src/GameObjects/GameObject.h
+        src/GameObjects/GameObject.cpp
+        src/GameObjects/Player/Player.h
+        src/GameObjects/Player/Player.cpp
 )  # Sets variable SOURCE_FILES to hold names & locations of files that need to be compiled into the application
 add_executable(TopDownSFML ${SOURCE_FILES})  # Names the application and tells compiler which source files to use
 

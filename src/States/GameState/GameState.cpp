@@ -7,7 +7,7 @@
 #include "../../Managers/TextureManager/TextureManager.h"
 
 GameState::GameState(SharedContext* context)
-    : m_context(context), tilemap(WORLD_SIZE, WORLD_SIZE)
+    : m_context(context), tilemap(WORLD_SIZE, WORLD_SIZE), player(context)
 {
     main_tileset.setTexture(
         m_context->textures->getTexture("main-tileset"),{ 16, 16 });
@@ -24,6 +24,9 @@ GameState::GameState(SharedContext* context)
     generator.setFillPercent(0.55f);
     generator.runGeneration(10);
 
+    // Player
+    player.init();
+
 }
 
 
@@ -38,11 +41,15 @@ void GameState::update(float dt) {
         m_camera.move(delta);
         last_mouse_pos = current_mouse_pos;
     }
+
+    player.update(dt);
 }
 
 void GameState::render(sf::RenderWindow &window) {
     window.setView(m_camera);
     tilemap.render_grid(window, sf::RenderStates::Default);
+
+    window.draw(player);
 }
 
 // --- Event Handlers ---
