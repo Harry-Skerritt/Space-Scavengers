@@ -39,7 +39,17 @@ int main()
         {
             // "close requested" event: we close the window
             if (event.type == sf::Event::Closed)
-            window.close();
+                window.close();
+
+            else if (event.type == sf::Event::Resized) {
+                auto new_width  = static_cast<float>(event.size.width);
+                auto new_height = static_cast<float>(event.size.height);
+                game.handleResize(new_width, new_height);
+            }
+
+            else if (event.type == sf::Event::KeyPressed) {
+                game.handleKey(event.key.code, dt);
+            }
         }
 
         //'update' element of the game loop

@@ -1,0 +1,66 @@
+//
+// Created by Harry Skerritt on 10/02/2026.
+//
+
+#ifndef TILEMAP_H
+#define TILEMAP_H
+#pragma once
+
+#include <vector>
+#include <SFML/Graphics.hpp>
+
+#include "../../Types.h"
+#include "../Tileset/Tileset.h"
+
+
+struct TileData {
+    int background_id = -1;
+    int foreground_id = -1;
+    int collectable_id = -1;
+    bool is_solid = false;
+};
+
+class TileMap {
+// Funcs
+public:
+    TileMap(int width, int height);
+
+    bool setTileset(Tileset& tileset, TileLayer layer = TileLayer::Background);
+    [[nodiscard]] bool in_bounds(int x, int y) const;
+    static sf::Vector2i worldToGrid(sf::Vector2f world_pos);
+
+    TileData* getTile(int x, int y);
+    void setTile(int x, int y, int tile_id, TileLayer layer  = TileLayer::Background);
+
+    void render_grid(sf::RenderTarget& target, sf::RenderStates states) const;
+
+    // Debug
+    static float get_tile_size() { return TILE_SIZE;}
+
+    // Getters
+    [[nodiscard]] int getWidth() const { return m_width; }
+    [[nodiscard]] int getHeight() const { return m_height; }
+    [[nodiscard]]  std::vector<TileData> getGrid() const { return m_grid; }
+
+
+
+// Vars
+private:
+    int m_width;
+    int m_height;
+    static constexpr float TILE_SIZE = 64.0f;
+
+    std::vector<TileData> m_grid;
+
+    Tileset* m_background_tileset;
+    Tileset* m_foreground_tileset;
+
+    sf::VertexArray m_background_verts;
+    sf::VertexArray m_foreground_verts;
+
+
+};
+
+
+
+#endif //TILEMAP_H
