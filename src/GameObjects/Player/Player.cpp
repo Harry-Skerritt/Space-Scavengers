@@ -29,6 +29,7 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
         m_sprite.getPosition().x - size.x/2.0f,
         m_sprite.getPosition().y - size.y/2.0f};
 
+    // Debug Bounding Box
     rect.setPosition(pos);
     rect.setFillColor(sf::Color::Transparent);
     rect.setOutlineColor(sf::Color::Red);
