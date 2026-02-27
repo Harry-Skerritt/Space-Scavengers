@@ -4,6 +4,7 @@
 
 #ifndef GAMEOBJECT_H
 #define GAMEOBJECT_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 

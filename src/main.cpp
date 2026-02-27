@@ -39,7 +39,33 @@ int main()
         {
             // "close requested" event: we close the window
             if (event.type == sf::Event::Closed)
-            window.close();
+                window.close();
+
+            else if (event.type == sf::Event::Resized) {
+                auto new_width  = static_cast<float>(event.size.width);
+                auto new_height = static_cast<float>(event.size.height);
+                game.handleResize(new_width, new_height);
+            }
+
+            else if (event.type == sf::Event::KeyPressed) {
+                game.handleKey(event.key.code, dt);
+            }
+
+            // Mouse Events
+            else if (
+                event.type == sf::Event::MouseButtonPressed ||
+                event.type == sf::Event::MouseButtonReleased
+            ) {
+                game.handleMouseButtons(event);
+            }
+
+            else if (event.type == sf::Event::MouseMoved) {
+                game.handleMouseMove(event.mouseMove.x, event.mouseMove.y);
+            }
+
+            else if (event.type == sf::Event::MouseWheelScrolled) {
+                game.handleMouseScrolled(event.mouseWheelScroll.delta);
+            }
         }
 
         //'update' element of the game loop

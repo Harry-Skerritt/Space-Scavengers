@@ -21,8 +21,22 @@ set(SOURCE_FILES
         src/main.cpp
         src/Game.cpp
         src/Game.h
-        src/Tilemap/TileMap.h
-        src/Tilemap/TileMap.cpp
+
+        src/World/Tilemap/TileMap.h
+        src/World/Tilemap/TileMap.cpp
+        src/World/Tileset/Tileset.h
+        src/World/Tileset/Tileset.cpp
+        src/World/Procedural/ProceduralGenerator.h
+        src/World/Procedural/ProceduralGenerator.cpp
+
+        src/Managers/StateManager/State.h
+        src/Managers/StateManager/StateManager.h
+        src/Managers/TextureManager/TextureManager.h
+        src/Managers/TextureManager/TextureManager.cpp
+        src/Managers/SharedContext.h
+
+        src/States/GameState/GameState.h
+        src/States/GameState/GameState.cpp
 )  # Sets variable SOURCE_FILES to hold names & locations of files that need to be compiled into the application
 add_executable(TopDownSFML ${SOURCE_FILES})  # Names the application and tells compiler which source files to use
 

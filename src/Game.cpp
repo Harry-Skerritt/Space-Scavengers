@@ -2,43 +2,82 @@
 #include "Game.h"
 #include <iostream>
 
+#include "States/GameState/GameState.h"
+
+
 Game::Game(sf::RenderWindow& game_window)
-	: window(game_window), tilemap(WORLD_SIZE, WORLD_SIZE)
+	: window(game_window)
 {
 	srand(time(NULL));
-
-	tilemap.load_tileset("/Volumes/Data/Uni/TopDownGame/Data/Images/kenney_tiny-town/Tilemap/tilemap_packed.png", 16.0);
 }
 
-Game::~Game()
-{
-
-}
+Game::~Game() {}
 
 bool Game::init()
 {
-	// Debug - Make grid a checkerboard
-	for (int y = 0; y < WORLD_SIZE; y++) {
-		for (int x = 0; x < WORLD_SIZE; x++) {
-			int val = (x + y) % 4;
-			int tile_id = (val > 2) ? (4 - val) : val;
+	// Load Textures
+	textures.loadTexture("main-tileset", "../Data/Images/kenney_tiny-town/Tilemap/tilemap_packed.png");
 
-			tilemap.setTile(x, y, tile_id);
-		}
-	}
+	// Create Context
+	shared_context.window = &window;
+	shared_context.textures = &textures;
 
+	// Create States
+	state_manager.pushState(std::make_unique<GameState>(&shared_context));
 	return true;
 }
 
 void Game::update(float dt)
 {
+	current_state = state_manager.getCurrentState();
+
+	if (current_state)
+		current_state->update(dt);
 
 }
 
-void Game::render()
-{
-	tilemap.render_grid(window, sf::RenderStates::Default);
+void Game::render() const {
+	if (current_state)
+		current_state->render(window);
+
+	// UI
+	window.setView(window.getDefaultView());
 }
+
+
+// --- Event Handlers ---
+void Game::handleResize(const float width, const float height) const {
+	if (current_state)
+		current_state->handleResize(width, height);
+}
+
+void Game::handleKey(sf::Keyboard::Key key, float dt) const {
+	if (current_state)
+		current_state->handleKey(key, dt);
+}
+
+// Mouse Events
+void Game::handleMouseButtons(const sf::Event& event) const {
+	if (current_state)
+		current_state->handleMouseButtons(event);
+
+}
+
+void Game::handleMouseMove(const int x, const int y) const {
+	if (current_state)
+		current_state->handleMouseMove(x, y);
+
+}
+
+void Game::handleMouseScrolled(float delta) const {
+	if (current_state)
+		current_state->handleMouseScrolled(delta);
+
+}
+
+
+
+
 
 
 

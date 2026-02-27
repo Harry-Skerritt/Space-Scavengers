@@ -1,27 +1,40 @@
 
 #ifndef PLATFORMER_GAME_H
 #define PLATFORMER_GAME_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 
-#include "Tilemap/TileMap.h"
+#include "Managers/SharedContext.h"
+#include "Managers/StateManager/StateManager.h"
+#include "Managers/TextureManager/TextureManager.h"
 
 class Game
 {
+// Funcs
 public:
 	Game(sf::RenderWindow& window);
 	~Game();
 	bool init();
 	void update(float dt);
-	void render();
+	void render() const;
 
+	void handleResize(float width, float height) const;
+
+	void handleKey(sf::Keyboard::Key key, float dt) const;
+	void handleMouseButtons(const sf::Event& event) const;
+	void handleMouseMove(int x, int y) const;
+	void handleMouseScrolled(float delta) const;
+
+// Vars
 private:
 	sf::RenderWindow& window;
 
-	TileMap tilemap;
-	static constexpr int WORLD_SIZE = 32;
+	StateManager state_manager;
+	TextureManager textures;
+	SharedContext shared_context;
 
-
+	State* current_state = nullptr;
 
 };
 
