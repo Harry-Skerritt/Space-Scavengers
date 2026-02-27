@@ -2,6 +2,7 @@
 #include "Game.h"
 #include <iostream>
 
+
 Game::Game(sf::RenderWindow& game_window)
 	: window(game_window), tilemap(WORLD_SIZE, WORLD_SIZE)
 {
@@ -30,9 +31,16 @@ bool Game::init()
 			int val = (x + y) % 4;
 			int tile_id = (val > 2) ? (4 - val) : val;
 
-			tilemap.setTile(x, y, tile_id, TileLayer::Background);
+			//tilemap.setTile(x, y, tile_id, TileLayer::Background);
 		}
 	}
+
+
+	generator.setTilemap(&tilemap);
+	generator.setTiles(0, 25);
+	generator.setFillPercent(0.2f);
+	generator.runGeneration();
+
 
 	return true;
 }
@@ -67,7 +75,9 @@ void Game::handleKey(sf::Keyboard::Key key, float dt) {
 	if (key == sf::Keyboard::D) camera.move(200, 0 * dt);
 
 	if (key == sf::Keyboard::Q) camera.zoom(0.99f);
-	if (key == sf::Keyboard::E) camera.zoom(1.01f);
+	if (key == sf::Keyboard::E) camera.zoom(1.1f);
+
+	if (key == sf::Keyboard::R) generator.runGeneration();
 }
 
 

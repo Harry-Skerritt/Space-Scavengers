@@ -7,6 +7,8 @@
 
 #include "World/Tilemap/TileMap.h"
 #include "World/Tileset/Tileset.h"
+#include "World/Procedural/ProceduralGenerator.h"
+
 #include "Types.h"
 
 class Game
@@ -29,6 +31,8 @@ private:
 	TileMap tilemap;
 	static constexpr int WORLD_SIZE = 100;
 	Tileset main_tileset;
+
+	ProceduralGenerator generator;
 
 
 

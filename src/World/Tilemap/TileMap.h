@@ -37,6 +37,11 @@ public:
     // Debug
     static float get_tile_size() { return TILE_SIZE;}
 
+    // Getters
+    [[nodiscard]] int getWidth() const { return m_width; }
+    [[nodiscard]] int getHeight() const { return m_height; }
+
+
 
 // Vars
 private:
