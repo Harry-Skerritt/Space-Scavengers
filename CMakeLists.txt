@@ -23,6 +23,8 @@ set(SOURCE_FILES
         src/Game.h
         src/Tilemap/TileMap.h
         src/Tilemap/TileMap.cpp
+        src/Tileset/Tileset.h
+        src/Tileset/Tileset.cpp
 )  # Sets variable SOURCE_FILES to hold names & locations of files that need to be compiled into the application
 add_executable(TopDownSFML ${SOURCE_FILES})  # Names the application and tells compiler which source files to use
 

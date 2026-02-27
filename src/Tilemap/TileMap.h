@@ -4,9 +4,13 @@
 
 #ifndef TILEMAP_H
 #define TILEMAP_H
+#pragma once
 
 #include <vector>
 #include <SFML/Graphics.hpp>
+
+#include "../Types.h"
+#include "../Tileset/Tileset.h"
 
 
 struct TileData {
@@ -21,14 +25,12 @@ class TileMap {
 public:
     TileMap(int width, int height);
 
-    bool load_tileset(const std::string &path, float source_size);
+    bool setTileset(Tileset& tileset, TileLayer layer = TileLayer::Background);
+    [[nodiscard]] bool in_bounds(int x, int y) const;
+    static sf::Vector2i worldToGrid(sf::Vector2f world_pos);
 
     TileData* getTile(int x, int y);
-    void setTile(int x, int y, int background_id);
-
-    bool in_bounds(int x, int y) const;
-
-    static sf::Vector2i worldToGrid(sf::Vector2f world_pos);
+    void setTile(int x, int y, int tile_id, TileLayer layer  = TileLayer::Background);
 
     void render_grid(sf::RenderTarget& target, sf::RenderStates states) const;
 
@@ -41,12 +43,14 @@ private:
     int m_width;
     int m_height;
     static constexpr float TILE_SIZE = 64.0f;
-    float m_source_tile_size;
 
     std::vector<TileData> m_grid;
 
-    sf::Texture m_tileset;
-    sf::VertexArray m_vertices;
+    Tileset* m_background_tileset;
+    Tileset* m_foreground_tileset;
+
+    sf::VertexArray m_background_verts;
+    sf::VertexArray m_foreground_verts;
 
 
 };
