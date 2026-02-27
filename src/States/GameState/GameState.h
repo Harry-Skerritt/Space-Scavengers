@@ -51,6 +51,7 @@ private:
     sf::Vector2i last_hovered_tile = {-1, -1};
     bool is_camera_panning = false;
     sf::Vector2i last_mouse_pos;
+
 };
 
 

@@ -11,6 +11,7 @@ int main()
     // create window and set up
     sf::RenderWindow window(sf::VideoMode(1080, 720), "Top Down Game");
     window.setFramerateLimit(60);
+    window.requestFocus();
 
     //initialise an instance of the game class
     Game game(window);

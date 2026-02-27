@@ -28,6 +28,8 @@ public:
     bool isVisible() const { return is_visible; }
     void setVisible(const bool visible) { is_visible = visible; }
 
+    void setTexture(sf::Texture* texture);
+
 
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
@@ -39,6 +41,7 @@ protected:
     sf::Vector2f m_world_pos;
 
     sf::Sprite m_sprite;
+    sf::Texture* m_texture;
 
     bool is_visible = true;
 

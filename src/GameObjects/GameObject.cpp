@@ -24,6 +24,14 @@ void GameObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     }
 }
 
+void GameObject::setTexture(sf::Texture *texture) {
+    m_texture = texture;
+    m_sprite.setTexture(*m_texture);
+
+    sf::FloatRect bounds = m_sprite.getLocalBounds();
+    m_sprite.setOrigin(bounds.width / 2.f, bounds.height / 2.f);
+}
+
 
 void GameObject::setGridPos(const sf::Vector2i &pos) {
     m_grid_pos = pos;

@@ -4,25 +4,18 @@
 
 #include "Player.h"
 
-#include "../../Managers/TextureManager/TextureManager.h"
+#include <cmath>
 
-Player::Player(SharedContext *context) : GameObject(context) {
-
-}
+Player::Player(SharedContext *context) : GameObject(context) {}
 
 
 void Player::init() {
-    m_sprite.setTexture(*m_context->textures->getTexture("player-idle"));
-
-    sf::FloatRect bounds = m_sprite.getLocalBounds();
-    m_sprite.setOrigin(bounds.width / 2.f, bounds.height / 2.f);
-
+    setTexture(m_context->textures->getTexture("player-idle"));
     setGridPos({55, 55});
-
 }
 
 void Player::update(float dt, const TileMap& tile_map) {
-
+    move(dt);
 }
 
 void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
@@ -42,3 +35,33 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     rect.setOutlineThickness(2.f);
     target.draw(rect, states);
 }
+
+void Player::move(float dt) {
+    if (waypoints.empty()) return;
+
+    sf::Vector2f target_pos = TileMap::mapGridToWorld(waypoints.front(), m_context->tilemap_size);
+    sf::Vector2f player_pos =  m_sprite.getPosition();
+
+    sf::Vector2f direction = target_pos - player_pos;
+    float distance = sqrt(pow(direction.x, 2) + pow(direction.y, 2));
+
+    float move_step = move_speed * dt;
+
+    if (distance < move_step) {
+        // Already there
+        m_sprite.setPosition(target_pos);
+        setGridPos(waypoints.front());
+        waypoints.pop_front();
+        std::cout << "Reached Waypoint" << std::endl;
+    } else {
+        // Move
+        sf::Vector2f velocity = (direction / distance) * move_step;
+        m_sprite.move(velocity);
+    }
+}
+
+
+void Player::enqueueWaypoint(const sf::Vector2i pos) {
+    waypoints.push_back(pos);
+}
+

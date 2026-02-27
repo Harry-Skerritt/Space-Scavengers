@@ -26,7 +26,6 @@ GameState::GameState(SharedContext* context)
 
     // Player
     player.init();
-
 }
 
 
@@ -64,11 +63,23 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
 
 // Mouse Events
 void GameState::handleMouseButtons(const sf::Event& event) {
+    if (!m_context || !m_context->window) return;
+
     if (event.type == sf::Event::MouseButtonPressed) {
         // Handle Camera Panning
         if (event.mouseButton.button == sf::Mouse::Middle) {
             is_camera_panning = true;
             last_mouse_pos = sf::Mouse::getPosition(*m_context->window);
+        }
+
+        if (event.mouseButton.button == sf::Mouse::Left) {
+            const sf::Vector2f world_pos = m_context->window->mapPixelToCoords({event.mouseButton.x, event.mouseButton.y} , m_camera);
+            sf::Vector2i grid_pos = tilemap.worldToGrid(world_pos);
+            if (tilemap.in_bounds(grid_pos.x, grid_pos.y)) {
+                std::cout << "Mouse left clicked at: X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
+                player.enqueueWaypoint(grid_pos);
+            }
+
         }
     }
 
@@ -81,6 +92,8 @@ void GameState::handleMouseButtons(const sf::Event& event) {
 }
 
 void GameState::handleMouseMove(const int x, const int y) {
+    if (!m_context || !m_context->window) return;
+
     // Handle grid hovering
     const sf::Vector2f world_pos = m_context->window->mapPixelToCoords({x, y}, m_camera);
     sf::Vector2i grid_pos = tilemap.worldToGrid(world_pos);
@@ -95,10 +108,10 @@ void GameState::handleMouseMove(const int x, const int y) {
             tilemap.setTileHovered(grid_pos.x, grid_pos.y, true);
         }
 
-        std::cout << "X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
-
+        //std::cout << "X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
         last_hovered_tile = grid_pos;
     }
+
 }
 
 void GameState::handleMouseScrolled(float delta) {
