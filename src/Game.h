@@ -20,7 +20,7 @@ public:
 private:
 	sf::RenderWindow& window;
 
-	//TileMap tilemap;
+	TileMap tilemap;
 	static constexpr int WORLD_SIZE = 32;
 	Tileset main_tileset;
 

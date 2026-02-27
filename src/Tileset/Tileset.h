@@ -19,7 +19,7 @@ public:
 // Vars
 private:
     sf::Texture m_texture;
-    sf::Vector2u m_tile_size;
+    sf::Vector2i m_tile_size;
     unsigned int m_tiles_per_row = 0;
 };
 

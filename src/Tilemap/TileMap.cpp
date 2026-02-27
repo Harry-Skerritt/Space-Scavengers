@@ -71,13 +71,13 @@ void TileMap::setTile(const int x, const int y, const int tile_id, TileLayer lay
     quad[3].texCoords = sf::Vector2f(texture_rect_f.left, texture_rect_f.top + texture_rect_f.height);
 
     // Update Position
-    const float px = static_cast<float>(x) * 32.0f;
-    const float py = static_cast<float>(y) * 32.0f;
+    const float px = static_cast<float>(x) * TILE_SIZE;
+    const float py = static_cast<float>(y) * TILE_SIZE;
 
     quad[0].position = sf::Vector2f(px, py);
-    quad[1].position = sf::Vector2f(px + 32.0f, py);
-    quad[2].position = sf::Vector2f(px + 32.0f, py + 32.0f);
-    quad[3].position = sf::Vector2f(px, py + 32.0f);
+    quad[1].position = sf::Vector2f(px + TILE_SIZE, py);
+    quad[2].position = sf::Vector2f(px + TILE_SIZE, py + TILE_SIZE);
+    quad[3].position = sf::Vector2f(px, py + TILE_SIZE);
 }
 
 
@@ -90,23 +90,17 @@ sf::Vector2i TileMap::worldToGrid(const sf::Vector2f world_pos) {
 
 
 void TileMap::render_grid(sf::RenderTarget& target, sf::RenderStates states) const {
-    sf::RectangleShape test(sf::Vector2f(200.f, 200.f));
-    test.setFillColor(sf::Color::White);
-    test.setPosition(20.f, 20.f);
-    target.draw(test);
-
     if (m_background_tileset) {
         states.texture = m_background_tileset->getTexture();
         //states.texture = nullptr;
         target.draw(m_background_verts, states);
     }
 
-    /*
+
     if (m_foreground_tileset) {
         states.texture = m_foreground_tileset->getTexture();
         target.draw(m_foreground_verts, states);
     }
-    */
 }
 
 

@@ -5,11 +5,11 @@
 #include "Tileset.h"
 
 
-bool Tileset::loadTexture(const std::string &file_path, sf::Vector2u size) {
+bool Tileset::loadTexture(const std::string &file_path, const sf::Vector2u size) {
     if (!m_texture.loadFromFile(file_path)) return false;
 
-    m_tile_size.x = size.x;
-    m_tile_size.y = size.y;
+    m_tile_size.x = static_cast<int>(size.x);
+    m_tile_size.y = static_cast<int>(size.y);
 
     m_tiles_per_row = m_texture.getSize().x / m_tile_size.x;
     return true;
