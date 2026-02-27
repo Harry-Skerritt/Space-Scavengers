@@ -5,8 +5,9 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "Tilemap/TileMap.h"
-#include "Tileset/Tileset.h"
+#include "World/Tilemap/TileMap.h"
+#include "World/Tileset/Tileset.h"
+#include "Types.h"
 
 class Game
 {
@@ -17,8 +18,11 @@ public:
 	void update(float dt);
 	void render();
 
+	void handleResize(float width, float height);
+
 private:
 	sf::RenderWindow& window;
+	sf::View camera;
 
 	TileMap tilemap;
 	static constexpr int WORLD_SIZE = 32;

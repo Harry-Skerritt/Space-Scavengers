@@ -9,7 +9,7 @@
 #include <vector>
 #include <SFML/Graphics.hpp>
 
-#include "../Types.h"
+#include "../../Types.h"
 #include "../Tileset/Tileset.h"
 
 

@@ -17,6 +17,12 @@ Game::~Game()
 
 bool Game::init()
 {
+	// Camera Init
+	auto window_size = static_cast<sf::Vector2f>(window.getSize());
+	camera.setSize(window_size.x, window_size.y);
+	camera.setCenter(window_size.x / 2.f, window_size.y / 2.f);
+	camera.setViewport(sf::FloatRect(0.f, 0.f, 1.f, 1.f));
+
 
 	// Debug - Make grid a checkerboard
 	for (int y = 0; y < WORLD_SIZE; y++) {
@@ -38,8 +44,19 @@ void Game::update(float dt)
 
 void Game::render()
 {
-	window.setView(window.getDefaultView());
+	// Main Game
+	window.setView(camera);
 	tilemap.render_grid(window, sf::RenderStates::Default);
+
+
+	// UI
+	window.setView(window.getDefaultView());
+}
+
+
+void Game::handleResize(const float width, const float height) {
+	camera.setSize(width, height);
+	camera.setCenter(width / 2.f, height / 2.f);
 }
 
 
