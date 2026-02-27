@@ -5,11 +5,9 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "World/Tilemap/TileMap.h"
-#include "World/Tileset/Tileset.h"
-#include "World/Procedural/ProceduralGenerator.h"
-
-#include "Types.h"
+#include "Managers/SharedContext.h"
+#include "Managers/StateManager/StateManager.h"
+#include "Managers/TextureManager/TextureManager.h"
 
 class Game
 {
@@ -19,30 +17,25 @@ public:
 	~Game();
 	bool init();
 	void update(float dt);
-	void render();
+	void render() const;
 
-	void handleResize(float width, float height);
+	void handleResize(float width, float height) const;
 
-	void handleKey(sf::Keyboard::Key key, float dt);
-	void handleMouseButtons(const sf::Event& event);
-	void handleMouseMove(int x, int y);
-	void handleMouseScrolled(float delta);
+	void handleKey(sf::Keyboard::Key key, float dt) const;
+	void handleMouseButtons(const sf::Event& event) const;
+	void handleMouseMove(int x, int y) const;
+	void handleMouseScrolled(float delta) const;
 
 // Vars
 private:
 	sf::RenderWindow& window;
-	sf::View camera;
 
-	// World & Tile Map
-	TileMap tilemap;
-	static constexpr int WORLD_SIZE = 100;
-	Tileset main_tileset;
-	ProceduralGenerator generator;
+	StateManager state_manager;
+	TextureManager textures;
+	SharedContext shared_context;
 
-	// Mouse - Camera
-	sf::Vector2i last_hovered_tile = {-1, -1};
-	bool is_camera_panning = false;
-	sf::Vector2i last_mouse_pos;
+	State* current_state = nullptr;
+
 };
 
 #endif // PLATFORMER_GAME_H

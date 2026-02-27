@@ -1,0 +1,27 @@
+//
+// Created by Harry Skerritt on 27/02/2026.
+//
+
+#ifndef TEXTUREMANAGER_H
+#define TEXTUREMANAGER_H
+
+#include <map>
+#include <string>
+#include <iostream>
+
+#include <SFML/Graphics.hpp>
+
+class TextureManager {
+// Funcs
+public:
+    void loadTexture(const std::string& name, const std::string& file_path);
+    sf::Texture* getTexture(const std::string& name) const;
+
+// Vars
+private:
+    std::map<std::string, std::unique_ptr<sf::Texture>> m_textures;
+};
+
+
+
+#endif //TEXTUREMANAGER_H
