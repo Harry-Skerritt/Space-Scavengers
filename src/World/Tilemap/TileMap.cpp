@@ -88,7 +88,9 @@ void TileMap::setTileHovered(const int x, const int y, const bool hovered) {
     if (!in_bounds(x, y)) return;
 
     const int index = (x + y * m_width) * 4;
-    sf::Color hover_colour = hovered ? sf::Color(200, 200, 200, 255) : sf::Color(255, 255, 255, 255);
+    const sf::Color hover_colour = hovered ?
+        sf::Color(200, 200, 200, 255)
+        : sf::Color(255, 255, 255, 255);
 
     for (int i = 0; i < 4; ++i) {
         m_background_verts[index + i].color = hover_colour;

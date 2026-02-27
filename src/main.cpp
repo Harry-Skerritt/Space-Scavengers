@@ -52,8 +52,11 @@ int main()
             }
 
             // Mouse Events
-            else if (event.type == sf::Event::MouseButtonPressed) {
-                game.handleMousePressed(event.mouseButton.button);
+            else if (
+                event.type == sf::Event::MouseButtonPressed ||
+                event.type == sf::Event::MouseButtonReleased
+            ) {
+                game.handleMouseButtons(event);
             }
 
             else if (event.type == sf::Event::MouseMoved) {

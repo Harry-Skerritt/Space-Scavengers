@@ -13,6 +13,7 @@
 
 class Game
 {
+// Funcs
 public:
 	Game(sf::RenderWindow& window);
 	~Game();
@@ -23,24 +24,25 @@ public:
 	void handleResize(float width, float height);
 
 	void handleKey(sf::Keyboard::Key key, float dt);
-	void handleMousePressed(sf::Mouse::Button button);
+	void handleMouseButtons(const sf::Event& event);
 	void handleMouseMove(int x, int y);
 	void handleMouseScrolled(float delta);
 
+// Vars
 private:
 	sf::RenderWindow& window;
 	sf::View camera;
 
+	// World & Tile Map
 	TileMap tilemap;
-	static constexpr int WORLD_SIZE = 1000;
+	static constexpr int WORLD_SIZE = 100;
 	Tileset main_tileset;
-
-	sf::Vector2i m_last_hovered_tile = {-1, -1};
-
 	ProceduralGenerator generator;
 
-
-
+	// Mouse - Camera
+	sf::Vector2i last_hovered_tile = {-1, -1};
+	bool is_camera_panning = false;
+	sf::Vector2i last_mouse_pos;
 };
 
 #endif // PLATFORMER_GAME_H

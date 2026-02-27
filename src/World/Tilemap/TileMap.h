@@ -28,7 +28,7 @@ public:
 
     bool setTileset(Tileset& tileset, TileLayer layer = TileLayer::Background);
     [[nodiscard]] bool in_bounds(int x, int y) const;
-    sf::Vector2i worldToGrid(sf::Vector2f world_pos) const;
+    [[nodiscard]] sf::Vector2i worldToGrid(sf::Vector2f world_pos) const;
 
     TileData* getTile(int x, int y);
     void setTile(int x, int y, int tile_id, TileLayer layer  = TileLayer::Background);
@@ -38,7 +38,7 @@ public:
     void render_grid(sf::RenderTarget& target, sf::RenderStates states) const;
 
     // Debug
-    static float get_tile_size() { return TILE_SIZE;}
+    static float getTileSize() { return TILE_SIZE;}
 
     // Getters
     [[nodiscard]] int getWidth() const { return m_width; }
