@@ -17,7 +17,7 @@ void Player::init() {
     sf::FloatRect bounds = m_sprite.getLocalBounds();
     m_sprite.setOrigin(bounds.width / 2.f, bounds.height / 2.f);
 
-    setGridPos({10, 10});
+    setGridPos({55, 55});
 
 }
 
@@ -29,10 +29,16 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     GameObject::draw(target, states);
 
     sf::RectangleShape rect;
-    rect.setSize(m_sprite.getLocalBounds().getSize());
-    rect.setPosition(m_sprite.getPosition());
+    auto size = m_sprite.getLocalBounds().getSize();
+    rect.setSize(size);
+
+    sf::Vector2f pos = {
+        m_sprite.getPosition().x - size.x/2.0f,
+        m_sprite.getPosition().y - size.y/2.0f};
+
+    rect.setPosition(pos);
     rect.setFillColor(sf::Color::Transparent);
     rect.setOutlineColor(sf::Color::Red);
     rect.setOutlineThickness(2.f);
-    //target.draw(rect, states);
+    target.draw(rect, states);
 }

@@ -95,6 +95,8 @@ void GameState::handleMouseMove(const int x, const int y) {
             tilemap.setTileHovered(grid_pos.x, grid_pos.y, true);
         }
 
+        std::cout << "X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
+
         last_hovered_tile = grid_pos;
     }
 }
