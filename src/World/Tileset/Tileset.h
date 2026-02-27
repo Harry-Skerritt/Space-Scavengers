@@ -12,6 +12,7 @@ class Tileset {
 // Funcs
 public:
     bool loadTexture(const std::string& file_path, sf::Vector2u size);
+    void setTexture(const sf::Texture* texture, sf::Vector2u size);
     sf::IntRect getTileRect(int index) const;
 
     const sf::Texture* getTexture() const { return &m_texture; }

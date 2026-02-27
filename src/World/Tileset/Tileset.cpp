@@ -15,6 +15,15 @@ bool Tileset::loadTexture(const std::string &file_path, const sf::Vector2u size)
     return true;
 }
 
+void Tileset::setTexture(const sf::Texture *texture, sf::Vector2u size) {
+    m_texture = *texture;
+
+    m_tile_size.x = static_cast<int>(size.x);
+    m_tile_size.y = static_cast<int>(size.y);
+
+    m_tiles_per_row = m_texture.getSize().x / m_tile_size.x;
+}
+
 sf::IntRect Tileset::getTileRect(const int index) const {
     if (index < 0) return {0, 0, 0, 0};
 
