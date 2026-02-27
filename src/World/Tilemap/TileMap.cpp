@@ -84,12 +84,32 @@ void TileMap::setTile(const int x, const int y, const int tile_id, TileLayer lay
     quad[3].position = sf::Vector2f(px, py + TILE_SIZE);
 }
 
+void TileMap::setTileHovered(const int x, const int y, const bool hovered) {
+    if (!in_bounds(x, y)) return;
 
-sf::Vector2i TileMap::worldToGrid(const sf::Vector2f world_pos) {
-    return {
-        static_cast<int>(world_pos.x / TILE_SIZE),
-        static_cast<int>(world_pos.y / TILE_SIZE)
-    };
+    const int index = (x + y * m_width) * 4;
+    const sf::Color hover_colour = hovered ?
+        sf::Color(200, 200, 200, 255)
+        : sf::Color(255, 255, 255, 255);
+
+    for (int i = 0; i < 4; ++i) {
+        m_background_verts[index + i].color = hover_colour;
+        m_foreground_verts[index + i].color = hover_colour;
+    }
+
+    m_grid[x + y * m_width].is_hovered = hovered;
+}
+
+
+
+sf::Vector2i TileMap::worldToGrid(const sf::Vector2f world_pos) const {
+    const float half_width = (static_cast<float>(m_width) * TILE_SIZE) / 2.0f;
+    const float half_height = (static_cast<float>(m_height) * TILE_SIZE) / 2.0f;
+
+    int x = static_cast<int>((world_pos.x + half_width) / TILE_SIZE);
+    int y = static_cast<int>((world_pos.y + half_height) / TILE_SIZE);
+
+    return { x, y };
 }
 
 

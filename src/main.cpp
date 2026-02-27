@@ -50,6 +50,22 @@ int main()
             else if (event.type == sf::Event::KeyPressed) {
                 game.handleKey(event.key.code, dt);
             }
+
+            // Mouse Events
+            else if (
+                event.type == sf::Event::MouseButtonPressed ||
+                event.type == sf::Event::MouseButtonReleased
+            ) {
+                game.handleMouseButtons(event);
+            }
+
+            else if (event.type == sf::Event::MouseMoved) {
+                game.handleMouseMove(event.mouseMove.x, event.mouseMove.y);
+            }
+
+            else if (event.type == sf::Event::MouseWheelScrolled) {
+                game.handleMouseScrolled(event.mouseWheelScroll.delta);
+            }
         }
 
         //'update' element of the game loop
