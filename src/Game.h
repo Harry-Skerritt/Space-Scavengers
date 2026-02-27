@@ -20,12 +20,14 @@ public:
 
 	void handleResize(float width, float height);
 
+	void handleKey(sf::Keyboard::Key key, float dt);
+
 private:
 	sf::RenderWindow& window;
 	sf::View camera;
 
 	TileMap tilemap;
-	static constexpr int WORLD_SIZE = 32;
+	static constexpr int WORLD_SIZE = 100;
 	Tileset main_tileset;
 
 

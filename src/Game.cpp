@@ -49,6 +49,7 @@ void Game::render()
 	tilemap.render_grid(window, sf::RenderStates::Default);
 
 
+
 	// UI
 	window.setView(window.getDefaultView());
 }
@@ -58,6 +59,17 @@ void Game::handleResize(const float width, const float height) {
 	camera.setSize(width, height);
 	camera.setCenter(width / 2.f, height / 2.f);
 }
+
+void Game::handleKey(sf::Keyboard::Key key, float dt) {
+	if (key == sf::Keyboard::W) camera.move(0, -200 * dt);
+	if (key == sf::Keyboard::S) camera.move(0, 200 * dt);
+	if (key == sf::Keyboard::A) camera.move(-200, 0 * dt);
+	if (key == sf::Keyboard::D) camera.move(200, 0 * dt);
+
+	if (key == sf::Keyboard::Q) camera.zoom(0.99f);
+	if (key == sf::Keyboard::E) camera.zoom(1.01f);
+}
+
 
 
 

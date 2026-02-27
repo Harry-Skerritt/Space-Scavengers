@@ -46,6 +46,10 @@ int main()
                 auto new_height = static_cast<float>(event.size.height);
                 game.handleResize(new_width, new_height);
             }
+
+            else if (event.type == sf::Event::KeyPressed) {
+                game.handleKey(event.key.code, dt);
+            }
         }
 
         //'update' element of the game loop

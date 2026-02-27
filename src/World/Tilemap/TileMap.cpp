@@ -46,6 +46,10 @@ TileData *TileMap::getTile(const int x, const int y) {
 void TileMap::setTile(const int x, const int y, const int tile_id, TileLayer layer) {
     if (!in_bounds(x, y)) return;
 
+    // Map total size
+    float half_width = (static_cast<float>(m_width) * TILE_SIZE) / 2.0f;
+    float half_height = (static_cast<float>(m_height) * TILE_SIZE) / 2.0f;
+
     // Update data ref
     int index = x + y * m_width;
     if (layer == TileLayer::Background) {
@@ -71,8 +75,8 @@ void TileMap::setTile(const int x, const int y, const int tile_id, TileLayer lay
     quad[3].texCoords = sf::Vector2f(texture_rect_f.left, texture_rect_f.top + texture_rect_f.height);
 
     // Update Position
-    const float px = static_cast<float>(x) * TILE_SIZE;
-    const float py = static_cast<float>(y) * TILE_SIZE;
+    const float px = (static_cast<float>(x) * TILE_SIZE) - half_width;
+    const float py = (static_cast<float>(y) * TILE_SIZE) - half_height;
 
     quad[0].position = sf::Vector2f(px, py);
     quad[1].position = sf::Vector2f(px + TILE_SIZE, py);
