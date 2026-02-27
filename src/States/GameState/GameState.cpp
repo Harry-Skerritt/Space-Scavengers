@@ -7,7 +7,7 @@
 #include "../../Managers/TextureManager/TextureManager.h"
 
 GameState::GameState(SharedContext* context)
-    : m_context(context), tilemap(WORLD_SIZE, WORLD_SIZE), player(context)
+    : m_context(context), tilemap(context->tilemap_size.x, context->tilemap_size.y), player(context)
 {
     main_tileset.setTexture(
         m_context->textures->getTexture("main-tileset"),{ 16, 16 });
@@ -42,7 +42,7 @@ void GameState::update(float dt) {
         last_mouse_pos = current_mouse_pos;
     }
 
-    player.update(dt);
+    player.update(dt, tilemap);
 }
 
 void GameState::render(sf::RenderWindow &window) {

@@ -13,6 +13,8 @@ class TextureManager;
 struct SharedContext {
     sf::RenderWindow* window = nullptr;
     TextureManager* textures = nullptr;
+
+    sf::Vector2i tilemap_size;
 };
 
 

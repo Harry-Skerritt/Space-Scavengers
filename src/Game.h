@@ -36,6 +36,8 @@ private:
 
 	State* current_state = nullptr;
 
+	static constexpr int WORLD_SIZE = 100;
+
 };
 
 #endif // PLATFORMER_GAME_H

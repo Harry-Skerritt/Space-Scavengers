@@ -11,19 +11,17 @@
 class Player : public GameObject {
 // Funcs
 public:
-    Player(SharedContext* context);
+    explicit Player(SharedContext* context);
+
     void init() override;
-    void update(float dt) override;
+    void update(float dt, const TileMap& tile_map) override;
 
 protected:
-    void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
+    void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 // Vars
 private:
-    SharedContext* m_context;
 
-    sf::Sprite m_sprite;
-    sf::Texture m_texture;
 };
 
 

@@ -43,7 +43,6 @@ private:
 
     // World & Tile Map
     TileMap tilemap;
-    static constexpr int WORLD_SIZE = 100;
     Tileset main_tileset;
     ProceduralGenerator generator;
 
