@@ -20,26 +20,14 @@ bool Game::init()
 {
 	// Camera Init
 	auto window_size = static_cast<sf::Vector2f>(window.getSize());
-	camera.setSize(window_size.x, window_size.y);
-	camera.setCenter(window_size.x / 2.f, window_size.y / 2.f);
-	camera.setViewport(sf::FloatRect(0.f, 0.f, 1.f, 1.f));
+	handleResize(window_size.x, window_size.y);
 
 
-	// Debug - Make grid a checkerboard
-	for (int y = 0; y < WORLD_SIZE; y++) {
-		for (int x = 0; x < WORLD_SIZE; x++) {
-			int val = (x + y) % 4;
-			int tile_id = (val > 2) ? (4 - val) : val;
-
-			//tilemap.setTile(x, y, tile_id, TileLayer::Background);
-		}
-	}
-
-
+	// World Generator
 	generator.setTilemap(&tilemap);
 	generator.setTiles(0, 25);
-	generator.setFillPercent(0.2f);
-	generator.runGeneration();
+	generator.setFillPercent(0.55f);
+	generator.runGeneration(10);
 
 
 	return true;
@@ -77,7 +65,7 @@ void Game::handleKey(sf::Keyboard::Key key, float dt) {
 	if (key == sf::Keyboard::Q) camera.zoom(0.99f);
 	if (key == sf::Keyboard::E) camera.zoom(1.1f);
 
-	if (key == sf::Keyboard::R) generator.runGeneration();
+	if (key == sf::Keyboard::R) generator.runGeneration(10);
 }
 
 

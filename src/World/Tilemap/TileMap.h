@@ -40,6 +40,7 @@ public:
     // Getters
     [[nodiscard]] int getWidth() const { return m_width; }
     [[nodiscard]] int getHeight() const { return m_height; }
+    [[nodiscard]]  std::vector<TileData> getGrid() const { return m_grid; }
 
 
 

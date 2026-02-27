@@ -29,7 +29,7 @@ private:
 	sf::View camera;
 
 	TileMap tilemap;
-	static constexpr int WORLD_SIZE = 100;
+	static constexpr int WORLD_SIZE = 1000;
 	Tileset main_tileset;
 
 	ProceduralGenerator generator;
