@@ -17,7 +17,7 @@ sf::Texture* TextureManager::getTexture(const std::string &name) const {
     try {
         return m_textures.at(name).get();
     } catch (const std::out_of_range &e) {
-        std::cerr << "[TextureManager] Texture \"" << name << " \" does not exist. " << e.what() << std::endl;
+        std::cerr << "[TextureManager] Texture \"" << name << " \" does not exist. E: " << e.what() << std::endl;
         return nullptr;
     }
 }

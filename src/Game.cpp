@@ -18,9 +18,12 @@ bool Game::init()
 	// Load Textures
 	textures.loadTexture("main-tileset", "../Data/Images/kenney_tiny-town/Tilemap/tilemap_packed.png");
 
+	textures.loadTexture("player-idle", "../Data/Images/kenney_tooncharacters1/Robot/Poses/character_robot_idle.png");
+
 	// Create Context
 	shared_context.window = &window;
 	shared_context.textures = &textures;
+	shared_context.tilemap_size = {WORLD_SIZE, WORLD_SIZE};
 
 	// Create States
 	state_manager.pushState(std::make_unique<GameState>(&shared_context));

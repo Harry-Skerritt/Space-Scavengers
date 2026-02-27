@@ -7,6 +7,8 @@
 
 #include <SFML/Graphics.hpp>
 
+#include "../../GameObjects/Player/Player.h"
+
 #include "../../Managers/StateManager/State.h"
 #include "../../Managers/SharedContext.h"
 
@@ -36,9 +38,11 @@ public:
 private:
     SharedContext* m_context;
 
+    // Player
+    Player player;
+
     // World & Tile Map
     TileMap tilemap;
-    static constexpr int WORLD_SIZE = 100;
     Tileset main_tileset;
     ProceduralGenerator generator;
 
@@ -47,6 +51,7 @@ private:
     sf::Vector2i last_hovered_tile = {-1, -1};
     bool is_camera_panning = false;
     sf::Vector2i last_mouse_pos;
+
 };
 
 

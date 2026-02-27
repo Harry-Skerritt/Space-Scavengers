@@ -112,14 +112,25 @@ sf::Vector2i TileMap::worldToGrid(const sf::Vector2f world_pos) const {
     return { x, y };
 }
 
+sf::Vector2f TileMap::gridToWorld(sf::Vector2i grid_pos) const {
+    const float half_width = (static_cast<float>(m_width) * TILE_SIZE) / 2.0f;
+    const float half_height = (static_cast<float>(m_height) * TILE_SIZE) / 2.0f;
+
+    float world_x = (static_cast<float>(grid_pos.x) * TILE_SIZE) - half_width;
+    float world_y = (static_cast<float>(grid_pos.y) * TILE_SIZE) - half_height;
+
+    world_x += TILE_SIZE / 2.0f;
+    world_y += TILE_SIZE / 2.0f;
+
+    return { world_x, world_y };
+}
+
 
 void TileMap::render_grid(sf::RenderTarget& target, sf::RenderStates states) const {
     if (m_background_tileset) {
         states.texture = m_background_tileset->getTexture();
-        //states.texture = nullptr;
         target.draw(m_background_verts, states);
     }
-
 
     if (m_foreground_tileset) {
         states.texture = m_foreground_tileset->getTexture();
@@ -128,5 +139,28 @@ void TileMap::render_grid(sf::RenderTarget& target, sf::RenderStates states) con
 }
 
 
+// --- Static ---
+sf::Vector2i TileMap::mapWorldToGrid(const sf::Vector2f world_pos, const sf::Vector2i map_size) {
+    const float half_width = (static_cast<float>(map_size.x) * TILE_SIZE) / 2.0f;
+    const float half_height = (static_cast<float>(map_size.y) * TILE_SIZE) / 2.0f;
+
+    int x = static_cast<int>((world_pos.x + half_width) / TILE_SIZE);
+    int y = static_cast<int>((world_pos.y + half_height) / TILE_SIZE);
+
+    return { x, y };
+}
+
+sf::Vector2f TileMap::mapGridToWorld(const sf::Vector2i grid_pos, const sf::Vector2i map_size) {
+    const float half_width = (static_cast<float>(map_size.x) * TILE_SIZE) / 2.0f;
+    const float half_height = (static_cast<float>(map_size.y) * TILE_SIZE) / 2.0f;
+
+    float world_x = (static_cast<float>(grid_pos.x) * TILE_SIZE) - half_width;
+    float world_y = (static_cast<float>(grid_pos.y) * TILE_SIZE) - half_height - (TILE_SIZE / 2.0f);
+
+    world_x += TILE_SIZE / 2.0f;
+    world_y += TILE_SIZE / 2.0f;
+
+    return { world_x, world_y };
+}
 
 
