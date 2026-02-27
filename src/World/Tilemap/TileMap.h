@@ -18,6 +18,7 @@ struct TileData {
     int foreground_id = -1;
     int collectable_id = -1;
     bool is_solid = false;
+    bool is_hovered = false;
 };
 
 class TileMap {
@@ -27,10 +28,12 @@ public:
 
     bool setTileset(Tileset& tileset, TileLayer layer = TileLayer::Background);
     [[nodiscard]] bool in_bounds(int x, int y) const;
-    static sf::Vector2i worldToGrid(sf::Vector2f world_pos);
+    sf::Vector2i worldToGrid(sf::Vector2f world_pos) const;
 
     TileData* getTile(int x, int y);
     void setTile(int x, int y, int tile_id, TileLayer layer  = TileLayer::Background);
+
+    void setTileHovered(int x, int y, bool hovered);
 
     void render_grid(sf::RenderTarget& target, sf::RenderStates states) const;
 

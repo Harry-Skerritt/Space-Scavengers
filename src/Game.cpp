@@ -62,10 +62,41 @@ void Game::handleKey(sf::Keyboard::Key key, float dt) {
 	if (key == sf::Keyboard::A) camera.move(-200, 0 * dt);
 	if (key == sf::Keyboard::D) camera.move(200, 0 * dt);
 
-	if (key == sf::Keyboard::Q) camera.zoom(0.99f);
-	if (key == sf::Keyboard::E) camera.zoom(1.1f);
-
 	if (key == sf::Keyboard::R) generator.runGeneration(10);
+}
+
+// Mouse Events
+void Game::handleMousePressed(sf::Mouse::Button button) {
+
+}
+
+void Game::handleMouseMove(const int x, const int y) {
+	const sf::Vector2f world_pos = window.mapPixelToCoords({x, y}, camera);
+	sf::Vector2i grid_pos = tilemap.worldToGrid(world_pos);
+
+	if (grid_pos != m_last_hovered_tile) {
+
+		if (tilemap.in_bounds(m_last_hovered_tile.x, m_last_hovered_tile.y)) {
+			tilemap.setTileHovered(m_last_hovered_tile.x, m_last_hovered_tile.y, false);
+		}
+
+		if (tilemap.in_bounds(grid_pos.x, grid_pos.y)) {
+			tilemap.setTileHovered(grid_pos.x, grid_pos.y, true);
+		}
+
+		m_last_hovered_tile = grid_pos;
+	}
+}
+
+void Game::handleMouseScrolled(float delta) {
+	// Handle Camera Zooming
+	if (delta > 0) {
+		// Scrolling up
+		camera.zoom(0.9f);
+	} else if (delta < 0) {
+		// Scrolling Down
+		camera.zoom(1.1f);
+	}
 }
 
 

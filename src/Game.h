@@ -23,6 +23,9 @@ public:
 	void handleResize(float width, float height);
 
 	void handleKey(sf::Keyboard::Key key, float dt);
+	void handleMousePressed(sf::Mouse::Button button);
+	void handleMouseMove(int x, int y);
+	void handleMouseScrolled(float delta);
 
 private:
 	sf::RenderWindow& window;
@@ -31,6 +34,8 @@ private:
 	TileMap tilemap;
 	static constexpr int WORLD_SIZE = 1000;
 	Tileset main_tileset;
+
+	sf::Vector2i m_last_hovered_tile = {-1, -1};
 
 	ProceduralGenerator generator;
 
