@@ -16,7 +16,7 @@ class ProceduralGenerator {
 public:
     void setFillPercent(float fill_percent);
     void setTilemap(TileMap* tilemap);
-    void setTiles(int tile_1, int tile_2);
+    void setTiles(Tile tile_1, Tile tile_2);
 
     void runGeneration(int iterations) const;
 
@@ -28,8 +28,8 @@ private:
     float m_fill_percent = 0;
     TileMap* m_tilemap = nullptr;
     int m_width = 0, m_height = 0;
-    int m_tile_1 = 0;
-    int m_tile_2 = 0;
+    Tile m_tile_1 = {};
+    Tile m_tile_2 = {};
 
 };
 

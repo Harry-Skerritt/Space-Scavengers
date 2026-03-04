@@ -36,14 +36,18 @@ bool TileMap::in_bounds(const int x, const int y) const {
 }
 
 
-TileData *TileMap::getTile(const int x, const int y) {
+GridTileData *TileMap::getTile(const int x, const int y) {
     if (in_bounds(x, y)) {
         return &m_grid[x + y * m_width];
     }
     return nullptr;
 }
 
-void TileMap::setTile(const int x, const int y, const int tile_id, TileLayer layer) {
+void TileMap::setTile(const int x, const int y, const Tile tile) {
+    setTile(x, y, tile.id, tile.layer, tile.is_solid);
+}
+
+void TileMap::setTile(const int x, const int y, const int tile_id, const TileLayer layer, const bool is_solid) {
     if (!in_bounds(x, y)) return;
 
     // Map total size
@@ -57,6 +61,7 @@ void TileMap::setTile(const int x, const int y, const int tile_id, TileLayer lay
     } else {
         m_grid[index].foreground_id = tile_id;
     }
+    m_grid[index].is_solid = is_solid;
 
     // Select the correct array and tiles
     sf::VertexArray& target_verts = (layer == TileLayer::Background) ? m_background_verts : m_foreground_verts;

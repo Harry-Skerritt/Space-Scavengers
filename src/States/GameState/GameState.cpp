@@ -20,7 +20,15 @@ GameState::GameState(SharedContext* context)
 
     // World Generator
     generator.setTilemap(&tilemap);
-    generator.setTiles(0, 25);
+    generator.setTiles({
+        0,
+        false,
+        TileLayer::Background
+    }, {
+        25,
+        true,
+        TileLayer::Background
+    });
     generator.setFillPercent(0.55f);
     generator.runGeneration(10);
 
