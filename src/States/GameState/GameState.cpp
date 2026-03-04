@@ -84,8 +84,11 @@ void GameState::handleMouseButtons(const sf::Event& event) {
             const sf::Vector2f world_pos = m_context->window->mapPixelToCoords({event.mouseButton.x, event.mouseButton.y} , m_camera);
             sf::Vector2i grid_pos = tilemap.worldToGrid(world_pos);
             if (tilemap.in_bounds(grid_pos.x, grid_pos.y)) {
-                std::cout << "Mouse left clicked at: X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
-                player.enqueueWaypoint(grid_pos);
+                if (!tilemap.getTile(grid_pos.x, grid_pos.y)->is_solid) {
+                    // Not Solid
+                    std::cout << "Mouse left clicked at: X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
+                    player.enqueueWaypoint(grid_pos);
+                }
             }
 
         }
@@ -116,7 +119,6 @@ void GameState::handleMouseMove(const int x, const int y) {
             tilemap.setTileHovered(grid_pos.x, grid_pos.y, true);
         }
 
-        //std::cout << "X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
         last_hovered_tile = grid_pos;
     }
 
