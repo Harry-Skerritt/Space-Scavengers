@@ -29,7 +29,7 @@ bool TileMap::setTileset(Tileset &tileset, const TileLayer layer) {
 }
 
 
-bool TileMap::in_bounds(const int x, const int y) const {
+bool TileMap::inBounds(const int x, const int y) const {
     if (x < 0 || x >= m_width || y < 0 || y >= m_height)
         return false;
     return true;
@@ -37,7 +37,7 @@ bool TileMap::in_bounds(const int x, const int y) const {
 
 
 GridTileData *TileMap::getTile(const int x, const int y) {
-    if (in_bounds(x, y)) {
+    if (inBounds(x, y)) {
         return &m_grid[x + y * m_width];
     }
     return nullptr;
@@ -48,7 +48,8 @@ void TileMap::setTile(const int x, const int y, const Tile tile) {
 }
 
 void TileMap::setTile(const int x, const int y, const int tile_id, const TileLayer layer, const bool is_solid) {
-    if (!in_bounds(x, y)) return;
+    if (!inBounds(x, y)) return;
+    is_dirty = true;
 
     // Map total size
     float half_width = (static_cast<float>(m_width) * TILE_SIZE) / 2.0f;
@@ -56,12 +57,15 @@ void TileMap::setTile(const int x, const int y, const int tile_id, const TileLay
 
     // Update data ref
     int index = x + y * m_width;
+    m_grid[index].x = x;
+    m_grid[index].y = y;
+    m_grid[index].is_solid = is_solid;
     if (layer == TileLayer::Background) {
         m_grid[index].background_id = tile_id;
     } else {
         m_grid[index].foreground_id = tile_id;
     }
-    m_grid[index].is_solid = is_solid;
+
 
     // Select the correct array and tiles
     sf::VertexArray& target_verts = (layer == TileLayer::Background) ? m_background_verts : m_foreground_verts;
@@ -89,8 +93,52 @@ void TileMap::setTile(const int x, const int y, const int tile_id, const TileLay
     quad[3].position = sf::Vector2f(px, py + TILE_SIZE);
 }
 
+std::vector<GridTileData*> TileMap::getNavMap() {
+    std::vector<GridTileData*> traversable_nodes;
+    traversable_nodes.reserve(m_width * m_height);
+
+    for (int x = 1; x < m_width - 1; x++) {
+        for (int y = 1; y < m_height - 1; y++) {
+            if (GridTileData *tile = getTile(x, y); tile && !tile->is_solid) {
+                traversable_nodes.push_back(tile);
+            }
+        }
+    }
+
+    is_dirty = false;
+    return traversable_nodes;
+}
+
+std::vector<GridTileData*> TileMap::getNeighbours(const int x, const int y) {
+    std::vector<GridTileData*> neighbours;
+
+    sf::Vector2i directions[] = {
+        {1, 0},
+        {-1, 0},
+        {0, 1},
+        {0, -1}
+    };
+
+    const GridTileData* start_tile = getTile(x, y);
+
+    for (const auto& dir : directions) {
+        if (start_tile == nullptr) return neighbours;
+
+        const int nx = start_tile->x + dir.x;
+        const int ny = start_tile->y + dir.y;
+
+        if (GridTileData* neighbor = getTile(nx, ny)) {
+            if (!neighbor->is_solid) {
+                neighbours.push_back(neighbor);
+            }
+        }
+    }
+
+    return neighbours;
+}
+
 void TileMap::setTileHovered(const int x, const int y, const bool hovered) {
-    if (!in_bounds(x, y)) return;
+    if (!inBounds(x, y)) return;
 
     const int index = (x + y * m_width) * 4;
 
@@ -135,7 +183,7 @@ sf::Vector2f TileMap::gridToWorld(sf::Vector2i grid_pos) const {
 }
 
 
-void TileMap::render_grid(sf::RenderTarget& target, sf::RenderStates states) const {
+void TileMap::renderGrid(sf::RenderTarget& target, sf::RenderStates states) const {
     if (m_background_tileset) {
         states.texture = m_background_tileset->getTexture();
         target.draw(m_background_verts, states);

@@ -17,11 +17,11 @@ public:
     explicit Player(SharedContext* context);
 
     void init() override;
-    void update(float dt, const TileMap& tile_map) override;
+    void update(float dt, TileMap& tile_map) override;
 
     void enqueueWaypoint(sf::Vector2i pos);
 
-    void move(float dt);
+    void move(float dt, TileMap& tile_map);
 
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
@@ -29,6 +29,7 @@ protected:
 // Vars
 private:
     std::deque<sf::Vector2i> waypoints;
+    std::vector<GridTileData*> nav_map;
 
     float move_speed = 500.0f;
 

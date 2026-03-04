@@ -14,8 +14,8 @@ void Player::init() {
     setGridPos({55, 55});
 }
 
-void Player::update(float dt, const TileMap& tile_map) {
-    move(dt);
+void Player::update(float dt, TileMap& tile_map) {
+    move(dt, tile_map);
 }
 
 void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
@@ -37,8 +37,13 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     target.draw(rect, states);
 }
 
-void Player::move(float dt) {
+void Player::move(float dt, TileMap& tile_map) {
     if (waypoints.empty()) return;
+
+    if (tile_map.isDirty()) {
+        nav_map = tile_map.getNavMap();
+        std::cout << "Retrieved NavMap" << std::endl;
+    }
 
     sf::Vector2f target_pos = TileMap::mapGridToWorld(waypoints.front(), m_context->tilemap_size);
     sf::Vector2f player_pos =  m_sprite.getPosition();
