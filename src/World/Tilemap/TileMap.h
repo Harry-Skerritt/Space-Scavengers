@@ -59,8 +59,8 @@ private:
 
     std::vector<TileData> m_grid;
 
-    Tileset* m_background_tileset;
-    Tileset* m_foreground_tileset;
+    Tileset* m_background_tileset = nullptr;
+    Tileset* m_foreground_tileset = nullptr;
 
     sf::VertexArray m_background_verts;
     sf::VertexArray m_foreground_verts;

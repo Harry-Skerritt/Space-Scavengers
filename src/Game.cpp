@@ -27,6 +27,8 @@ bool Game::init()
 
 	// Create States
 	state_manager.pushState(std::make_unique<GameState>(&shared_context));
+
+
 	return true;
 }
 
@@ -34,14 +36,18 @@ void Game::update(float dt)
 {
 	current_state = state_manager.getCurrentState();
 
-	if (current_state)
+
+	if (current_state) {
 		current_state->update(dt);
+	}
+
 
 }
 
 void Game::render() const {
 	if (current_state)
 		current_state->render(window);
+
 
 	// UI
 	window.setView(window.getDefaultView());

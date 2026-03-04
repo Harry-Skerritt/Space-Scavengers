@@ -8,6 +8,7 @@ void TextureManager::loadTexture(const std::string &name, const std::string &fil
     auto texture = std::make_unique<sf::Texture>();
     if (texture->loadFromFile(file_path)) {
         m_textures[name] = std::move(texture);
+        std::cout << "[TextureManager] Loaded Texture \"" << name << "\"" << std::endl;
     } else {
         std::cerr << "[TextureManager] Failed to load texture \"" << name << " \" from: " << file_path << std::endl;
     }
