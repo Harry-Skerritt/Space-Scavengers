@@ -7,7 +7,7 @@
 #include "../../Managers/TextureManager/TextureManager.h"
 
 GameState::GameState(SharedContext* context)
-    : m_context(context), tilemap(context->tilemap_size.x, context->tilemap_size.y), player(context)
+    : m_context(context), tilemap(context->tilemap_size.x, context->tilemap_size.y), player(context, &tilemap)
 {
     main_tileset.setTexture(
         m_context->textures->getTexture("main-tileset"),{ 16, 16 });
@@ -49,12 +49,12 @@ void GameState::update(float dt) {
         last_mouse_pos = current_mouse_pos;
     }
 
-    player.update(dt, tilemap);
+    player.update(dt);
 }
 
 void GameState::render(sf::RenderWindow &window) {
     window.setView(m_camera);
-    tilemap.render_grid(window, sf::RenderStates::Default);
+    tilemap.renderGrid(window, sf::RenderStates::Default);
 
     window.draw(player);
 }
@@ -83,9 +83,12 @@ void GameState::handleMouseButtons(const sf::Event& event) {
         if (event.mouseButton.button == sf::Mouse::Left) {
             const sf::Vector2f world_pos = m_context->window->mapPixelToCoords({event.mouseButton.x, event.mouseButton.y} , m_camera);
             sf::Vector2i grid_pos = tilemap.worldToGrid(world_pos);
-            if (tilemap.in_bounds(grid_pos.x, grid_pos.y)) {
-                std::cout << "Mouse left clicked at: X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
-                player.enqueueWaypoint(grid_pos);
+            if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
+                if (!tilemap.getTile(grid_pos.x, grid_pos.y)->is_solid) {
+                    // Not Solid
+                    std::cout << "Mouse left clicked at: X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
+                    player.enqueueWaypoint(grid_pos);
+                }
             }
 
         }
@@ -108,15 +111,14 @@ void GameState::handleMouseMove(const int x, const int y) {
 
     if (grid_pos != last_hovered_tile) {
 
-        if (tilemap.in_bounds(last_hovered_tile.x, last_hovered_tile.y)) {
+        if (tilemap.inBounds(last_hovered_tile.x, last_hovered_tile.y)) {
             tilemap.setTileHovered(last_hovered_tile.x, last_hovered_tile.y, false);
         }
 
-        if (tilemap.in_bounds(grid_pos.x, grid_pos.y)) {
+        if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
             tilemap.setTileHovered(grid_pos.x, grid_pos.y, true);
         }
 
-        //std::cout << "X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
         last_hovered_tile = grid_pos;
     }
 

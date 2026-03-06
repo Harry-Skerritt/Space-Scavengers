@@ -20,7 +20,7 @@ public:
     ~GameObject() override = default;
 
     virtual void init();
-    virtual void update(float dt, const TileMap& tile_map);
+    virtual void update(float dt);
 
     void setGridPos(const sf::Vector2i& pos);
     void setWorldPos(const sf::Vector2f& pos);

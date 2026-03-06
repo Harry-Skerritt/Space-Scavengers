@@ -10,14 +10,15 @@
 #include "../GameObject.h"
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/TextureManager/TextureManager.h"
+#include "../Pathfinding/Pathfinding.h"
 
 class Player : public GameObject {
 // Funcs
 public:
-    explicit Player(SharedContext* context);
+    explicit Player(SharedContext* context, TileMap* tile_map);
 
     void init() override;
-    void update(float dt, const TileMap& tile_map) override;
+    void update(float dt) override;
 
     void enqueueWaypoint(sf::Vector2i pos);
 
@@ -29,6 +30,12 @@ protected:
 // Vars
 private:
     std::deque<sf::Vector2i> waypoints;
+    std::vector<GridTileData*> nav_map;
+
+    TileMap* tile_map;
+    Pathfinding pathfinding;
+    int current_target_index = 0;
+    std::vector<GridTileData*> current_path;
 
     float move_speed = 500.0f;
 
