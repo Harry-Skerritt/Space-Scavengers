@@ -22,7 +22,7 @@ struct Node {
 class Pathfinding {
 // Funcs
 public:
-    explicit Pathfinding(TileMap& tile_map);
+    explicit Pathfinding(TileMap* tile_map);
     std::vector<GridTileData*> findPath(sf::Vector2i start, sf::Vector2i goal);
 
 private:
@@ -31,7 +31,7 @@ private:
 
 // Vars
 private:
-    TileMap& tile_map;
+    TileMap* tile_map;
 
 };
 

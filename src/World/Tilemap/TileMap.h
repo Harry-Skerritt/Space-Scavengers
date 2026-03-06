@@ -46,7 +46,7 @@ public:
     void setTileHovered(int x, int y, bool hovered);
 
     GridTileData* getTile(int x, int y);
-    std::vector<GridTileData*> getNavMap();
+    std::vector<GridTileData*> getNavMap(); // Todo: Consider deprecating
     std::vector<GridTileData*> getNeighbours(int x, int y);
 
     [[nodiscard]] bool isDirty() const { return is_dirty; }

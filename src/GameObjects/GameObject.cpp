@@ -13,7 +13,7 @@ GameObject::GameObject(SharedContext *context)
 // Virtual
 void GameObject::init() {}
 
-void GameObject::update(float dt, TileMap& tile_map) {
+void GameObject::update(float dt) {
     m_sprite.setPosition(m_world_pos);
 }
 

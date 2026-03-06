@@ -6,7 +6,9 @@
 
 #include <cmath>
 
-Player::Player(SharedContext *context) : GameObject(context) {}
+Player::Player(SharedContext *context, TileMap* tile_map)
+    : GameObject(context), tile_map(tile_map), pathfinding(tile_map) {
+}
 
 
 void Player::init() {
@@ -14,8 +16,8 @@ void Player::init() {
     setGridPos({55, 55});
 }
 
-void Player::update(float dt, TileMap& tile_map) {
-    move(dt, tile_map);
+void Player::update(float dt) {
+    move(dt);
 }
 
 void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
@@ -37,31 +39,38 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     target.draw(rect, states);
 }
 
-void Player::move(float dt, TileMap& tile_map) {
-    if (waypoints.empty()) return;
+void Player::move(float dt) {
+    if (current_path.empty() && !waypoints.empty()) {
+        current_path = pathfinding.findPath(m_grid_pos, waypoints.front());
+        current_target_index = 0;
 
-    if (tile_map.isDirty()) {
-        nav_map = tile_map.getNavMap();
-        std::cout << "Retrieved NavMap" << std::endl;
+        if (current_path.empty()) {
+            // Unreachable
+            waypoints.pop_front();
+            return;
+        }
     }
 
-    sf::Vector2f target_pos = TileMap::mapGridToWorld(waypoints.front(), m_context->tilemap_size);
-    sf::Vector2f player_pos =  m_sprite.getPosition();
+    if (current_target_index >= current_path.size()) {
+        current_path.clear();
+        if (!waypoints.empty()) waypoints.pop_front();
+        return;
+    }
 
-    sf::Vector2f direction = target_pos - player_pos;
-    float distance = sqrt(pow(direction.x, 2) + pow(direction.y, 2));
+    const auto current_node = current_path.at(current_target_index);
+    const sf::Vector2f target_pos = TileMap::mapGridToWorld(
+        {current_node->x, current_node->y}, m_context->tilemap_size);
 
-    float move_step = move_speed * dt;
+    const sf::Vector2 dir = target_pos - m_sprite.getPosition();
+    const auto distance = static_cast<float>(sqrt(dir.x * dir.x + dir.y * dir.y));
 
-    if (distance < move_step) {
-        // Already there
+    if (const float move_step = move_speed * dt; distance <= move_step) {
         m_sprite.setPosition(target_pos);
-        setGridPos(waypoints.front());
-        waypoints.pop_front();
-        std::cout << "Reached Waypoint" << std::endl;
+        current_target_index++;
+
+        m_grid_pos = {current_node->x, current_node->y};
     } else {
-        // Move
-        sf::Vector2f velocity = (direction / distance) * move_step;
+        const sf::Vector2f velocity = (dir / distance) * move_step;
         m_sprite.move(velocity);
     }
 }
