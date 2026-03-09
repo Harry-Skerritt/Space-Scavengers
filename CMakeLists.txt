@@ -44,6 +44,8 @@ set(SOURCE_FILES
         src/GameObjects/Player/Player.cpp
         src/GameObjects/Pathfinding/Pathfinding.cpp
         src/GameObjects/Pathfinding/Pathfinding.h
+        src/States/MainMenuState/MainMenuState.cpp
+        src/States/MainMenuState/MainMenuState.h
 )  # Sets variable SOURCE_FILES to hold names & locations of files that need to be compiled into the application
 add_executable(TopDownSFML ${SOURCE_FILES})  # Names the application and tells compiler which source files to use
 
