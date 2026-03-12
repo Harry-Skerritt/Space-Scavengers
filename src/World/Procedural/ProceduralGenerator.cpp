@@ -5,23 +5,56 @@
 #include "ProceduralGenerator.h"
 #include <random>
 
+#include "Biomes.h"
+
+ProceduralGenerator::ProceduralGenerator(TileMap *tilemap)
+   : m_tilemap(tilemap)
+{
+   m_width = m_tilemap->getWidth();
+   m_height = m_tilemap->getHeight();
+
+   ca_map.reserve(m_width * m_height);
+}
+
+
+void ProceduralGenerator::generateMap(const std::optional<int> iteration_count) {
+   // Generate the CA map
+   generateCA(iteration_count.value_or(15));
+
+   // Fill tiles with biomes
+   for (int x = 0; x < m_width; x++) {
+      for (int y = 0; y < m_height; y++) {
+
+         const Biome *biome = getBiomeAt(x, y);
+         int ca_val = ca_map[x + y * m_width];
+
+         if (ca_val == 0) {
+            m_tilemap->setTile(x, y, biome->main_tile);
+         } else {
+            m_tilemap->setTile(x, y, biome->secondary_tile);
+         }
+      }
+   }
+
+   // Add variation to biomes
+   for (int x = 0; x < m_width; x++) {
+      for (int y = 0; y < m_height; y++) {
+
+
+      }
+   }
+}
+
+// CA
 void ProceduralGenerator::setFillPercent(const float fill_percent) {
    m_fill_percent = fill_percent;
 }
 
-void ProceduralGenerator::setTiles(const Tile tile_1, const Tile tile_2) {
-   m_tile_1 = tile_1;
-   m_tile_2 = tile_2;
-}
-
-void ProceduralGenerator::setTilemap(TileMap *tilemap) {
-   m_tilemap = tilemap;
-   m_width = m_tilemap->getWidth();
-   m_height = m_tilemap->getHeight();
-}
-
-void ProceduralGenerator::runGeneration(const int iterations) const {
+// --- PRIVATE ---
+// Cellular Automata
+void ProceduralGenerator::generateCA(const int iterations) {
    if (!m_tilemap) return;
+
 
    static std::random_device rd;
    static std::mt19937 gen(rd());
@@ -29,29 +62,33 @@ void ProceduralGenerator::runGeneration(const int iterations) const {
 
    for (int x = 0; x < m_width; x++) {
       for (int y = 0; y < m_height; y++) {
-         Tile selected_tile = d(gen) ? m_tile_1 : m_tile_2;
-         m_tilemap->setTile(x, y, selected_tile.id, selected_tile.layer);
+         const int selected_tile = d(gen) ? 0 : 1;
+         ca_map[x + y * m_width] = selected_tile;
       }
    }
 
    smooth(iterations);
 }
 
-void ProceduralGenerator::smooth(const int iterations) const {
+void ProceduralGenerator::smooth(const int iterations) {
    for (int i = 0; i < iterations; i++) {
 
       for (int x = 1; x < m_width - 1; x++) {
          for (int y = 1; y < m_height - 1; y++) {
-            int neighbors = countNeighbours(x, y, m_tile_1.id);
+            int neighbors = countNeighbours(x, y);
 
-            if (neighbors > 4) m_tilemap->setTile(x, y, m_tile_1);
-            else if (neighbors < 4) m_tilemap->setTile(x, y, m_tile_2);
+            if (neighbors > 4) {
+               ca_map[x + y * m_width] = 0;
+            }
+            else if (neighbors < 4) {
+               ca_map[x + y * m_width] = 1;
+            }
          }
       }
    }
 }
 
-int ProceduralGenerator::countNeighbours(const int x, const int y, const int target_tile_id) const {
+int ProceduralGenerator::countNeighbours(const int x, const int y) const {
    int count = 0;
    for (int neighbourY = y - 1; neighbourY <= y + 1; neighbourY++) {
       for (int neighbourX = x - 1; neighbourX <= x + 1; neighbourX++) {
@@ -59,7 +96,7 @@ int ProceduralGenerator::countNeighbours(const int x, const int y, const int tar
          if (neighbourX == x && neighbourY == y) continue;
 
          if (neighbourX >= 0 && neighbourX < m_width && neighbourY >= 0 && neighbourY < m_height) {
-            if (m_tilemap->getTile(neighbourX, neighbourY)->background_id == target_tile_id) {
+            if (ca_map[neighbourX + neighbourY * m_width] == 0) {
                count++;
             }
          } else {
@@ -70,6 +107,43 @@ int ProceduralGenerator::countNeighbours(const int x, const int y, const int tar
    return count;
 }
 
+// Biomes
+Biome* ProceduralGenerator::getBiomeAt(const int x, const int y) const {
+   if (biome_registry.size() < 1) {
+      throw std::runtime_error("Biome registry is empty");
+   }
 
+   if (biome_registry.size() == 1) {
+      return &biome_registry.at(0);
+   }
 
+   for (auto& biome : biome_registry) {
+      if (isInRadius(x, y, biome.radius_from_centre)) {
+         return &biome;
+      }
+   }
+
+   // Return largest?
+   return &biome_registry.at(biome_registry.size()-1);
+}
+
+bool ProceduralGenerator::isInRadius(const int x, const int y, const int r) const {
+   // Calc Euclidian Distance
+   const sf::Vector2i centre = {
+      m_tilemap->getWidth() / 2,
+      m_tilemap->getHeight() / 2
+   };
+
+   const auto r_sq = r * r;
+
+   const int dx = x - centre.x;
+   const int dy = y - centre.y;
+   const int dist = (dx * dx) + (dy * dy);
+
+   if (dist > r_sq) {
+      return false;
+   }
+
+   return true;
+}
 

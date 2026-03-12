@@ -36,18 +36,14 @@ bool TileMap::inBounds(const int x, const int y) const {
 }
 
 
-GridTileData *TileMap::getTile(const int x, const int y) {
+Tile *TileMap::getTile(const int x, const int y) {
     if (inBounds(x, y)) {
         return &m_grid[x + y * m_width];
     }
     return nullptr;
 }
 
-void TileMap::setTile(const int x, const int y, const Tile tile) {
-    setTile(x, y, tile.id, tile.layer, tile.is_solid);
-}
-
-void TileMap::setTile(const int x, const int y, const int tile_id, const TileLayer layer, const bool is_solid) {
+void TileMap::setTile(const int x, const int y, const SimpleTile simple_tile, const TileLayer layer) {
     if (!inBounds(x, y)) return;
     is_dirty = true;
 
@@ -59,15 +55,20 @@ void TileMap::setTile(const int x, const int y, const int tile_id, const TileLay
     int index = x + y * m_width;
     m_grid[index].x = x;
     m_grid[index].y = y;
-    m_grid[index].is_solid = is_solid;
+    m_grid[index].is_solid = simple_tile.is_solid;
+
     if (layer == TileLayer::Background) {
-        m_grid[index].background_id = tile_id;
+        m_grid[index].bg_texture_id = simple_tile.bg_texture_id;
+    } else if (simple_tile.hasForeground()){
+        m_grid[index].fg_texture_id = simple_tile.fg_texture_id;
     } else {
-        m_grid[index].foreground_id = tile_id;
+        m_grid[index].fg_texture_id = -1;
     }
 
 
     // Select the correct array and tiles
+
+
     sf::VertexArray& target_verts = (layer == TileLayer::Background) ? m_background_verts : m_foreground_verts;
 
     Tileset* target_tiles = (layer == TileLayer::Background) ? m_background_tileset : m_foreground_tileset;
@@ -75,7 +76,8 @@ void TileMap::setTile(const int x, const int y, const int tile_id, const TileLay
 
     // Update Texture
     sf::Vertex* quad = &target_verts[index * 4];
-    const sf::IntRect texture_rect = target_tiles->getTileRect(tile_id);
+    const sf::IntRect texture_rect = target_tiles->getTileRect(
+        (layer == TileLayer::Background) ? simple_tile.bg_texture_id : simple_tile.fg_texture_id);
     const auto texture_rect_f = static_cast<sf::FloatRect>(texture_rect); // Check auto is allowed
 
     quad[0].texCoords = sf::Vector2f(texture_rect_f.left, texture_rect_f.top);
@@ -93,13 +95,13 @@ void TileMap::setTile(const int x, const int y, const int tile_id, const TileLay
     quad[3].position = sf::Vector2f(px, py + TILE_SIZE);
 }
 
-std::vector<GridTileData*> TileMap::getNavMap() {
-    std::vector<GridTileData*> traversable_nodes;
+std::vector<Tile*> TileMap::getNavMap() {
+    std::vector<Tile*> traversable_nodes;
     traversable_nodes.reserve(m_width * m_height);
 
     for (int x = 1; x < m_width - 1; x++) {
         for (int y = 1; y < m_height - 1; y++) {
-            if (GridTileData *tile = getTile(x, y); tile && !tile->is_solid) {
+            if (Tile *tile = getTile(x, y); tile && !tile->is_solid) {
                 traversable_nodes.push_back(tile);
             }
         }
@@ -109,8 +111,8 @@ std::vector<GridTileData*> TileMap::getNavMap() {
     return traversable_nodes;
 }
 
-std::vector<GridTileData*> TileMap::getNeighbours(const int x, const int y) {
-    std::vector<GridTileData*> neighbours;
+std::vector<Tile*> TileMap::getNeighbours(const int x, const int y) {
+    std::vector<Tile*> neighbours;
 
     sf::Vector2i directions[] = {
         {1, 0},
@@ -119,7 +121,7 @@ std::vector<GridTileData*> TileMap::getNeighbours(const int x, const int y) {
         {0, -1}
     };
 
-    const GridTileData* start_tile = getTile(x, y);
+    const Tile* start_tile = getTile(x, y);
 
     for (const auto& dir : directions) {
         if (start_tile == nullptr) return neighbours;
@@ -127,7 +129,7 @@ std::vector<GridTileData*> TileMap::getNeighbours(const int x, const int y) {
         const int nx = start_tile->x + dir.x;
         const int ny = start_tile->y + dir.y;
 
-        if (GridTileData* neighbor = getTile(nx, ny)) {
+        if (Tile* neighbor = getTile(nx, ny)) {
             if (!neighbor->is_solid) {
                 neighbours.push_back(neighbor);
             }

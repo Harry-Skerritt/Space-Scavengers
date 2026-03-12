@@ -5,32 +5,45 @@
 #ifndef PROCEDURALGENERATOR_H
 #define PROCEDURALGENERATOR_H
 #pragma once
+
+#include <optional>
+
 #include "../Tilemap/TileMap.h"
+#include "Biomes.h"
+
 
 
 // Implementing a Cellular Automata based off this:
 // https://bronsonzgeb.com/index.php/2022/01/30/procedural-generation-with-cellular-automata/
 
 class ProceduralGenerator {
-
+// Funcs
 public:
+    explicit ProceduralGenerator(TileMap* tilemap);
+
     void setFillPercent(float fill_percent);
-    void setTilemap(TileMap* tilemap);
-    void setTiles(Tile tile_1, Tile tile_2);
-
-    void runGeneration(int iterations) const;
-
-    void smooth(int iterations) const;
-    [[nodiscard]] int countNeighbours(int x, int y, int target_tile_id) const;
-
+    void generateMap(std::optional<int> iteration_count = std::nullopt);
 
 private:
+    // Cellular Automata
+    void generateCA(int iterations);
+    void smooth(int iterations);
+    [[nodiscard]] int countNeighbours(int x, int y) const;
+
+    // Biomes
+    bool isInRadius(int x, int y, int r) const;
+    Biome* getBiomeAt(int x, int y) const;
+
+
+
+//Vars
+private:
+    // Cellular Automata
     float m_fill_percent = 0;
     TileMap* m_tilemap = nullptr;
     int m_width = 0, m_height = 0;
-    Tile m_tile_1 = {};
-    Tile m_tile_2 = {};
 
+    std::vector<int> ca_map;
 };
 
 

@@ -7,7 +7,11 @@
 #include "../../Managers/TextureManager/TextureManager.h"
 
 GameState::GameState(SharedContext* context)
-    : m_context(context), tilemap(context->tilemap_size.x, context->tilemap_size.y), player(context, &tilemap)
+    :
+    m_context(context),
+    tilemap(context->tilemap_size.x, context->tilemap_size.y),
+    player(context, &tilemap),
+    generator(&tilemap)
 {
     main_tileset.setTexture(
         m_context->textures->getTexture("main-tileset"),{ 16, 16 });
@@ -19,18 +23,8 @@ GameState::GameState(SharedContext* context)
 
 
     // World Generator
-    generator.setTilemap(&tilemap);
-    generator.setTiles({
-        0,
-        false,
-        TileLayer::Background
-    }, {
-        25,
-        true,
-        TileLayer::Background
-    });
     generator.setFillPercent(0.55f);
-    generator.runGeneration(10);
+    generator.generateMap();
 
     // Player
     player.init();
@@ -66,7 +60,7 @@ void GameState::handleResize(const float width, const float height) {
 }
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
-    if (key == sf::Keyboard::R) generator.runGeneration(10);
+    if (key == sf::Keyboard::R) generator.generateMap();
 }
 
 // Mouse Events
