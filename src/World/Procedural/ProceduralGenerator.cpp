@@ -21,6 +21,7 @@ void ProceduralGenerator::generateMap() {
    // Generate the CA map
    generateCA(10);
 
+   // Fill tiles with biomes
    for (int x = 0; x < m_width; x++) {
       for (int y = 0; y < m_height; y++) {
 
@@ -88,7 +89,7 @@ int ProceduralGenerator::countNeighbours(const int x, const int y, const int tar
          if (neighbourX == x && neighbourY == y) continue;
 
          if (neighbourX >= 0 && neighbourX < m_width && neighbourY >= 0 && neighbourY < m_height) {
-            if (ca_map[x + y * m_width] == target_val) {
+            if (ca_map[neighbourX + neighbourY * m_width] == target_val) {
                count++;
             }
          } else {
@@ -101,13 +102,22 @@ int ProceduralGenerator::countNeighbours(const int x, const int y, const int tar
 
 // Biomes
 Biome* ProceduralGenerator::getBiomeAt(const int x, const int y) const {
+   if (biome_registry.size() < 1) {
+      throw std::runtime_error("Biome registry is empty");
+   }
+
+   if (biome_registry.size() == 1) {
+      return &biome_registry.at(0);
+   }
+
    for (auto& biome : biome_registry) {
       if (isInRadius(x, y, biome.radius_from_centre)) {
          return &biome;
       }
    }
 
-   return &biome_registry.at(0);
+   // Return largest?
+   return &biome_registry.at(biome_registry.size()-1);
 }
 
 bool ProceduralGenerator::isInRadius(const int x, const int y, const int r) const {

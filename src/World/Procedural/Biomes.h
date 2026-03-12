@@ -15,6 +15,7 @@
 enum class BiomeType {
     Grass,
     Stone,
+    Other,
 };
 
 struct Biome {
@@ -53,12 +54,12 @@ inline Biome stone_biome = {
     BiomeType::Stone,
     40,
     {
-    101,
+    109,
     -1,
     false
     },
     {
-    119,
+    126,
     -1,
     true
     },
@@ -66,8 +67,27 @@ inline Biome stone_biome = {
     {}
 };
 
+inline Biome other_biome = {
+    "Other",
+    BiomeType::Other,
+    60,
+    {
+    62,
+    -1,
+    false
+    },
+    {
+    65,
+    -1,
+    true,
+    },
+    {},
+    {},
+};
+
+// 62 65
 inline std::vector<Biome> biome_registry = {
-    grass_biome, stone_biome
+    grass_biome, stone_biome, other_biome
 };
 
 #endif //TOPDOWNSFML_BIOMES_H
