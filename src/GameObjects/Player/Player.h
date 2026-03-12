@@ -30,12 +30,12 @@ protected:
 // Vars
 private:
     std::deque<sf::Vector2i> waypoints;
-    std::vector<GridTileData*> nav_map;
+    std::vector<Tile*> nav_map;
 
     TileMap* tile_map;
     Pathfinding pathfinding;
     int current_target_index = 0;
-    std::vector<GridTileData*> current_path;
+    std::vector<Tile*> current_path;
 
     float move_speed = 500.0f;
 

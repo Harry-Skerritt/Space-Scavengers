@@ -12,7 +12,7 @@
 #include "../../World/Tilemap/TileMap.h"
 
 struct Node {
-    GridTileData* tile;
+    Tile* tile;
     float g_score;
     float f_score;
 
@@ -23,10 +23,10 @@ class Pathfinding {
 // Funcs
 public:
     explicit Pathfinding(TileMap* tile_map);
-    std::vector<GridTileData*> findPath(sf::Vector2i start, sf::Vector2i goal);
+    std::vector<Tile*> findPath(sf::Vector2i start, sf::Vector2i goal);
 
 private:
-    float getHeuristic(const GridTileData* start, const GridTileData* goal);
+    float getHeuristic(const Tile* start, const Tile* goal);
 
 
 // Vars

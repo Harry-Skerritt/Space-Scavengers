@@ -10,9 +10,6 @@ enum class Direction {
     Up, Down, Left, Right
 };
 
-enum class TileLayer {
-    Background,
-    Foreground,
-};
 
+// Biomes
 #endif //TYPES_H
