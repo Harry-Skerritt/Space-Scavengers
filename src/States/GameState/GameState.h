@@ -48,6 +48,9 @@ private:
 
     // Camera
     sf::View m_camera;
+    float m_camera_zoom = 1.0f;
+    const float MAX_ZOOM = 6.0f;
+    const float MIN_ZOOM = 0.9f;
     sf::Vector2i last_hovered_tile = {-1, -1};
     bool is_camera_panning = false;
     sf::Vector2i last_mouse_pos;

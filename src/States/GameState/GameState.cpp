@@ -120,9 +120,11 @@ void GameState::handleMouseMove(const int x, const int y) {
 
 void GameState::handleMouseScrolled(float delta) {
     // Handle Camera Zooming
-    if (delta > 0) {
-        m_camera.zoom(0.9f);
-    } else if (delta < 0) {
-        m_camera.zoom(1.1f);
+    const float zoom_factor = (delta > 0) ? 0.9f : 1.1f;
+    float projected_zoom = m_camera_zoom * zoom_factor;
+
+    if (projected_zoom >= MIN_ZOOM && projected_zoom <= MAX_ZOOM) {
+        m_camera.zoom(zoom_factor);
+        m_camera_zoom = projected_zoom;
     }
 }
