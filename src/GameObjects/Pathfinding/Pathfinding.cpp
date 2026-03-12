@@ -39,7 +39,7 @@ std::vector<GridTileData*> Pathfinding::findPath(const sf::Vector2i start, const
                 path.push_back(current_tile);
                 current_tile = (explored.count(current_tile)) ? explored[current_tile] : nullptr;
             }
-            std::ranges::reverse(path);
+            std::reverse(path.begin(), path.end());
             return path;
         }
 
@@ -58,4 +58,6 @@ std::vector<GridTileData*> Pathfinding::findPath(const sf::Vector2i start, const
     return {};
 
 }
+
+
 
