@@ -9,7 +9,8 @@
 
 
 struct Biome {
-    int distance_from_centre = 20;
+    int biome_id;
+    int distance_from_centre;
     Tile tile_1;
 };
 
@@ -19,6 +20,7 @@ struct Biome {
 class ProceduralGenerator {
 
 public:
+    // Cellular Automata
     void setFillPercent(float fill_percent);
     void setTilemap(TileMap* tilemap);
     void setTiles(Tile tile_1, Tile tile_2);
@@ -28,6 +30,10 @@ public:
     void smooth(int iterations) const;
     [[nodiscard]] int countNeighbours(int x, int y, int target_tile_id) const;
 
+    // Biomes
+    void addBiomes();
+
+    bool isInRadius(int x, int y, int r) const;
 
 private:
     // Cellular Automata
@@ -38,6 +44,11 @@ private:
     Tile m_tile_2 = {};
 
     // Biomes
+    Biome m_biome_1 = { 0, 30, 109 };
+    Biome m_biome_2 = { 1, 40, 95 };
+    Biome m_biome_3 = { 2, 50, 111 };
+
+    std::vector<Biome> m_biomes = { m_biome_1, m_biome_2, m_biome_3};
 
 
 };

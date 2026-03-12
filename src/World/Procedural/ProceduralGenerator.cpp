@@ -71,5 +71,38 @@ int ProceduralGenerator::countNeighbours(const int x, const int y, const int tar
 }
 
 
+void ProceduralGenerator::addBiomes() {
+   for (int x = 0; x < m_width; x++) {
+      for (int y = 0; y < m_height; y++) {
 
+         for (Biome b : m_biomes) {
+            if (!isInRadius(x, y, b.distance_from_centre)) {
+               m_tilemap->setTile(x, y, b.tile_1);
+            }
+         }
+
+      }
+   }
+}
+
+bool ProceduralGenerator::isInRadius(const int x, const int y, const int r) const {
+   // Calc Euclidian Distance
+   const sf::Vector2i centre = {
+      m_tilemap->getWidth() / 2,
+      m_tilemap->getHeight() / 2
+   };
+
+   const auto r_sq = r * r;
+
+   const int dx = x - centre.x;
+   const int dy = y - centre.y;
+   const int dist = (dx * dx) + (dy * dy);
+
+   if (dist > r_sq) {
+      return false;
+   }
+
+   return true;
+
+}
 

@@ -31,6 +31,7 @@ GameState::GameState(SharedContext* context)
     });
     generator.setFillPercent(0.55f);
     generator.runGeneration(10);
+    generator.addBiomes();
 
     // Player
     player.init();
