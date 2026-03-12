@@ -17,9 +17,9 @@ ProceduralGenerator::ProceduralGenerator(TileMap *tilemap)
 }
 
 
-void ProceduralGenerator::generateMap() {
+void ProceduralGenerator::generateMap(const std::optional<int> iteration_count) {
    // Generate the CA map
-   generateCA(10);
+   generateCA(iteration_count.value_or(15));
 
    // Fill tiles with biomes
    for (int x = 0; x < m_width; x++) {
@@ -36,6 +36,13 @@ void ProceduralGenerator::generateMap() {
       }
    }
 
+   // Add variation to biomes
+   for (int x = 0; x < m_width; x++) {
+      for (int y = 0; y < m_height; y++) {
+
+
+      }
+   }
 }
 
 // CA
@@ -68,7 +75,7 @@ void ProceduralGenerator::smooth(const int iterations) {
 
       for (int x = 1; x < m_width - 1; x++) {
          for (int y = 1; y < m_height - 1; y++) {
-            int neighbors = countNeighbours(x, y, 0);
+            int neighbors = countNeighbours(x, y);
 
             if (neighbors > 4) {
                ca_map[x + y * m_width] = 0;
@@ -81,7 +88,7 @@ void ProceduralGenerator::smooth(const int iterations) {
    }
 }
 
-int ProceduralGenerator::countNeighbours(const int x, const int y, const int target_val) const {
+int ProceduralGenerator::countNeighbours(const int x, const int y) const {
    int count = 0;
    for (int neighbourY = y - 1; neighbourY <= y + 1; neighbourY++) {
       for (int neighbourX = x - 1; neighbourX <= x + 1; neighbourX++) {
@@ -89,7 +96,7 @@ int ProceduralGenerator::countNeighbours(const int x, const int y, const int tar
          if (neighbourX == x && neighbourY == y) continue;
 
          if (neighbourX >= 0 && neighbourX < m_width && neighbourY >= 0 && neighbourY < m_height) {
-            if (ca_map[neighbourX + neighbourY * m_width] == target_val) {
+            if (ca_map[neighbourX + neighbourY * m_width] == 0) {
                count++;
             }
          } else {

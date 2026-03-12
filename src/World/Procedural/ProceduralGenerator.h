@@ -5,6 +5,9 @@
 #ifndef PROCEDURALGENERATOR_H
 #define PROCEDURALGENERATOR_H
 #pragma once
+
+#include <optional>
+
 #include "../Tilemap/TileMap.h"
 #include "Biomes.h"
 
@@ -19,17 +22,18 @@ public:
     explicit ProceduralGenerator(TileMap* tilemap);
 
     void setFillPercent(float fill_percent);
-    void generateMap();
+    void generateMap(std::optional<int> iteration_count = std::nullopt);
 
 private:
     // Cellular Automata
     void generateCA(int iterations);
     void smooth(int iterations);
-    [[nodiscard]] int countNeighbours(int x, int y, int target_val) const;
+    [[nodiscard]] int countNeighbours(int x, int y) const;
 
     // Biomes
     bool isInRadius(int x, int y, int r) const;
     Biome* getBiomeAt(int x, int y) const;
+
 
 
 //Vars
