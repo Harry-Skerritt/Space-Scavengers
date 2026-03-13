@@ -26,7 +26,7 @@ public:
 
     void setTile(int x, int y, SimpleTile simple_tile, TileLayer layer = TileLayer::Background);
 
-    void setTileHovered(int x, int y, bool hovered);
+    bool setTileHovered(int x, int y, bool hovered);
 
     Tile* getTile(int x, int y);
     std::vector<Tile*> getNavMap(); // Todo: Consider deprecating

@@ -9,7 +9,8 @@
 #include <SFML/Graphics.hpp>
 
 #include "../World/Tilemap/TileMap.h"
-#include "../Managers/SharedContext.h"
+
+class SharedContext; // Forward dec
 
 enum class Direction {
     Up, Down, Left, Right, Neutral
