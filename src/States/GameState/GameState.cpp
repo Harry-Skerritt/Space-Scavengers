@@ -4,6 +4,7 @@
 
 #include "GameState.h"
 
+#include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
 
 GameState::GameState(SharedContext* context) :
@@ -24,10 +25,6 @@ GameState::GameState(SharedContext* context) :
     generator.setFillPercent(0.55f);
     generator.generateMap();
 
-    // std::nullopt, 2144633203
-
-    std::cout << "[GameState] Fetched seed: " << generator.getWorldSeed() << std::endl;
-
     // Player
     player.init();
 
@@ -36,6 +33,11 @@ GameState::GameState(SharedContext* context) :
     m_camera.setCameraMinZoom(0.9f);
     m_camera.setFollowTarget(&player);
     m_camera.setCameraMode(CameraMode::Following);
+
+
+    // Create Initial Save
+    SaveManager::getInstance().setSaveDirectory("../Data/Saves/");
+    //saveGame();
 }
 
 
@@ -54,6 +56,41 @@ void GameState::render(sf::RenderWindow &window) {
     window.draw(player);
 }
 
+// --- Save ---
+void GameState::saveGame() const {
+    SaveData save_data = {
+        tilemap.getWidth(),
+        tilemap.getHeight(),
+        generator.getWorldSeed(),
+
+        m_camera.getCameraMode(),
+        m_camera.getCameraZoom(),
+
+        player.getGridPos().x,
+        player.getGridPos().y,
+
+        0,
+        {}
+    };
+
+    SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), save_data);
+}
+
+void GameState::loadSavedGame(const std::string &path) {
+    auto loaded_data = SaveManager::getInstance().loadGame(path);
+    if (!loaded_data.has_value()) return;
+
+    auto data = loaded_data.value();
+
+    // Todo: Handle world size
+    generator.generateMap(std::nullopt, data.world_seed);
+    player.setGridPos({ data.player_x, data.player_y });
+    m_camera.setCameraMode(data.camera_mode);
+    m_camera.setCameraZoom(data.camera_zoom);
+}
+
+
+
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {
    m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
@@ -61,6 +98,16 @@ void GameState::handleResize(const float width, const float height) {
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
     if (key == sf::Keyboard::R) generator.generateMap();
+
+    /*
+    if (key == sf::Keyboard::S) {
+       saveGame();
+    }
+
+    if (key == sf::Keyboard::L) {
+        loadSavedGame("save-13-03-26-141443.json");
+    }
+    */
 
     if (key == sf::Keyboard::F1) {
         std::cout << "[Camera] Mode Switched to: Static" << std::endl;

@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 project(TopDownSFML)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
@@ -14,6 +15,14 @@ FetchContent_Declare(   # Fetches SFML from github and puts it in the build dire
 )
 
 FetchContent_MakeAvailable(SFML)    # Makes sure SFML and its dependencies are avaiable for the project
+
+FetchContent_Declare(
+        nlohmann_json
+        GIT_REPOSITORY https://github.com/nlohmann/json.git
+        GIT_TAG v3.11.2
+)
+
+FetchContent_MakeAvailable(nlohmann_json)
 
 #---- File management & .exe creation ----#
 
@@ -37,10 +46,14 @@ set(SOURCE_FILES
         src/Managers/StateManager/StateManager.h
         src/Managers/TextureManager/TextureManager.h
         src/Managers/TextureManager/TextureManager.cpp
+        src/Managers/SaveManager/SaveManager.h
+        src/Managers/SaveManager/SaveManager.cpp
         src/Managers/SharedContext.h
 
         src/States/GameState/GameState.h
         src/States/GameState/GameState.cpp
+        src/States/MainMenuState/MainMenuState.cpp
+        src/States/MainMenuState/MainMenuState.h
 
         src/GameObjects/GameObject.h
         src/GameObjects/GameObject.cpp
@@ -48,13 +61,12 @@ set(SOURCE_FILES
         src/GameObjects/Player/Player.cpp
         src/GameObjects/Pathfinding/Pathfinding.cpp
         src/GameObjects/Pathfinding/Pathfinding.h
-        src/States/MainMenuState/MainMenuState.cpp
-        src/States/MainMenuState/MainMenuState.h
+
 
 )  # Sets variable SOURCE_FILES to hold names & locations of files that need to be compiled into the application
 add_executable(TopDownSFML ${SOURCE_FILES})  # Names the application and tells compiler which source files to use
 
-target_link_libraries(TopDownSFML PRIVATE sfml-graphics sfml-window sfml-system sfml-network sfml-audio) # Links the SFML libraries we need to our application
+target_link_libraries(TopDownSFML PRIVATE sfml-graphics sfml-window sfml-system sfml-network sfml-audio nlohmann_json::nlohmann_json) # Links the SFML libraries we need to our application
 target_compile_features(TopDownSFML PRIVATE cxx_std_20)  # Defines which standard of C++ the compiler should use
 
 file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/Data/ DESTINATION ${CMAKE_CURRENT_BINARY_DIR}/Data/)  # Copies data from source directory to build directory (so the executable can access it)
