@@ -22,11 +22,11 @@ public:
     explicit ProceduralGenerator(TileMap* tilemap);
 
     void setFillPercent(float fill_percent);
-    void generateMap(std::optional<int> iteration_count = std::nullopt);
+    void generateMap(std::optional<int> iteration_count = std::nullopt, std::optional<long> world_seed = std::nullopt);
 
 private:
     // Cellular Automata
-    void generateCA(int iterations);
+    void generateCA(int iterations, std::optional<long> world_seed = std::nullopt);
     void smooth(int iterations);
     [[nodiscard]] int countNeighbours(int x, int y) const;
 

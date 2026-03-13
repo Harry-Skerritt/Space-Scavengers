@@ -3,6 +3,8 @@
 //
 
 #include "ProceduralGenerator.h"
+
+#include <iostream>
 #include <random>
 
 #include "Biomes.h"
@@ -17,9 +19,9 @@ ProceduralGenerator::ProceduralGenerator(TileMap *tilemap)
 }
 
 
-void ProceduralGenerator::generateMap(const std::optional<int> iteration_count) {
+void ProceduralGenerator::generateMap(const std::optional<int> iteration_count, const std::optional<long> world_seed) {
    // Generate the CA map
-   generateCA(iteration_count.value_or(15));
+   generateCA(iteration_count.value_or(15), world_seed);
 
    // Fill tiles with biomes
    for (int x = 0; x < m_width; x++) {
@@ -52,12 +54,23 @@ void ProceduralGenerator::setFillPercent(const float fill_percent) {
 
 // --- PRIVATE ---
 // Cellular Automata
-void ProceduralGenerator::generateCA(const int iterations) {
+void ProceduralGenerator::generateCA(const int iterations, const std::optional<long> world_seed) {
    if (!m_tilemap) return;
 
-
    static std::random_device rd;
-   static std::mt19937 gen(rd());
+   static std::mt19937 gen;
+   long current_seed;
+
+   if (world_seed.has_value()) {
+      current_seed = world_seed.value();
+      std::cout << "[ProcGen] Using provided seed: " << current_seed << std::endl;
+   } else {
+      current_seed = static_cast<long>(rd());
+      std::cout << "[ProcGen] No seed given. Generating new random seed: " << current_seed << std::endl;
+   }
+
+   gen.seed(current_seed);
+
    std::bernoulli_distribution d(m_fill_percent);
 
    for (int x = 0; x < m_width; x++) {

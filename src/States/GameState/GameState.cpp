@@ -22,7 +22,7 @@ GameState::GameState(SharedContext* context) :
 
     // World Generator
     generator.setFillPercent(0.55f);
-    generator.generateMap();
+    generator.generateMap(std::nullopt, 2144633203);
 
     // Player
     player.init();
