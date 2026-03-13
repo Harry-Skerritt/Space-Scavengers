@@ -25,10 +25,6 @@ GameState::GameState(SharedContext* context) :
     generator.setFillPercent(0.55f);
     generator.generateMap();
 
-    // std::nullopt, 2144633203
-
-    std::cout << "[GameState] Fetched seed: " << generator.getWorldSeed() << std::endl;
-
     // Player
     player.init();
 
@@ -41,22 +37,7 @@ GameState::GameState(SharedContext* context) :
 
     // Create Initial Save
     SaveManager::getInstance().setSaveDirectory("../Data/Saves/");
-    SaveData init_save_data = {
-        tilemap.getWidth(),
-        tilemap.getHeight(),
-        generator.getWorldSeed(),
-
-        m_camera.getCameraMode(),
-        m_camera.getCameraZoom(),
-
-        player.getGridPos().x,
-        player.getGridPos().y,
-
-        0,
-        {}
-    };
-
-    SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), init_save_data);
+    //saveGame();
 }
 
 
@@ -76,6 +57,25 @@ void GameState::render(sf::RenderWindow &window) {
 }
 
 // --- Save ---
+void GameState::saveGame() const {
+    SaveData save_data = {
+        tilemap.getWidth(),
+        tilemap.getHeight(),
+        generator.getWorldSeed(),
+
+        m_camera.getCameraMode(),
+        m_camera.getCameraZoom(),
+
+        player.getGridPos().x,
+        player.getGridPos().y,
+
+        0,
+        {}
+    };
+
+    SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), save_data);
+}
+
 void GameState::loadSavedGame(const std::string &path) {
     auto loaded_data = SaveManager::getInstance().loadGame(path);
     if (!loaded_data.has_value()) return;
@@ -90,6 +90,7 @@ void GameState::loadSavedGame(const std::string &path) {
 }
 
 
+
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {
    m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
@@ -98,28 +99,15 @@ void GameState::handleResize(const float width, const float height) {
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
     if (key == sf::Keyboard::R) generator.generateMap();
 
+    /*
     if (key == sf::Keyboard::S) {
-        SaveData init_save_data = {
-            tilemap.getWidth(),
-            tilemap.getHeight(),
-            generator.getWorldSeed(),
-
-            m_camera.getCameraMode(),
-            m_camera.getCameraZoom(),
-
-            player.getGridPos().x,
-            player.getGridPos().y,
-
-            0,
-            {}
-        };
-
-        SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), init_save_data);
+       saveGame();
     }
 
     if (key == sf::Keyboard::L) {
         loadSavedGame("save-13-03-26-141443.json");
     }
+    */
 
     if (key == sf::Keyboard::F1) {
         std::cout << "[Camera] Mode Switched to: Static" << std::endl;
