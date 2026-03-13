@@ -22,11 +22,14 @@ GameState::GameState(SharedContext* context) :
 
     // World Generator
     generator.setFillPercent(0.55f);
-    generator.generateMap(std::nullopt, 2144633203);
+    generator.generateMap();
+
+    // std::nullopt, 2144633203
+
+    std::cout << "[GameState] Fetched seed: " << generator.getWorldSeed() << std::endl;
 
     // Player
     player.init();
-    std:: cout << "Player: " << &player << std::endl;
 
     // Camera
     m_camera.setCameraMaxZoom(6.0f);
@@ -54,7 +57,6 @@ void GameState::render(sf::RenderWindow &window) {
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {
    m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
-    std::cout << "Resized" << std::endl;
 }
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
@@ -93,7 +95,7 @@ void GameState::handleMouseButtons(const sf::Event& event) {
             if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
                 if (!tilemap.getTile(grid_pos.x, grid_pos.y)->is_solid) {
                     // Not Solid
-                    std::cout << "Mouse left clicked at: X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
+                    std::cout << "[GameState] Mouse left clicked at: X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
                     player.enqueueWaypoint(grid_pos);
                 }
             }
