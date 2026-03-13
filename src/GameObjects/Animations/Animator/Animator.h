@@ -16,6 +16,9 @@ struct AnimationData {
     int frame_count;
     float hold_time;
     bool is_looping;
+
+    sf::Vector2i start_frame_pos;
+    sf::Vector2i frame_dimensions;
 };
 
 
@@ -24,6 +27,7 @@ class Animator {
 public:
     void addAnimation(const std::string &name, AnimationData data);
     void play(const std::string &name);
+    void playOnce(const std::string &name);
     void update(float dt);
 
     sf::IntRect getUVRect() const;
@@ -32,6 +36,7 @@ public:
 private:
     std::map<std::string, AnimationData> m_animations;
     AnimationData* m_current_animation = nullptr;
+    std::string m_current_animation_name;
     float m_timer = 0.0f;
     int m_current_frame = 0;
 

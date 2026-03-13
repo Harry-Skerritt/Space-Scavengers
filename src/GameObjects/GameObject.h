@@ -11,6 +11,10 @@
 #include "../World/Tilemap/TileMap.h"
 #include "../Managers/SharedContext.h"
 
+enum class Direction {
+    Up, Down, Left, Right, Neutral
+};
+
 
 class GameObject : public sf::Drawable, public sf::Transformable {
 
@@ -48,8 +52,9 @@ protected:
     sf::Sprite m_sprite;
     sf::Texture* m_texture;
 
-    bool is_visible = true;
+    Direction m_direction = Direction::Neutral;
 
+    bool is_visible = true;
 
 };
 

@@ -7,32 +7,65 @@
 #include <cmath>
 
 Player::Player(SharedContext *context, TileMap* tile_map)
-    : GameObject(context), tile_map(tile_map), pathfinding(tile_map) {
+    : AnimatedObject(context), tile_map(tile_map), pathfinding(tile_map)
+{
+    animator.addAnimation("idle-front", front_idle_animation);
+    animator.addAnimation("idle-side", side_idle_animation);
+    animator.addAnimation("idle-rear", rear_idle_animation);
+
+    animator.addAnimation("walk-front", front_walk_animation);
+    animator.addAnimation("walk-side", side_walk_animation);
+    animator.addAnimation("walk-rear", rear_walk_animation);
 }
 
 
 void Player::init() {
-    setTexture(m_context->textures->getTexture("player-idle"));
+    player_scale = TileMap::getTileSize() / static_cast<float>(sprite_size);
+
+    // --- Setup Textures ---
+    setTexture(m_context->textures->getTexture("player-main"));
+    m_sprite.setScale(player_scale, player_scale);
+
+
     setGridPos({55, 55});
+
+    animator.play("idle-front");
 }
 
 void Player::update(float dt) {
+    AnimatedObject::update(dt);
+
+
+    if (m_direction == Direction::Neutral) {
+        // Not Moving
+        animator.play("idle-front");
+        m_sprite.setScale(player_scale, player_scale);
+    } else if (m_direction == Direction::Right) {
+        animator.play("walk-side");
+        m_sprite.setScale(player_scale, player_scale);
+    } else if (m_direction == Direction::Left) {
+        animator.play("walk-side");
+        m_sprite.setScale(-player_scale, player_scale);
+    } else if (m_direction == Direction::Up) {
+        animator.play("walk-rear");
+        m_sprite.setScale(player_scale, player_scale);
+    } else if (m_direction == Direction::Down) {
+        animator.play("walk-front");
+        m_sprite.setScale(player_scale, player_scale);
+    }
+
     move(dt);
 }
 
 void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     GameObject::draw(target, states);
 
-    sf::RectangleShape rect;
-    auto size = m_sprite.getLocalBounds().getSize();
-    rect.setSize(size);
-
-    sf::Vector2f pos = {
-        m_sprite.getPosition().x - size.x/2.0f,
-        m_sprite.getPosition().y - size.y/2.0f};
 
     // Debug Bounding Box
-    rect.setPosition(pos);
+    sf::RectangleShape rect;
+    auto bounds = m_sprite.getGlobalBounds();
+    rect.setSize({bounds.width, bounds.height});
+    rect.setPosition({bounds.left, bounds.top});
     rect.setFillColor(sf::Color::Transparent);
     rect.setOutlineColor(sf::Color::Red);
     rect.setOutlineThickness(2.f);
@@ -54,6 +87,8 @@ void Player::move(float dt) {
     if (current_target_index >= current_path.size()) {
         current_path.clear();
         if (!waypoints.empty()) waypoints.pop_front();
+
+        m_direction = Direction::Neutral;
         return;
     }
 
@@ -64,10 +99,18 @@ void Player::move(float dt) {
     const sf::Vector2 dir = target_pos - m_sprite.getPosition();
     const auto distance = static_cast<float>(sqrt(dir.x * dir.x + dir.y * dir.y));
 
+    if (distance > 0.1f) {
+        if (std::abs(dir.x) > std::abs(dir.y)) {
+            // Horizontal
+            m_direction = (dir.x > 0) ? Direction::Right : Direction::Left;
+        } else {
+            m_direction = (dir.y > 0) ? Direction::Down : Direction::Up;
+        }
+    }
+
     if (const float move_step = move_speed * dt; distance <= move_step) {
         m_sprite.setPosition(target_pos);
         current_target_index++;
-
         m_grid_pos = {current_node->x, current_node->y};
     } else {
         const sf::Vector2f velocity = (dir / distance) * move_step;

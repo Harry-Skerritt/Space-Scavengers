@@ -214,7 +214,7 @@ sf::Vector2f TileMap::mapGridToWorld(const sf::Vector2i grid_pos, const sf::Vect
     const float half_height = (static_cast<float>(map_size.y) * TILE_SIZE) / 2.0f;
 
     float world_x = (static_cast<float>(grid_pos.x) * TILE_SIZE) - half_width;
-    float world_y = (static_cast<float>(grid_pos.y) * TILE_SIZE) - half_height - (TILE_SIZE / 2.0f);
+    float world_y = (static_cast<float>(grid_pos.y) * TILE_SIZE) - half_height + (TILE_SIZE / 2.0f);
 
     world_x += TILE_SIZE / 2.0f;
     world_y += TILE_SIZE / 2.0f;

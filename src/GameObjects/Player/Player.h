@@ -7,12 +7,14 @@
 
 #include <deque>
 
+#include "../Animations/AnimatedObject.h"
 #include "../GameObject.h"
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/TextureManager/TextureManager.h"
+#include "../Animations/Animator/Animator.h"
 #include "../Pathfinding/Pathfinding.h"
 
-class Player : public GameObject {
+class Player : public AnimatedObject {
 // Funcs
 public:
     explicit Player(SharedContext* context, TileMap* tile_map);
@@ -29,6 +31,10 @@ protected:
 
 // Vars
 private:
+
+    float player_scale = 1.0f;
+
+    // --- Movement ---
     std::deque<sf::Vector2i> waypoints;
     std::vector<Tile*> nav_map;
 
@@ -36,8 +42,67 @@ private:
     Pathfinding pathfinding;
     int current_target_index = 0;
     std::vector<Tile*> current_path;
-
     float move_speed = 500.0f;
+
+    // --- Animations ---
+    float anim_hold_time = 0.12f;
+    int sprite_size = 64;
+    sf::Vector2i player_sprite_dims = { sprite_size, sprite_size };
+    // Idle
+    AnimationData front_idle_animation {
+        0,
+        2,
+        anim_hold_time * 2,
+        true,
+        {0, 0},
+        player_sprite_dims
+    };
+
+    AnimationData side_idle_animation {
+        0,
+        2,
+        anim_hold_time,
+        true,
+        {0, sprite_size},
+        player_sprite_dims
+    };
+
+    AnimationData rear_idle_animation {
+        0,
+        2,
+        anim_hold_time,
+        true,
+        {0, (sprite_size * 2)},
+        player_sprite_dims
+    };
+
+    // Walk
+    AnimationData front_walk_animation {
+        0,
+        4,
+        anim_hold_time,
+        true,
+        {0, (sprite_size * 3)},
+        player_sprite_dims
+    };
+
+    AnimationData side_walk_animation {
+        0,
+        4,
+        anim_hold_time,
+        true,
+        {0, (sprite_size * 4)},
+        player_sprite_dims
+    };
+
+    AnimationData rear_walk_animation {
+        0,
+        4,
+        anim_hold_time,
+        true,
+        {0, (sprite_size * 5)},
+        player_sprite_dims
+    };
 
 };
 
