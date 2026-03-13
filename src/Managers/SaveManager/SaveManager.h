@@ -4,15 +4,30 @@
 
 #ifndef SAVEMANAGER_H
 #define SAVEMANAGER_H
+
 #include <vector>
+#include <chrono>
+#include <ctime>
+#include <iomanip>
+#include <sstream>
+#include <string>
+#include <fstream>
+#include <iostream>
+
+#include <nlohmann/json.hpp>
 
 #include "../../GameObjects/GameObject.h"
+#include "../../World/Camera.h"
 
 struct SaveData {
     // World
     int tile_map_x;
     int tile_map_y;
     long world_seed;
+
+    // Camera
+    CameraMode camera_mode;
+    float camera_zoom;
 
     // Player
     int player_x;
@@ -26,14 +41,25 @@ struct SaveData {
 class SaveManager {
 // Funcs
 public:
-    void saveGame(const std::string& filename, SaveData& data);
+    SaveManager(const SaveManager&) = delete;
+    SaveManager& operator=(const SaveManager&) = delete;
+
+    static SaveManager& getInstance() {
+        static SaveManager instance;
+        return instance;
+    }
+
+    void saveGame(const std::string& filename, SaveData& data) const;
     SaveData loadGame(const std::string& filename);
 
-    void setSaveDirectory(std::string);
+    void setSaveDirectory(const std::string& path);
+
+    std::string getSaveFileName(bool is_autosave = false);
 
 
 // Vars
 private:
+    SaveManager();
     std::string m_save_dir = "../Data/Saves/";
 };
 

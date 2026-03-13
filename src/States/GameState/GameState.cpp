@@ -4,6 +4,7 @@
 
 #include "GameState.h"
 
+#include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
 
 GameState::GameState(SharedContext* context) :
@@ -36,6 +37,26 @@ GameState::GameState(SharedContext* context) :
     m_camera.setCameraMinZoom(0.9f);
     m_camera.setFollowTarget(&player);
     m_camera.setCameraMode(CameraMode::Following);
+
+
+    // Create Initial Save
+    SaveManager::getInstance().setSaveDirectory("../Data/Saves/");
+    SaveData init_save_data = {
+        tilemap.getWidth(),
+        tilemap.getHeight(),
+        generator.getWorldSeed(),
+
+        m_camera.getCameraMode(),
+        m_camera.getCameraZoom(),
+
+        player.getGridPos().x,
+        player.getGridPos().y,
+
+        0,
+        {}
+    };
+
+    SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), init_save_data);
 }
 
 
@@ -61,6 +82,25 @@ void GameState::handleResize(const float width, const float height) {
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
     if (key == sf::Keyboard::R) generator.generateMap();
+
+    if (key == sf::Keyboard::S) {
+        SaveData init_save_data = {
+            tilemap.getWidth(),
+            tilemap.getHeight(),
+            generator.getWorldSeed(),
+
+            m_camera.getCameraMode(),
+            m_camera.getCameraZoom(),
+
+            player.getGridPos().x,
+            player.getGridPos().y,
+
+            0,
+            {}
+        };
+
+        SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), init_save_data);
+    }
 
     if (key == sf::Keyboard::F1) {
         std::cout << "[Camera] Mode Switched to: Static" << std::endl;
