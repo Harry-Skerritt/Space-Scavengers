@@ -5,6 +5,7 @@
 
 #include <SFML/Graphics.hpp>
 
+#include "GameObjects/Cursor/Cursor.h"
 #include "Managers/SharedContext.h"
 #include "Managers/StateManager/StateManager.h"
 #include "Managers/TextureManager/TextureManager.h"
@@ -37,6 +38,8 @@ private:
 	State* current_state = nullptr;
 
 	static constexpr int WORLD_SIZE = 100;
+
+	Cursor custom_cursor;
 
 };
 

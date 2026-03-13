@@ -139,16 +139,21 @@ std::vector<Tile*> TileMap::getNeighbours(const int x, const int y) {
     return neighbours;
 }
 
-void TileMap::setTileHovered(const int x, const int y, const bool hovered) {
-    if (!inBounds(x, y)) return;
+// Return 'true' if the tile is allowed and 'false' if not
+bool TileMap::setTileHovered(const int x, const int y, const bool hovered) {
+    if (!inBounds(x, y)) return false;
 
     const int index = (x + y * m_width) * 4;
+
+    bool is_allowed = true;
 
     sf::Color hover_colour = sf::Color(255, 255, 255, 255);;
     if (hovered && getTile(x, y)->is_solid) {
         hover_colour = sf::Color(255, 128, 128, 255);
+        is_allowed = false;
     } else if (hovered) {
         hover_colour =  sf::Color(200, 200, 200, 255);
+        is_allowed = true;
     }
 
     for (int i = 0; i < 4; ++i) {
@@ -157,6 +162,7 @@ void TileMap::setTileHovered(const int x, const int y, const bool hovered) {
     }
 
     m_grid[x + y * m_width].is_hovered = hovered;
+    return is_allowed;
 }
 
 

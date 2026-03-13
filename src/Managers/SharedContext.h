@@ -8,6 +8,11 @@
 
 #include <SFML/Graphics.hpp>
 
+#include "../GameObjects/Cursor/Cursor.h"
+
+enum class CursorState; // Forward Dec
+
+
 class TextureManager;
 
 struct SharedContext {
@@ -15,6 +20,8 @@ struct SharedContext {
     TextureManager* textures = nullptr;
 
     sf::Vector2i tilemap_size;
+
+    CursorState cursor_state = static_cast<CursorState>(0);
 };
 
 
