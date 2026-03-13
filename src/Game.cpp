@@ -6,8 +6,7 @@
 
 
 Game::Game(sf::RenderWindow& game_window)
-	: window(game_window)
-{
+	: window(game_window), custom_cursor(&shared_context) {
 	srand(time(NULL));
 }
 
@@ -15,12 +14,16 @@ Game::~Game() {}
 
 bool Game::init()
 {
-	// Load Textures
+	// Load Textures - World
 	textures.loadTexture("main-tileset", "../Data/Images/kenney_tiny-town/Tilemap/tilemap_packed.png");
 
-	//textures.loadTexture("player-idle", "../Data/Images/kenney_tooncharacters1/Robot/Poses/character_robot_idle.png");
+	// Load Textures - Player
 	textures.loadTexture("player-main", "../Data/Images/Player/player_main-blue.png");
 	textures.loadTexture("player-shadow", "../Data/Images/Player/static_shadow.png");
+
+	// Load Texture - Cursor
+	textures.loadTexture("cursor-point", "../Data/Images/Cursor/pointer_c_shaded.png");
+	textures.loadTexture("cursor-not-allowed", "../Data/Images/Cursor/disabled.png");
 
 	// Create Context
 	shared_context.window = &window;
@@ -29,6 +32,10 @@ bool Game::init()
 
 	// Create States
 	state_manager.pushState(std::make_unique<GameState>(&shared_context));
+
+	// Create Cursor
+	custom_cursor.init();
+	window.setMouseCursorVisible(false);
 
 
 	return true;
@@ -43,6 +50,8 @@ void Game::update(float dt)
 		current_state->update(dt);
 	}
 
+	custom_cursor.update(dt);
+
 
 }
 
@@ -53,6 +62,9 @@ void Game::render() const {
 
 	// UI
 	window.setView(window.getDefaultView());
+
+	// Cursor
+	window.draw(custom_cursor);
 }
 
 
