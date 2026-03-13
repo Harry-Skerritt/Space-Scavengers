@@ -41,7 +41,7 @@ private:
     float move_speed = 500.0f;
 
     // Anims
-    float anim_hold_time = 0.1f;
+    float anim_hold_time = 0.35f;
     sf::Vector2i player_sprite_dims = { 32, 32 };
     Animator animator;
 

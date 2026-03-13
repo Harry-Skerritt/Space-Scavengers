@@ -23,7 +23,9 @@ void Player::init() {
     setTexture(m_context->textures->getTexture("player-main"));
     setGridPos({55, 55});
 
-    m_sprite.setScale(2.0f, 2.0f);
+    const auto player_scale = TileMap::getTileSize() / 32;
+    m_sprite.setScale(player_scale, player_scale);
+
     animator.play("idle-front");
 }
 
@@ -34,22 +36,18 @@ void Player::update(float dt) {
 
     const sf::IntRect frame = animator.getUVRect();
     m_sprite.setTextureRect(frame);
-    m_sprite.setOrigin(static_cast<float>(frame.width) / 2.0f, static_cast<float>(frame.height) / 2.0f);
+    m_sprite.setOrigin(static_cast<float>(frame.width) / 2.0f, static_cast<float>(frame.height));
 }
 
 void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     GameObject::draw(target, states);
 
-    sf::RectangleShape rect;
-    auto size = m_sprite.getLocalBounds().getSize();
-    rect.setSize(size);
-
-    sf::Vector2f pos = {
-        m_sprite.getPosition().x - size.x/2.0f,
-        m_sprite.getPosition().y - size.y/2.0f};
 
     // Debug Bounding Box
-    rect.setPosition(pos);
+    sf::RectangleShape rect;
+    auto bounds = m_sprite.getGlobalBounds();
+    rect.setSize({bounds.width, bounds.height});
+    rect.setPosition({bounds.left, bounds.top});
     rect.setFillColor(sf::Color::Transparent);
     rect.setOutlineColor(sf::Color::Red);
     rect.setOutlineThickness(2.f);
