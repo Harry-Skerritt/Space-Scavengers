@@ -53,14 +53,14 @@ void Animator::update(float dt) {
 
 sf::IntRect Animator::getUVRect() const {
     if (m_current_animation == nullptr)
-        return sf::IntRect(0, 0, 0, 0);
+        return {0, 0, 32, 32}; // Todo: Decide if to keep default?
 
     int left = m_current_animation->start_frame_pos.x + (m_current_frame * m_current_animation->frame_dimensions.x);
     int top = m_current_animation->start_frame_pos.y;
     int width = m_current_animation->frame_dimensions.x;
     int height = m_current_animation->frame_dimensions.y;
 
-    return sf::IntRect(left, top, width, height);
+    return {left, top, width, height};
 }
 
 

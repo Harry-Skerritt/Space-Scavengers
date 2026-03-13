@@ -31,6 +31,9 @@ protected:
 
 // Vars
 private:
+
+    float player_scale = 1.0f;
+
     // --- Movement ---
     std::deque<sf::Vector2i> waypoints;
     std::vector<Tile*> nav_map;
@@ -42,11 +45,14 @@ private:
     float move_speed = 500.0f;
 
     // --- Animations ---
+    float anim_hold_time = 0.12f;
+    int sprite_size = 32;
+    sf::Vector2i player_sprite_dims = { sprite_size, sprite_size };
     // Idle
     AnimationData front_idle_animation {
         0,
         2,
-        anim_hold_time,
+        anim_hold_time * 2,
         true,
         {0, 0},
         player_sprite_dims

@@ -20,9 +20,6 @@ public:
 
 protected:
     Animator animator;
-    float anim_hold_time = 0.35f;
-    int sprite_size = 32;
-    sf::Vector2i player_sprite_dims = { sprite_size, sprite_size };
 };
 
 
