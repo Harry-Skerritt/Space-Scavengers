@@ -61,8 +61,10 @@ set(SOURCE_FILES
         src/GameObjects/Player/Player.cpp
         src/GameObjects/Pathfinding/Pathfinding.cpp
         src/GameObjects/Pathfinding/Pathfinding.h
-        src/GameObjects/Animator/Animator.h
-        src/GameObjects/Animator/Animator.cpp
+        src/GameObjects/Animations/Animator/Animator.h
+        src/GameObjects/Animations/Animator/Animator.cpp
+        src/GameObjects/Animations/AnimatedObject.h
+        src/GameObjects/Animations/AnimatedObject.cpp
 
 
 )  # Sets variable SOURCE_FILES to hold names & locations of files that need to be compiled into the application

@@ -10,6 +10,7 @@
 
 #include "../World/Tilemap/TileMap.h"
 #include "../Managers/SharedContext.h"
+#include "../Types.h"
 
 
 class GameObject : public sf::Drawable, public sf::Transformable {
@@ -47,6 +48,10 @@ protected:
 
     sf::Sprite m_sprite;
     sf::Texture* m_texture;
+
+    Direction m_direction;
+
+
 
     bool is_visible = true;
 

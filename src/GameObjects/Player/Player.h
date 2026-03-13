@@ -7,13 +7,14 @@
 
 #include <deque>
 
+#include "../Animations/AnimatedObject.h"
 #include "../GameObject.h"
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/TextureManager/TextureManager.h"
-#include "../Animator/Animator.h"
+#include "../Animations/Animator/Animator.h"
 #include "../Pathfinding/Pathfinding.h"
 
-class Player : public GameObject {
+class Player : public AnimatedObject {
 // Funcs
 public:
     explicit Player(SharedContext* context, TileMap* tile_map);
@@ -30,7 +31,7 @@ protected:
 
 // Vars
 private:
-    // Movement
+    // --- Movement ---
     std::deque<sf::Vector2i> waypoints;
     std::vector<Tile*> nav_map;
 
@@ -40,11 +41,7 @@ private:
     std::vector<Tile*> current_path;
     float move_speed = 500.0f;
 
-    // Anims
-    float anim_hold_time = 0.35f;
-    sf::Vector2i player_sprite_dims = { 32, 32 };
-    Animator animator;
-
+    // --- Animations ---
     // Idle
     AnimationData front_idle_animation {
         0,
@@ -60,7 +57,7 @@ private:
         2,
         anim_hold_time,
         true,
-        {0, 32},
+        {0, sprite_size},
         player_sprite_dims
     };
 
@@ -69,7 +66,7 @@ private:
         2,
         anim_hold_time,
         true,
-        {0, 64},
+        {0, (sprite_size * 2)},
         player_sprite_dims
     };
 
@@ -79,7 +76,7 @@ private:
         4,
         anim_hold_time,
         true,
-        {0, 96},
+        {0, (sprite_size * 3)},
         player_sprite_dims
     };
 
@@ -88,7 +85,7 @@ private:
         4,
         anim_hold_time,
         true,
-        {0, 128},
+        {0, (sprite_size * 4)},
         player_sprite_dims
     };
 
@@ -97,7 +94,7 @@ private:
         4,
         anim_hold_time,
         true,
-        {0, 160},
+        {0, (sprite_size * 5)},
         player_sprite_dims
     };
 

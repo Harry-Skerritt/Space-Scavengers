@@ -7,7 +7,7 @@
 #include <cmath>
 
 Player::Player(SharedContext *context, TileMap* tile_map)
-    : GameObject(context), tile_map(tile_map), pathfinding(tile_map)
+    : AnimatedObject(context), tile_map(tile_map), pathfinding(tile_map)
 {
     animator.addAnimation("idle-front", front_idle_animation);
     animator.addAnimation("idle-side", side_idle_animation);
@@ -20,23 +20,20 @@ Player::Player(SharedContext *context, TileMap* tile_map)
 
 
 void Player::init() {
+    // Setup Texture
     setTexture(m_context->textures->getTexture("player-main"));
-    setGridPos({55, 55});
-
-    const auto player_scale = TileMap::getTileSize() / 32;
+    const auto player_scale = TileMap::getTileSize() / static_cast<float>(sprite_size);
     m_sprite.setScale(player_scale, player_scale);
+
+    setGridPos({55, 55});
 
     animator.play("idle-front");
 }
 
 void Player::update(float dt) {
+    AnimatedObject::update(dt);
+
     move(dt);
-
-    animator.update(dt);
-
-    const sf::IntRect frame = animator.getUVRect();
-    m_sprite.setTextureRect(frame);
-    m_sprite.setOrigin(static_cast<float>(frame.width) / 2.0f, static_cast<float>(frame.height));
 }
 
 void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
