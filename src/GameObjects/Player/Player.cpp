@@ -20,10 +20,12 @@ Player::Player(SharedContext *context, TileMap* tile_map)
 
 
 void Player::init() {
-    // Setup Texture
-    setTexture(m_context->textures->getTexture("player-main"));
     player_scale = TileMap::getTileSize() / static_cast<float>(sprite_size);
+
+    // --- Setup Textures ---
+    setTexture(m_context->textures->getTexture("player-main"));
     m_sprite.setScale(player_scale, player_scale);
+
 
     setGridPos({55, 55});
 

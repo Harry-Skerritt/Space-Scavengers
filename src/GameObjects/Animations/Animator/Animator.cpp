@@ -11,11 +11,18 @@ void Animator::addAnimation(const std::string &name, const AnimationData data) {
 }
 
 void Animator::play(const std::string &name) {
+    if (m_current_animation_name == name) return;
+
     try {
         m_current_animation = &m_animations.at(name);
+        m_current_animation_name = name;
+
+        m_current_frame = 0;
+        m_timer = 0.0f;
     } catch (std::out_of_range &e) {
         std::cout << "[Animator] Cannot find animation \" "<< name << "\". E: " << e.what() << std::endl;
         m_current_animation = nullptr;
+        m_current_animation_name = "";
     }
 }
 
@@ -23,9 +30,14 @@ void Animator::playOnce(const std::string &name) {
     try {
         m_current_animation = &m_animations.at(name);
         m_current_animation->is_looping = false; // Only play once
+        m_current_animation_name = name;
+
+        m_current_frame = 0;
+        m_timer = 0.0f;
     } catch (std::out_of_range &e) {
         std::cout << "[Animator] Cannot find animation \" "<< name << "\". E: " << e.what() << std::endl;
         m_current_animation = nullptr;
+        m_current_animation_name = "";
     }
 }
 

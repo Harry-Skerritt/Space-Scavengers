@@ -46,7 +46,7 @@ private:
 
     // --- Animations ---
     float anim_hold_time = 0.12f;
-    int sprite_size = 32;
+    int sprite_size = 64;
     sf::Vector2i player_sprite_dims = { sprite_size, sprite_size };
     // Idle
     AnimationData front_idle_animation {

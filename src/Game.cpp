@@ -19,7 +19,8 @@ bool Game::init()
 	textures.loadTexture("main-tileset", "../Data/Images/kenney_tiny-town/Tilemap/tilemap_packed.png");
 
 	//textures.loadTexture("player-idle", "../Data/Images/kenney_tooncharacters1/Robot/Poses/character_robot_idle.png");
-	textures.loadTexture("player-main", "../Data/Images/player_main-blue.png");
+	textures.loadTexture("player-main", "../Data/Images/Player/player_main-blue.png");
+	textures.loadTexture("player-shadow", "../Data/Images/Player/static_shadow.png");
 
 	// Create Context
 	shared_context.window = &window;
