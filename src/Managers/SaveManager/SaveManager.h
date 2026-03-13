@@ -50,7 +50,7 @@ public:
     }
 
     void saveGame(const std::string& filename, SaveData& data) const;
-    SaveData loadGame(const std::string& filename);
+    std::optional<SaveData> loadGame(const std::string& filename) const;
 
     void setSaveDirectory(const std::string& path);
 

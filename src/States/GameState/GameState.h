@@ -34,6 +34,8 @@ public:
     void handleMouseScrolled(float delta) override;
     void handleResize(float width, float height) override;
 
+    void loadSavedGame(const std::string& path);
+
 // Vars
 private:
     SharedContext* m_context;

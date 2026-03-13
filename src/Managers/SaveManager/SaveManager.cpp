@@ -30,7 +30,7 @@ void SaveManager::saveGame(const std::string &filename, SaveData &data) const {
 
     // Items
     save_data["items"]["count"] = data.item_count;
-    save_data["items"]["data"] = nlohmann::json::array();
+    save_data["items"]["data"] = nlohmann::json::array(); // Todo: Actually add items
 
 
     std::string file_path = m_save_dir + filename;
@@ -43,9 +43,42 @@ void SaveManager::saveGame(const std::string &filename, SaveData &data) const {
     } else {
         std::cout << "[SaveManager] Failed to save game!" << std::endl;
     }
-
-
 }
+
+std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const {
+    const std::string file_path = m_save_dir + filename;
+    std::ifstream file(file_path);
+
+    if (!file.is_open()) {
+        std::cerr << "[SaveManager] Could not open: " << file_path << std::endl;
+        return std::nullopt;
+    }
+
+    try {
+        nlohmann::json j;
+        file >> j;
+
+        SaveData save_data;
+        save_data.tile_map_x = j["world"]["width"].get<int>();
+        save_data.tile_map_y = j["world"]["height"].get<int>();
+        save_data.world_seed = j["world"]["seed"].get<long>();
+
+        save_data.camera_mode = static_cast<CameraMode>(j["camera"]["mode"].get<int>());
+        save_data.camera_zoom = j["camera"]["zoom"].get<float>();
+
+        save_data.player_x = j["player"]["x"].get<int>();
+        save_data.player_y = j["player"]["y"].get<int>();
+
+        save_data.item_count = j["items"]["count"].get<int>();
+        // Todo: Items
+
+        return save_data;
+    } catch (const nlohmann::json::exception &e) {
+        std::cerr << "[SaveManager] JSON Error: " << e.what() << std::endl;
+        return std::nullopt;
+    }
+}
+
 
 void SaveManager::setSaveDirectory(const std::string& path) {
     try {

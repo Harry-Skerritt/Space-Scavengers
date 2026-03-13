@@ -75,6 +75,21 @@ void GameState::render(sf::RenderWindow &window) {
     window.draw(player);
 }
 
+// --- Save ---
+void GameState::loadSavedGame(const std::string &path) {
+    auto loaded_data = SaveManager::getInstance().loadGame(path);
+    if (!loaded_data.has_value()) return;
+
+    auto data = loaded_data.value();
+
+    // Todo: Handle world size
+    generator.generateMap(std::nullopt, data.world_seed);
+    player.setGridPos({ data.player_x, data.player_y });
+    m_camera.setCameraMode(data.camera_mode);
+    m_camera.setCameraZoom(data.camera_zoom);
+}
+
+
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {
    m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
@@ -100,6 +115,10 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
         };
 
         SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), init_save_data);
+    }
+
+    if (key == sf::Keyboard::L) {
+        loadSavedGame("save-13-03-26-141443.json");
     }
 
     if (key == sf::Keyboard::F1) {
