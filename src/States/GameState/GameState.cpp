@@ -6,8 +6,7 @@
 
 #include "../../Managers/TextureManager/TextureManager.h"
 
-GameState::GameState(SharedContext* context)
-    :
+GameState::GameState(SharedContext* context) :
     m_context(context),
     tilemap(context->tilemap_size.x, context->tilemap_size.y),
     player(context, &tilemap),
@@ -17,14 +16,9 @@ GameState::GameState(SharedContext* context)
         m_context->textures->getTexture("main-tileset"),{ 16, 16 });
     tilemap.setTileset(main_tileset, TileLayer::Background);
 
-    // Camera Init
+    // Window
     const auto window_size = static_cast<sf::Vector2f>(m_context->window->getSize());
     GameState::handleResize(window_size.x, window_size.y);
-    m_camera.setCameraCanPan(true);
-    m_camera.setCameraZoom(true);
-    m_camera.setCameraMaxZoom(6.0f);
-    m_camera.setCameraMinZoom(0.9f);
-
 
     // World Generator
     generator.setFillPercent(0.55f);
@@ -32,15 +26,22 @@ GameState::GameState(SharedContext* context)
 
     // Player
     player.init();
+    std:: cout << "Player: " << &player << std::endl;
+
+    // Camera
+    m_camera.setCameraMaxZoom(6.0f);
+    m_camera.setCameraMinZoom(0.9f);
+    m_camera.setFollowTarget(&player);
+    m_camera.setCameraMode(CameraMode::Following);
 }
 
 
 void GameState::update(float dt) {
-    // Camera Panning
-    const auto window = m_context->window;
-    m_camera.handlePanning(window);
-
     player.update(dt);
+
+    // Camera
+    const auto window = m_context->window;
+    m_camera.updateMovement(window);
 }
 
 void GameState::render(sf::RenderWindow &window) {
@@ -53,10 +54,26 @@ void GameState::render(sf::RenderWindow &window) {
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {
    m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
+    std::cout << "Resized" << std::endl;
 }
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
     if (key == sf::Keyboard::R) generator.generateMap();
+
+    if (key == sf::Keyboard::F1) {
+        std::cout << "[Camera] Mode Switched to: Static" << std::endl;
+        m_camera.setCameraMode(CameraMode::Static);
+    }
+
+    if (key == sf::Keyboard::F2) {
+        std::cout << "[Camera] Mode Switched to: Panning" << std::endl;
+        m_camera.setCameraMode(CameraMode::Panning);
+    }
+
+    if (key == sf::Keyboard::F3) {
+        std::cout << "[Camera] Mode Switched to: Following" << std::endl;
+        m_camera.setCameraMode(CameraMode::Following);
+    }
 }
 
 // Mouse Events
