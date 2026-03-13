@@ -172,7 +172,11 @@ void GameState::handleMouseMove(const int x, const int y) {
         }
 
         if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
-            tilemap.setTileHovered(grid_pos.x, grid_pos.y, true);
+            if (!tilemap.setTileHovered(grid_pos.x, grid_pos.y, true)) {
+                m_context->cursor_state = CursorState::NotAllowed;
+            } else {
+                m_context->cursor_state = CursorState::Point;
+            }
         }
 
         last_hovered_tile = grid_pos;
