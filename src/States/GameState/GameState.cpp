@@ -18,8 +18,12 @@ GameState::GameState(SharedContext* context)
     tilemap.setTileset(main_tileset, TileLayer::Background);
 
     // Camera Init
-    auto window_size = static_cast<sf::Vector2f>(m_context->window->getSize());
+    const auto window_size = static_cast<sf::Vector2f>(m_context->window->getSize());
     GameState::handleResize(window_size.x, window_size.y);
+    m_camera.setCameraCanPan(true);
+    m_camera.setCameraZoom(true);
+    m_camera.setCameraMaxZoom(6.0f);
+    m_camera.setCameraMinZoom(0.9f);
 
 
     // World Generator
@@ -34,20 +38,13 @@ GameState::GameState(SharedContext* context)
 void GameState::update(float dt) {
     // Camera Panning
     const auto window = m_context->window;
-    if (is_camera_panning) {
-        const sf::Vector2i current_mouse_pos = sf::Mouse::getPosition(*window);
-        const sf::Vector2f delta = window->mapPixelToCoords(last_mouse_pos, m_camera) -
-                             window->mapPixelToCoords(current_mouse_pos, m_camera);
-
-        m_camera.move(delta);
-        last_mouse_pos = current_mouse_pos;
-    }
+    m_camera.handlePanning(window);
 
     player.update(dt);
 }
 
 void GameState::render(sf::RenderWindow &window) {
-    window.setView(m_camera);
+    window.setView(*m_camera.getCameraView());
     tilemap.renderGrid(window, sf::RenderStates::Default);
 
     window.draw(player);
@@ -55,8 +52,7 @@ void GameState::render(sf::RenderWindow &window) {
 
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {
-    m_camera.setSize(width, height);
-    m_camera.setCenter(width / 2.f, height / 2.f);
+   m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
 }
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
@@ -70,12 +66,12 @@ void GameState::handleMouseButtons(const sf::Event& event) {
     if (event.type == sf::Event::MouseButtonPressed) {
         // Handle Camera Panning
         if (event.mouseButton.button == sf::Mouse::Middle) {
-            is_camera_panning = true;
-            last_mouse_pos = sf::Mouse::getPosition(*m_context->window);
+            m_camera.setCameraPanning(true);
+            m_camera.setLastMousePosition(sf::Mouse::getPosition(*m_context->window));
         }
 
         if (event.mouseButton.button == sf::Mouse::Left) {
-            const sf::Vector2f world_pos = m_context->window->mapPixelToCoords({event.mouseButton.x, event.mouseButton.y} , m_camera);
+            const sf::Vector2f world_pos = m_context->window->mapPixelToCoords({event.mouseButton.x, event.mouseButton.y} , *m_camera.getCameraView());
             sf::Vector2i grid_pos = tilemap.worldToGrid(world_pos);
             if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
                 if (!tilemap.getTile(grid_pos.x, grid_pos.y)->is_solid) {
@@ -91,7 +87,7 @@ void GameState::handleMouseButtons(const sf::Event& event) {
     if (event.type == sf::Event::MouseButtonReleased) {
         // Handle Camera Panning
         if (event.mouseButton.button == sf::Mouse::Middle) {
-            is_camera_panning = false;
+            m_camera.setCameraPanning(false);
         }
     }
 }
@@ -100,7 +96,7 @@ void GameState::handleMouseMove(const int x, const int y) {
     if (!m_context || !m_context->window) return;
 
     // Handle grid hovering
-    const sf::Vector2f world_pos = m_context->window->mapPixelToCoords({x, y}, m_camera);
+    const sf::Vector2f world_pos = m_context->window->mapPixelToCoords({x, y}, *m_camera.getCameraView());
     sf::Vector2i grid_pos = tilemap.worldToGrid(world_pos);
 
     if (grid_pos != last_hovered_tile) {
@@ -120,11 +116,5 @@ void GameState::handleMouseMove(const int x, const int y) {
 
 void GameState::handleMouseScrolled(float delta) {
     // Handle Camera Zooming
-    const float zoom_factor = (delta > 0) ? 0.9f : 1.1f;
-    float projected_zoom = m_camera_zoom * zoom_factor;
-
-    if (projected_zoom >= MIN_ZOOM && projected_zoom <= MAX_ZOOM) {
-        m_camera.zoom(zoom_factor);
-        m_camera_zoom = projected_zoom;
-    }
+    m_camera.handleZoom(delta);
 }

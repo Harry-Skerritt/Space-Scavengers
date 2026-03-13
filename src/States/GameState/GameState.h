@@ -12,11 +12,11 @@
 #include "../../Managers/StateManager/State.h"
 #include "../../Managers/SharedContext.h"
 
+#include "../../World/Camera.h"
 #include "../../World/Tilemap/TileMap.h"
 #include "../../World/Tileset/Tileset.h"
 #include "../../World/Procedural/ProceduralGenerator.h"
 
-#include "../../Types.h"
 
 
 class GameState : public State {
@@ -47,13 +47,8 @@ private:
     ProceduralGenerator generator;
 
     // Camera
-    sf::View m_camera;
-    float m_camera_zoom = 1.0f;
-    const float MAX_ZOOM = 6.0f;
-    const float MIN_ZOOM = 0.9f;
+    Camera m_camera;
     sf::Vector2i last_hovered_tile = {-1, -1};
-    bool is_camera_panning = false;
-    sf::Vector2i last_mouse_pos;
 
 };
 
