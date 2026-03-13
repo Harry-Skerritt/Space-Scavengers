@@ -3,6 +3,8 @@
 //
 
 #include "ProceduralGenerator.h"
+
+#include <iostream>
 #include <random>
 
 #include "Biomes.h"
@@ -12,21 +14,22 @@ ProceduralGenerator::ProceduralGenerator(TileMap *tilemap)
 {
    m_width = m_tilemap->getWidth();
    m_height = m_tilemap->getHeight();
+   m_current_seed = 0;
 
-   ca_map.reserve(m_width * m_height);
+   m_ca_map.reserve(m_width * m_height);
 }
 
 
-void ProceduralGenerator::generateMap(const std::optional<int> iteration_count) {
+void ProceduralGenerator::generateMap(const std::optional<int> iteration_count, const std::optional<long> world_seed) {
    // Generate the CA map
-   generateCA(iteration_count.value_or(15));
+   generateCA(iteration_count.value_or(15), world_seed);
 
    // Fill tiles with biomes
    for (int x = 0; x < m_width; x++) {
       for (int y = 0; y < m_height; y++) {
 
          const Biome *biome = getBiomeAt(x, y);
-         int ca_val = ca_map[x + y * m_width];
+         int ca_val = m_ca_map[x + y * m_width];
 
          if (ca_val == 0) {
             m_tilemap->setTile(x, y, biome->main_tile);
@@ -52,18 +55,28 @@ void ProceduralGenerator::setFillPercent(const float fill_percent) {
 
 // --- PRIVATE ---
 // Cellular Automata
-void ProceduralGenerator::generateCA(const int iterations) {
+void ProceduralGenerator::generateCA(const int iterations, const std::optional<long> world_seed) {
    if (!m_tilemap) return;
 
-
    static std::random_device rd;
-   static std::mt19937 gen(rd());
+   static std::mt19937 gen;
+
+   if (world_seed.has_value()) {
+      m_current_seed = world_seed.value();
+      std::cout << "[ProcGen] Using provided seed: " << m_current_seed << std::endl;
+   } else {
+      m_current_seed = static_cast<long>(rd());
+      std::cout << "[ProcGen] No seed given. Generating new random seed... " << m_current_seed << std::endl;
+   }
+
+   gen.seed(m_current_seed);
+
    std::bernoulli_distribution d(m_fill_percent);
 
    for (int x = 0; x < m_width; x++) {
       for (int y = 0; y < m_height; y++) {
          const int selected_tile = d(gen) ? 0 : 1;
-         ca_map[x + y * m_width] = selected_tile;
+         m_ca_map[x + y * m_width] = selected_tile;
       }
    }
 
@@ -78,10 +91,10 @@ void ProceduralGenerator::smooth(const int iterations) {
             int neighbors = countNeighbours(x, y);
 
             if (neighbors > 4) {
-               ca_map[x + y * m_width] = 0;
+               m_ca_map[x + y * m_width] = 0;
             }
             else if (neighbors < 4) {
-               ca_map[x + y * m_width] = 1;
+               m_ca_map[x + y * m_width] = 1;
             }
          }
       }
@@ -96,7 +109,7 @@ int ProceduralGenerator::countNeighbours(const int x, const int y) const {
          if (neighbourX == x && neighbourY == y) continue;
 
          if (neighbourX >= 0 && neighbourX < m_width && neighbourY >= 0 && neighbourY < m_height) {
-            if (ca_map[neighbourX + neighbourY * m_width] == 0) {
+            if (m_ca_map[neighbourX + neighbourY * m_width] == 0) {
                count++;
             }
          } else {
@@ -109,7 +122,7 @@ int ProceduralGenerator::countNeighbours(const int x, const int y) const {
 
 // Biomes
 Biome* ProceduralGenerator::getBiomeAt(const int x, const int y) const {
-   if (biome_registry.size() < 1) {
+   if (biome_registry.empty()) {
       throw std::runtime_error("Biome registry is empty");
    }
 

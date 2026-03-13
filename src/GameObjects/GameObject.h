@@ -30,6 +30,11 @@ public:
 
     void setTexture(sf::Texture* texture);
 
+    sf::Vector2f getWorldPos() const { return m_world_pos; }
+    sf::Vector2i getGridPos() const { return m_grid_pos; }
+
+    sf::Vector2f getSpritePos() const { return m_sprite.getPosition(); }
+
 
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
