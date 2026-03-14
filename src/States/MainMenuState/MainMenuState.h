@@ -46,8 +46,16 @@ private:
     sf::Color m_background_color = sf::Color(0, 0, 0, 100);
 
     // Buttons
-    sf::Vector2f m_button_size = { 300.0f, 60.0f };
+    sf::Color m_button_background = sf::Color(0, 0, 0, 100);
+    sf::Color m_button_background_hovered = sf::Color(0, 0, 0, 50);
+    sf::Color m_button_color = sf::Color(0, 187, 255, 255);
+    sf::Color m_button_hovered_colour = sf::Color(153, 228, 255, 255);
+
     MenuButton m_play_button;
+    sf::Vector2f m_play_button_size = { 300.0f, 60.0f };
+
+    MenuButton m_load_button;
+
 
 };
 

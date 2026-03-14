@@ -32,6 +32,9 @@ MainMenuState::MainMenuState(SharedContext *context)
 
 void MainMenuState::update(float dt) {
     m_elapsed_time += dt;
+
+    m_play_button.update(dt, *m_context->window);
+    m_load_button.update(dt, *m_context->window);
 }
 
 void MainMenuState::render(sf::RenderWindow &window) {
@@ -41,6 +44,7 @@ void MainMenuState::render(sf::RenderWindow &window) {
     window.draw(m_background_shadow);
 
     window.draw(m_play_button);
+    window.draw(m_load_button);
 }
 
 // --- Event Handler ---
@@ -59,7 +63,8 @@ void MainMenuState::handleKey(sf::Keyboard::Key key, float dt) {
 }
 
 void MainMenuState::handleMouseButtons(const sf::Event &event) {
-
+    m_play_button.handleEvents(event);
+    m_load_button.handleEvents(event);
 }
 
 void MainMenuState::handleMouseMove(int x, int y) {
@@ -88,14 +93,28 @@ void MainMenuState::setupButtons() {
     const auto window_size = m_context->window->getSize();
 
     // Play Button
-    m_play_button.setSize(m_button_size);
+    m_play_button.setSize(m_play_button_size);
     m_play_button.setPosition(
-        static_cast<float>(window_size.x) / 2.0f - m_button_size.x / 2.0f,
-        static_cast<float>(window_size.y) / 2.0f - m_button_size.y / 2.0f);
-    m_play_button.setOutlineColour(sf::Color(0, 187, 255, 255));
-    m_play_button.setFillColour(sf::Color(0, 0, 0, 100));
+        static_cast<float>(window_size.x) / 2.0f - m_play_button_size.x / 2.0f,
+        static_cast<float>(window_size.y) / 2.0f - m_play_button_size.y / 2.0f);
+    m_play_button.setOutlineColour(m_button_color, m_button_hovered_colour);
+    m_play_button.setFillColour(m_button_background, m_button_background_hovered);
     m_play_button.setOutlineThickness(5.0f);
     m_play_button.setText("Play");
     m_play_button.setFont(m_context->fonts->getFont("space-age"));
-    m_play_button.setTextColour(sf::Color(0, 187, 255, 255));
+    m_play_button.setTextColour(m_button_color, m_button_hovered_colour);
+    m_play_button.setTextSize(50);
+
+    // Load Button
+    m_load_button.setSize(m_play_button_size);
+    m_load_button.setPosition(
+        static_cast<float>(window_size.x) / 2.0f - m_play_button_size.x / 2.0f,
+        static_cast<float>(window_size.y) / 2.0f - m_play_button_size.y / 2.0f);
+    m_load_button.setOutlineColour(m_button_color, m_button_hovered_colour);
+    m_load_button.setFillColour(m_button_background, m_button_background_hovered);
+    m_load_button.setOutlineThickness(5.0f);
+    m_load_button.setText("Play");
+    m_load_button.setFont(m_context->fonts->getFont("space-age"));
+    m_load_button.setTextColour(m_button_color, m_button_hovered_colour);
+    m_load_button.setTextSize(50);
 }
