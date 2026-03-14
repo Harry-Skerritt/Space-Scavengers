@@ -24,8 +24,8 @@ MainMenuState::MainMenuState(SharedContext *context)
 
 
     // Position Elements
-    positionBackgrounds();
-    positionButtons();
+    setupBackgrounds();
+    setupButtons();
 
 }
 
@@ -46,8 +46,8 @@ void MainMenuState::render(sf::RenderWindow &window) {
 // --- Event Handler ---
 void MainMenuState::handleResize(float width, float height) {
     m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
-    positionBackgrounds();
-    positionButtons();
+    setupBackgrounds();
+    setupButtons();
 }
 
 
@@ -71,7 +71,7 @@ void MainMenuState::handleMouseScrolled(float delta) {
 
 
 // --- PRIVATE ---
-void MainMenuState::positionBackgrounds() {
+void MainMenuState::setupBackgrounds() {
     auto window_size = m_context->window->getSize();
 
     // Shader Background
@@ -83,7 +83,7 @@ void MainMenuState::positionBackgrounds() {
     m_background_shadow.setFillColor(m_background_color);
 }
 
-void MainMenuState::positionButtons() {
+void MainMenuState::setupButtons() {
     auto window_size = m_context->window->getSize();
 
     // Play Button
@@ -94,4 +94,7 @@ void MainMenuState::positionButtons() {
     m_play_button.setOutlineColour(sf::Color(0, 187, 255, 255));
     m_play_button.setFillColour(sf::Color::Transparent);
     m_play_button.setOutlineThickness(5.0f);
+    m_play_button.setText("Play");
+    m_play_button.setFont(m_context->fonts->getFont("space-age"));
+    m_play_button.setTextColour(sf::Color(0, 187, 255, 255));
 }

@@ -21,7 +21,12 @@ public:
     void setSize(sf::Vector2f size);
     void setFillColour(sf::Color colour);
     void setOutlineColour(sf::Color colour);
+    void setTextColour(sf::Color colour);
     void setOutlineThickness(float thickness);
+
+    void setText(const std::string& text);
+    void setTextSize(float size);
+    void setFont(sf::Font* font);
 
 protected:
     void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
@@ -36,8 +41,15 @@ private:
     // Colours
     sf::Color m_background_colour = sf::Color::White;
     sf::Color m_outline_colour = sf::Color::Transparent;
+    sf::Color m_text_colour = sf::Color::Black;
 
     float m_outline_thickness = 2.0f;
+
+    // Text
+    sf::Text m_label;
+    std::string m_text = "Button";
+    float m_text_size = 20.0f;
+    sf::Font* m_font = nullptr;
 
 };
 

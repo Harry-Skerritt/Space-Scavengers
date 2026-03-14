@@ -29,8 +29,8 @@ public:
     void handleResize(float width, float height) override;
 
 private:
-    void positionBackgrounds();
-    void positionButtons();
+    void setupBackgrounds();
+    void setupButtons();
 // Vars
 private:
     SharedContext* m_context;

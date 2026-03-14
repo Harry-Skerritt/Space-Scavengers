@@ -12,6 +12,25 @@ MenuButton::MenuButton(const sf::Vector2f size) {
     setSize(size);
 }
 
+void MenuButton::update(float dt) {
+
+}
+
+void MenuButton::handleEvents(const sf::Event &event) {
+
+}
+
+void MenuButton::draw(sf::RenderTarget &target, sf::RenderStates states) const {
+    states.transform *= getTransform();
+    target.draw(m_button_background, states);
+}
+
+sf::FloatRect MenuButton::getGlobalBounds() const {
+    return sf::FloatRect(m_button_background.getGlobalBounds());
+}
+
+
+// Setters
 void MenuButton::setSize(const sf::Vector2f size) {
     m_size = size;
     float slant = size.y * 0.25f;
@@ -34,30 +53,31 @@ void MenuButton::setOutlineColour(const sf::Color colour) {
     m_button_background.setOutlineColor(colour);
 }
 
+void MenuButton::setTextColour(const sf::Color colour) {
+    m_text_colour = colour;
+    m_label.setFillColor(colour);
+}
+
 void MenuButton::setOutlineThickness(const float thickness) {
     m_outline_thickness = thickness;
     m_button_background.setOutlineThickness(thickness);
 }
 
-
-
-
-void MenuButton::update(float dt) {
-
+void MenuButton::setText(const std::string& text) {
+    m_text = text;
+    m_label.setString(text);
 }
 
-void MenuButton::handleEvents(const sf::Event &event) {
-
+void MenuButton::setTextSize(const float size) {
+    m_text_size = size;
+    m_label.setCharacterSize(static_cast<unsigned int>(size));
 }
 
-void MenuButton::draw(sf::RenderTarget &target, sf::RenderStates states) const {
-    states.transform *= getTransform();
-    target.draw(m_button_background, states);
+void MenuButton::setFont(sf::Font *font) {
+    m_font = font;
+    m_label.setFont(*m_font);
 }
 
-sf::FloatRect MenuButton::getGlobalBounds() const {
-    return sf::FloatRect(m_button_background.getGlobalBounds());
-}
 
 
 

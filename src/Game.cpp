@@ -19,7 +19,7 @@ bool Game::init()
 	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
 
 	// Load Textures - Player
-	textures.loadTexture("player-main", ".Player/player_main-blue.png");
+	textures.loadTexture("player-main", "Player/player_main-blue.png");
 	textures.loadTexture("player-shadow", "Player/static_shadow.png");
 
 	// Load Texture - Cursor
