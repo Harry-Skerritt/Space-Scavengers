@@ -30,7 +30,11 @@ public:
 
 private:
     void setupBackgrounds();
+    void setupLogo();
     void setupButtons();
+
+
+
 // Vars
 private:
     SharedContext* m_context;
@@ -44,6 +48,9 @@ private:
     // Background screen dim
     sf::RectangleShape m_background_shadow;
     sf::Color m_background_color = sf::Color(0, 0, 0, 100);
+
+    // Logo
+    sf::Sprite m_logo_sprite;
 
     // Buttons
     sf::Color m_button_background = sf::Color(0, 0, 0, 100);

@@ -25,6 +25,7 @@ MainMenuState::MainMenuState(SharedContext *context)
 
     // Position Elements
     setupBackgrounds();
+    setupLogo();
     setupButtons();
 
 }
@@ -44,6 +45,8 @@ void MainMenuState::render(sf::RenderWindow &window) {
     window.draw(m_background, &m_main_menu_shader);
     window.draw(m_background_shadow);
 
+    window.draw(m_logo_sprite);
+
     window.draw(m_new_game_button);
     window.draw(m_load_game_button);
     window.draw(m_quit_button);
@@ -53,7 +56,9 @@ void MainMenuState::render(sf::RenderWindow &window) {
 void MainMenuState::handleResize(float width, float height) {
     m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
     m_camera.setCameraZoom(1.0f);
+
     setupBackgrounds();
+    setupLogo();
     setupButtons();
 }
 
@@ -102,6 +107,15 @@ void MainMenuState::setupBackgrounds() {
     m_background_shadow.setSize(static_cast<sf::Vector2f>(window_size));
     m_background_shadow.setFillColor(m_background_color);
 }
+
+void MainMenuState::setupLogo() {
+    m_logo_sprite.setTexture(*m_context->textures->getTexture("main-title"));
+    m_logo_sprite.setPosition(
+        m_context->window->getSize().x / 2.0f - m_logo_sprite.getGlobalBounds().width / 2.0f,
+        0
+    );
+}
+
 
 void MainMenuState::setupButtons() {
     const auto window_size = m_context->window->getSize();

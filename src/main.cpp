@@ -9,7 +9,7 @@ int main()
         << std::endl;
 
     // create window and set up
-    sf::RenderWindow window(sf::VideoMode(1280, 720), "Space Game");
+    sf::RenderWindow window(sf::VideoMode(1280, 720), "Space Scavenger");
     window.setFramerateLimit(60);
     window.requestFocus();
 

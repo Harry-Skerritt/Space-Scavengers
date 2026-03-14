@@ -15,6 +15,9 @@ Game::~Game() {}
 
 bool Game::init()
 {
+	// Load Textures - Logo
+	textures.loadTexture("main-title", "space_scavenger_logo.png");
+
 	// Load Textures - World
 	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
 
