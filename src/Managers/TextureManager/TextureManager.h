@@ -15,8 +15,8 @@
 class TextureManager {
 // Funcs
 public:
-    void loadTexture(const std::string& name, const std::string& file_path);
-    sf::Texture* getTexture(const std::string& name) const;
+    void loadTexture(const std::string& name, const std::string& file_name, const std::string& resource_location = "../Data/Images/");
+    [[nodiscard]] sf::Texture* getTexture(const std::string& name) const;
 
 // Vars
 private:

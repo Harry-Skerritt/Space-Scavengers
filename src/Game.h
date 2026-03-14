@@ -33,6 +33,7 @@ private:
 
 	StateManager state_manager;
 	TextureManager textures;
+	FontManager fonts;
 	SharedContext shared_context;
 
 	State* current_state = nullptr;

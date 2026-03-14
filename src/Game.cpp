@@ -16,21 +16,25 @@ Game::~Game() {}
 bool Game::init()
 {
 	// Load Textures - World
-	textures.loadTexture("main-tileset", "../Data/Images/kenney_tiny-town/Tilemap/tilemap_packed.png");
+	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
 
 	// Load Textures - Player
-	textures.loadTexture("player-main", "../Data/Images/Player/player_main-blue.png");
-	textures.loadTexture("player-shadow", "../Data/Images/Player/static_shadow.png");
+	textures.loadTexture("player-main", ".Player/player_main-blue.png");
+	textures.loadTexture("player-shadow", "Player/static_shadow.png");
 
 	// Load Texture - Cursor
-	textures.loadTexture("cursor-point", "../Data/Images/Cursor/pointer_scifi_b.png");
-	textures.loadTexture("cursor-not-allowed", "../Data/Images/Cursor/disabled.png");
-	textures.loadTexture("cursor-pickaxe", "../Data/Images/Cursor/tool_pickaxe.png");
-	textures.loadTexture("cursor-grab", "../Data/Images/Cursor/hand_open.png");
+	textures.loadTexture("cursor-point", "Cursor/pointer_scifi_b.png");
+	textures.loadTexture("cursor-not-allowed", "Cursor/disabled.png");
+	textures.loadTexture("cursor-pickaxe", "Cursor/tool_pickaxe.png");
+	textures.loadTexture("cursor-grab", "Cursor/hand_open.png");
+
+	// Load Fonts
+	fonts.loadFont("space-age", "space-age/space-age.ttf");
 
 	// Create Context
 	shared_context.window = &window;
 	shared_context.textures = &textures;
+	shared_context.fonts = &fonts;
 	shared_context.tilemap_size = {WORLD_SIZE, WORLD_SIZE};
 	shared_context.state_manager = &state_manager;
 

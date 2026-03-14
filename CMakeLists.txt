@@ -48,6 +48,8 @@ set(SOURCE_FILES
         src/Managers/TextureManager/TextureManager.cpp
         src/Managers/SaveManager/SaveManager.h
         src/Managers/SaveManager/SaveManager.cpp
+        src/Managers/FontManager/FontManager.h
+        src/Managers/FontManager/FontManager.cpp
         src/Managers/SharedContext.h
 
         src/States/GameState/GameState.h
