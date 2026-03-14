@@ -9,6 +9,8 @@
 
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/StateManager/State.h"
+#include "../../UI/MenuButton/MenuButton.h"
+#include "../../World/Camera.h"
 
 
 class MainMenuState : public State {
@@ -26,9 +28,13 @@ public:
     void handleMouseScrolled(float delta) override;
     void handleResize(float width, float height) override;
 
+private:
+    void positionBackgrounds();
+    void positionButtons();
 // Vars
 private:
     SharedContext* m_context;
+    Camera m_camera;
 
     // Background Shader
     sf::Shader m_main_menu_shader;
@@ -38,6 +44,10 @@ private:
     // Background screen dim
     sf::RectangleShape m_background_shadow;
     sf::Color m_background_color = sf::Color(0, 0, 0, 100);
+
+    // Buttons
+    sf::Vector2f m_button_size = { 300.0f, 60.0f };
+    MenuButton m_play_button;
 
 };
 

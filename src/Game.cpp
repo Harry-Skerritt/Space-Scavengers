@@ -32,6 +32,7 @@ bool Game::init()
 	shared_context.window = &window;
 	shared_context.textures = &textures;
 	shared_context.tilemap_size = {WORLD_SIZE, WORLD_SIZE};
+	shared_context.state_manager = &state_manager;
 
 	// Create States
 	state_manager.pushState(std::make_unique<MainMenuState>(&shared_context));
