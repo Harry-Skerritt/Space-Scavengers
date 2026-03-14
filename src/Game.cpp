@@ -3,6 +3,7 @@
 #include <iostream>
 
 #include "States/GameState/GameState.h"
+#include "States/MainMenuState/MainMenuState.h"
 
 
 Game::Game(sf::RenderWindow& game_window)
@@ -33,7 +34,7 @@ bool Game::init()
 	shared_context.tilemap_size = {WORLD_SIZE, WORLD_SIZE};
 
 	// Create States
-	state_manager.pushState(std::make_unique<GameState>(&shared_context));
+	state_manager.pushState(std::make_unique<MainMenuState>(&shared_context));
 
 	// Create Cursor
 	custom_cursor.init();

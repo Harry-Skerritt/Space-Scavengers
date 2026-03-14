@@ -30,6 +30,15 @@ public:
 private:
     SharedContext* m_context;
 
+    // Background Shader
+    sf::Shader m_main_menu_shader;
+    sf::RectangleShape m_background;
+    float m_elapsed_time;
+
+    // Background screen dim
+    sf::RectangleShape m_background_shadow;
+    sf::Color m_background_color = sf::Color(0, 0, 0, 100);
+
 };
 
 
