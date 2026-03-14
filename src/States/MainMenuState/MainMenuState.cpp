@@ -46,6 +46,7 @@ void MainMenuState::render(sf::RenderWindow &window) {
 // --- Event Handler ---
 void MainMenuState::handleResize(float width, float height) {
     m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
+    m_camera.setCameraZoom(1.0f);
     setupBackgrounds();
     setupButtons();
 }
@@ -84,15 +85,15 @@ void MainMenuState::setupBackgrounds() {
 }
 
 void MainMenuState::setupButtons() {
-    auto window_size = m_context->window->getSize();
+    const auto window_size = m_context->window->getSize();
 
     // Play Button
     m_play_button.setSize(m_button_size);
-    const auto x = (static_cast<float>(window_size.x) / 2.0f) - m_button_size.x / 2.0f;
-    const auto y = (static_cast<float>(window_size.y) / 2.0f) + m_button_size.y / 2.0f;
-    m_play_button.setPosition(x, y);
+    m_play_button.setPosition(
+        static_cast<float>(window_size.x) / 2.0f - m_button_size.x / 2.0f,
+        static_cast<float>(window_size.y) / 2.0f - m_button_size.y / 2.0f);
     m_play_button.setOutlineColour(sf::Color(0, 187, 255, 255));
-    m_play_button.setFillColour(sf::Color::Transparent);
+    m_play_button.setFillColour(sf::Color(0, 0, 0, 100));
     m_play_button.setOutlineThickness(5.0f);
     m_play_button.setText("Play");
     m_play_button.setFont(m_context->fonts->getFont("space-age"));

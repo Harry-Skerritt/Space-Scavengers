@@ -35,6 +35,7 @@ void Camera::updateMovement(const sf::RenderWindow* window) {
 // --- Zoom ---
 void Camera::setCameraZoom(const float zoom) {
     this->zoom(zoom);
+    m_current_zoom = zoom;
 }
 
 void Camera::handleZoom(const float mouse_delta) {
