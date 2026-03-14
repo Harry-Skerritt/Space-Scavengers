@@ -12,7 +12,7 @@ class MenuButton : public UIElement {
 public:
     explicit MenuButton(sf::Vector2f size = {200.f, 100.0f});
 
-    void update(float dt, sf::RenderWindow& window);
+    void handleHover(const sf::RenderWindow& window, const sf::View* view = nullptr);
 
     void handleEvents(const sf::Event &event) override;
 
@@ -29,11 +29,15 @@ public:
     void setFont(sf::Font* font);
 
     bool isHovered() const { return m_is_hovered; }
-    bool isEnabled() const { return m_is_enabled;}
+    bool isEnabled() const { return m_is_enabled; }
+
+    void setEnabled(const bool enabled) { m_is_enabled = enabled; }
 
 protected:
     void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
 
+private:
+    void handleEnabledCheck();
 
 // Vars
 private:

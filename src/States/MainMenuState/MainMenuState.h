@@ -51,10 +51,15 @@ private:
     sf::Color m_button_color = sf::Color(0, 187, 255, 255);
     sf::Color m_button_hovered_colour = sf::Color(153, 228, 255, 255);
 
-    MenuButton m_play_button;
-    sf::Vector2f m_play_button_size = { 300.0f, 60.0f };
+    MenuButton m_new_game_button;
+    sf::Vector2f m_new_game_size = { 400.0f, 60.0f };
 
-    MenuButton m_load_button;
+    MenuButton m_load_game_button;
+    sf::Vector2f m_load_game_size = { 350.0f, 55.0f };
+
+    MenuButton m_quit_button;
+    sf::Vector2f m_quit_button_size = m_load_game_size; //{ 230.0f, 45.0f };
+
 
 
 };

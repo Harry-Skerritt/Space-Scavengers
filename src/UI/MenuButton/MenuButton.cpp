@@ -18,9 +18,19 @@ MenuButton::MenuButton(const sf::Vector2f size) {
     setSize(size);
 }
 
-void MenuButton::update(float dt, sf::RenderWindow& window) {
+void MenuButton::handleHover(const sf::RenderWindow &window, const sf::View *view) {
+    if (!m_is_enabled) {
+        handleEnabledCheck();
+        return;
+    }
+
+    sf::View main_view;
+    if (view != nullptr) {
+         main_view = *view;
+    }
+
     sf::Vector2i mouse_pos = sf::Mouse::getPosition(window);
-    sf::Vector2f world_pos = window.mapPixelToCoords(mouse_pos);
+    sf::Vector2f world_pos = window.mapPixelToCoords(mouse_pos, main_view);
 
     if (isMouseOver(world_pos)) {
         m_is_hovered = true;
@@ -39,6 +49,8 @@ void MenuButton::update(float dt, sf::RenderWindow& window) {
 
 void MenuButton::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     states.transform *= getTransform();
+
+
     target.draw(m_button_background, states);
     target.draw(m_label, states);
 }
@@ -50,7 +62,7 @@ sf::FloatRect MenuButton::getGlobalBounds() const {
 
 // --- Events ---
 void MenuButton::handleEvents(const sf::Event &event) {
-
+    if (!m_is_enabled) return;
 }
 
 
@@ -131,6 +143,21 @@ void MenuButton::setTextSize(const float size) {
 void MenuButton::setFont(sf::Font *font) {
     m_font = font;
     m_label.setFont(*m_font);
+}
+
+
+// --- Private ---
+void MenuButton::handleEnabledCheck() {
+    if (m_is_enabled) return;
+
+    if (m_button_background.getFillColor() != sf::Color::Transparent)
+        m_button_background.setFillColor(sf::Color(175, 175, 175, 100));
+
+    if (m_button_background.getOutlineColor() != sf::Color::Transparent)
+        m_button_background.setOutlineColor(sf::Color(175, 175, 175, 100));
+
+    if (m_label.getFillColor() != sf::Color::Transparent)
+        m_label.setFillColor(sf::Color(175, 175, 175, 100));
 }
 
 
