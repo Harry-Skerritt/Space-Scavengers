@@ -10,9 +10,12 @@
 Cursor::Cursor(SharedContext *context) : GameObject(context)
 {
     m_context->cursor_state = CursorState::Point;
+    last_cursor_state = {};
 
-    cursor_registry[CursorState::Point] = "cursor-point";
-    cursor_registry[CursorState::NotAllowed] = "cursor-not-allowed";
+    cursor_registry[CursorState::Point] = { "cursor-point", { 10.f, 10.f } };
+    cursor_registry[CursorState::NotAllowed] = { "cursor-not-allowed", { 32.0f, 32.0f } };
+    cursor_registry[CursorState::Pickaxe] = { "cursor-pickaxe", { 18.0f, 18.0f } };
+    cursor_registry[CursorState::Grab] = { "cursor-grab",{ 24.0f, 10.f } };
 }
 
 void Cursor::init() {
@@ -44,12 +47,12 @@ void Cursor::setCursorState(const CursorState state) {
 // --- Private ---
 void Cursor::updateCursorTexture() {
     // Texture
-    const std::string texture_name = cursor_registry.find(m_context->cursor_state)->second;
-    auto texture = m_context->textures->getTexture(texture_name);
+    auto [texture_name, offset] = cursor_registry.find(m_context->cursor_state)->second;
+    const auto texture = m_context->textures->getTexture(texture_name);
     m_sprite.setTexture(*texture);
 
     // Origin
-    m_sprite.setOrigin(0.0f, 0.0f);
+    m_sprite.setOrigin(offset.x, offset.y);
 
     // Scale
     const float scale_x = cursor_size / static_cast<float>(texture->getSize().x);

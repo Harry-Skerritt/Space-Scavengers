@@ -34,25 +34,9 @@ void Player::init() {
 
 void Player::update(float dt) {
     AnimatedObject::update(dt);
+    handleAnimations();
 
 
-    if (m_direction == Direction::Neutral) {
-        // Not Moving
-        animator.play("idle-front");
-        m_sprite.setScale(player_scale, player_scale);
-    } else if (m_direction == Direction::Right) {
-        animator.play("walk-side");
-        m_sprite.setScale(player_scale, player_scale);
-    } else if (m_direction == Direction::Left) {
-        animator.play("walk-side");
-        m_sprite.setScale(-player_scale, player_scale);
-    } else if (m_direction == Direction::Up) {
-        animator.play("walk-rear");
-        m_sprite.setScale(player_scale, player_scale);
-    } else if (m_direction == Direction::Down) {
-        animator.play("walk-front");
-        m_sprite.setScale(player_scale, player_scale);
-    }
 
     move(dt);
 }
@@ -122,4 +106,27 @@ void Player::move(float dt) {
 void Player::enqueueWaypoint(const sf::Vector2i pos) {
     waypoints.push_back(pos);
 }
+
+
+// --- PRIVATE ---
+void Player::handleAnimations() {
+    if (m_direction == Direction::Neutral) {
+        // Not Moving
+        animator.play("idle-front");
+        m_sprite.setScale(player_scale, player_scale);
+    } else if (m_direction == Direction::Right) {
+        animator.play("walk-side");
+        m_sprite.setScale(player_scale, player_scale);
+    } else if (m_direction == Direction::Left) {
+        animator.play("walk-side");
+        m_sprite.setScale(-player_scale, player_scale);
+    } else if (m_direction == Direction::Up) {
+        animator.play("walk-rear");
+        m_sprite.setScale(player_scale, player_scale);
+    } else if (m_direction == Direction::Down) {
+        animator.play("walk-front");
+        m_sprite.setScale(player_scale, player_scale);
+    }
+}
+
 

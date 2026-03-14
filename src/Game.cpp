@@ -22,8 +22,10 @@ bool Game::init()
 	textures.loadTexture("player-shadow", "../Data/Images/Player/static_shadow.png");
 
 	// Load Texture - Cursor
-	textures.loadTexture("cursor-point", "../Data/Images/Cursor/pointer_c_shaded.png");
+	textures.loadTexture("cursor-point", "../Data/Images/Cursor/pointer_scifi_b.png");
 	textures.loadTexture("cursor-not-allowed", "../Data/Images/Cursor/disabled.png");
+	textures.loadTexture("cursor-pickaxe", "../Data/Images/Cursor/tool_pickaxe.png");
+	textures.loadTexture("cursor-grab", "../Data/Images/Cursor/hand_open.png");
 
 	// Create Context
 	shared_context.window = &window;
@@ -51,8 +53,6 @@ void Game::update(float dt)
 	}
 
 	custom_cursor.update(dt);
-
-
 }
 
 void Game::render() const {
