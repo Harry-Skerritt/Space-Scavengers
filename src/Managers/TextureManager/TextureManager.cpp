@@ -4,21 +4,37 @@
 
 #include "TextureManager.h"
 
-void TextureManager::loadTexture(const std::string &name, const std::string &file_path) {
+bool TextureManager::loadTexture(const std::string &texture_name,
+                                 const std::string &file_name,
+                                 const std::string &resource_location)
+{
     auto texture = std::make_unique<sf::Texture>();
-    if (texture->loadFromFile(file_path)) {
-        m_textures[name] = std::move(texture);
-        std::cout << "[TextureManager] Loaded Texture \"" << name << "\"" << std::endl;
-    } else {
-        std::cerr << "[TextureManager] Failed to load texture \"" << name << " \" from: " << file_path << std::endl;
+    const std::string texture_path = resource_location + file_name;
+
+    if (texture_name.empty()) {
+        std::cout << "[TextureManager] Texture name cannot be empty" << std::endl;
+        return false;
     }
+
+    if (!texture->loadFromFile(texture_path)) {
+        std::cerr << "[TextureManager] Failed to load texture \"" << texture_name << " \" from: " << texture_path << std::endl;
+        return false;
+    }
+
+    m_textures[texture_name] = std::move(texture);
+    std::cout << "[TextureManager] Loaded Texture \"" << texture_name << "\"" << std::endl;
+    return true;
 }
 
-sf::Texture* TextureManager::getTexture(const std::string &name) const {
+sf::Texture* TextureManager::getTexture(const std::string &texture_name) const {
+    if (texture_name.empty()) {
+        throw std::invalid_argument("[TextureManager] Texture name cannot be empty");
+    }
+
     try {
-        return m_textures.at(name).get();
+        return m_textures.at(texture_name).get();
     } catch (const std::out_of_range &e) {
-        std::cerr << "[TextureManager] Texture \"" << name << " \" does not exist. E: " << e.what() << std::endl;
+        std::cerr << "[TextureManager] Texture \"" << texture_name << " \" does not exist. E: " << e.what() << std::endl;
         return nullptr;
     }
 }

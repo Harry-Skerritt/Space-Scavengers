@@ -30,7 +30,7 @@ public:
     void playOnce(const std::string &name);
     void update(float dt);
 
-    sf::IntRect getUVRect() const;
+    [[nodiscard]] sf::IntRect getUVRect() const;
 
 // Vars
 private:

@@ -48,6 +48,8 @@ set(SOURCE_FILES
         src/Managers/TextureManager/TextureManager.cpp
         src/Managers/SaveManager/SaveManager.h
         src/Managers/SaveManager/SaveManager.cpp
+        src/Managers/FontManager/FontManager.h
+        src/Managers/FontManager/FontManager.cpp
         src/Managers/SharedContext.h
 
         src/States/GameState/GameState.h
@@ -68,6 +70,11 @@ set(SOURCE_FILES
         src/GameObjects/Player/Player.cpp
         src/GameObjects/Cursor/Cursor.h
         src/GameObjects/Cursor/Cursor.cpp
+
+        src/UI/UIElement.h
+        src/UI/UIElement.cpp
+        src/UI/MenuButton/MenuButton.h
+        src/UI/MenuButton/MenuButton.cpp
 
 
 )  # Sets variable SOURCE_FILES to hold names & locations of files that need to be compiled into the application

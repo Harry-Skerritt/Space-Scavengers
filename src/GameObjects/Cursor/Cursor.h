@@ -11,13 +11,20 @@
 
 enum class CursorState {
     Point,
-    NotAllowed
+    NotAllowed,
+    Pickaxe,
+    Grab,
+};
+
+struct CursorConfig {
+    std::string texture_name;
+    sf::Vector2f offset;
 };
 
 class Cursor : public GameObject {
 // Funcs
 public:
-    Cursor(SharedContext* context);
+    explicit Cursor(SharedContext* context);
 
     void init() override;
     void update(float dt) override;
@@ -35,7 +42,7 @@ private:
 private:
     CursorState last_cursor_state;
 
-    std::map<CursorState, std::string> cursor_registry;
+    std::map<CursorState, CursorConfig> cursor_registry;
     float cursor_size = 28;
 };
 

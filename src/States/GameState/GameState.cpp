@@ -93,7 +93,8 @@ void GameState::loadSavedGame(const std::string &path) {
 
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {
-   m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
+    m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
+    m_camera.setCameraZoom(1.0f);
 }
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {

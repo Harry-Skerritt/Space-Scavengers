@@ -29,6 +29,8 @@ public:
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
+private:
+    void handleAnimations();
 // Vars
 private:
 
