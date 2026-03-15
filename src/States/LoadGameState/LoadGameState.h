@@ -9,6 +9,7 @@
 
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/StateManager/State.h"
+#include "../../UI/MenuButton/MenuButton.h"
 #include "../../World/Camera.h"
 
 class LoadGameState : public State {
@@ -26,11 +27,31 @@ public:
     void handleMouseScrolled(float delta) override;
     void handleResize(float width, float height) override;
 
+private:
+    void setupBackgrounds();
+    void setupTitle();
+    void setupButtons();
 
 // Vars
 private:
     SharedContext* m_context;
     Camera m_camera;
+
+    // Background Shader
+    sf::Shader* m_main_menu_shader = nullptr;
+    sf::RectangleShape m_background;
+    float m_elapsed_time;
+
+    // Background screen dim
+    sf::RectangleShape m_background_shadow;
+    sf::Color m_background_color = sf::Color(0, 0, 0, 100);
+
+    // Title
+    sf::Sprite m_title;
+
+    // Buttons
+    MenuButton m_back_button;
+    sf::Vector2f m_back_button_size = { 245.0f, 50.0f };
 };
 
 
