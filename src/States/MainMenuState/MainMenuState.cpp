@@ -6,10 +6,13 @@
 
 #include <iostream>
 
+#include "../../Managers/SaveManager/SaveManager.h"
 #include "../GameState/GameState.h"
+#include "../LoadGameState/LoadGameState.h"
 
 MainMenuState::MainMenuState(SharedContext *context)
-    : m_context(context), m_elapsed_time(0.0f) {
+    : m_context(context), m_elapsed_time(0.0f)
+{
     if (!m_main_menu_shader.loadFromFile("../Data/Shaders/gradient.frag", sf::Shader::Fragment)) {
         std::cerr << "[MainMenuState] Failed to load fragment shader" << std::endl;
         return;
@@ -52,7 +55,7 @@ void MainMenuState::render(sf::RenderWindow &window) {
     window.draw(m_quit_button);
 }
 
-// --- Event Handler ---
+// --- Event Handlers ---
 void MainMenuState::handleResize(float width, float height) {
     m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
     m_camera.setCameraZoom(1.0f);
@@ -63,9 +66,7 @@ void MainMenuState::handleResize(float width, float height) {
 }
 
 
-void MainMenuState::handleKey(sf::Keyboard::Key key, float dt) {
-
-}
+void MainMenuState::handleKey(sf::Keyboard::Key key, float dt) {}
 
 void MainMenuState::handleMouseButtons(const sf::Event &event) {
     if (!m_context || !m_context->window) return;
@@ -77,7 +78,7 @@ void MainMenuState::handleMouseButtons(const sf::Event &event) {
                 m_context->state_manager->pushState(std::make_unique<GameState>(m_context));
             } else if (m_load_game_button.isHovered()) {
                 // Load Game
-                std::cout << "Load Game" << std::endl;
+                m_context->state_manager->pushState(std::make_unique<LoadGameState>(m_context));
             } else if (m_quit_button.isHovered()) {
                 // Quit
                 m_context->window->close();
@@ -145,7 +146,7 @@ void MainMenuState::setupButtons() {
     m_load_game_button.setFont(m_context->fonts->getFont("space-age"));
     m_load_game_button.setTextColour(m_button_color, m_button_hovered_colour);
     m_load_game_button.setTextSize(40);
-    m_load_game_button.setEnabled(false);
+    m_load_game_button.setEnabled(SaveManager::getInstance().isSaveFiles()); // Enable button if there are save files
 
     // Quit Button
     m_quit_button.setSize(m_quit_button_size);

@@ -54,8 +54,10 @@ set(SOURCE_FILES
 
         src/States/GameState/GameState.h
         src/States/GameState/GameState.cpp
-        src/States/MainMenuState/MainMenuState.cpp
         src/States/MainMenuState/MainMenuState.h
+        src/States/MainMenuState/MainMenuState.cpp
+        src/States/LoadGameState/LoadGameState.h
+        src/States/LoadGameState/LoadGameState.cpp
 
         src/GameObjects/GameObject.h
         src/GameObjects/GameObject.cpp

@@ -52,7 +52,8 @@ public:
     void saveGame(const std::string& filename, SaveData& data) const;
     std::optional<SaveData> loadGame(const std::string& filename) const;
 
-    void setSaveDirectory(const std::string& path);
+    bool setSaveDirectory(const std::string& path);
+    bool isSaveFiles();
 
     std::string getSaveFileName(bool is_autosave = false);
 

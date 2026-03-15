@@ -80,7 +80,7 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
 }
 
 
-void SaveManager::setSaveDirectory(const std::string& path) {
+bool SaveManager::setSaveDirectory(const std::string& path) {
     try {
 
         std::filesystem::path save_path = std::filesystem::absolute(path);
@@ -92,22 +92,52 @@ void SaveManager::setSaveDirectory(const std::string& path) {
             }
         }
 
-        std::filesystem::path clean_path = std::filesystem::canonical(save_path);
+        if (std::filesystem::exists(save_path)) {
+            save_path = std::filesystem::canonical(save_path);
+        } else {
+            return false;
+        }
 
         // Check path is valid
-        if (std::filesystem::is_directory(clean_path)) {
-            m_save_dir = clean_path.string();
+        if (std::filesystem::is_directory(save_path)) {
+            m_save_dir = save_path.make_preferred().string();
 
             // Makesure "/" is at the end
             if (!m_save_dir.empty() && m_save_dir.back() != '/' && m_save_dir.back() != '\\') {
                 m_save_dir += "/";
             }
-        } else {
-            std::cerr << "[SaveManager] Error: Path exists but is not a directory!" << std::endl;
+
+            return true;
         }
+
+        return false;
 
     } catch (const  std::filesystem::filesystem_error& e) {
         std::cerr << "[SaveManager] Filesystem Error: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+bool SaveManager::isSaveFiles() {
+    // Check save dir exists
+    if (!std::filesystem::exists(m_save_dir)) {
+        if (!setSaveDirectory(m_save_dir)) {
+            return false;
+        }
+    }
+
+    // Check it's a folder
+    if (!std::filesystem::is_directory(m_save_dir)) {
+        std::cerr << "[SaveManager] Save Directory is not a folder!" << std::endl;
+        return false;
+    }
+
+    // Check if the folder is empty
+    try {
+        return !std::filesystem::is_empty(m_save_dir);
+    } catch (const std::filesystem::filesystem_error& e) {
+        std::cerr << "[SaveManager] Error checking directory: " << e.what() << std::endl;
+        return false;
     }
 }
 
