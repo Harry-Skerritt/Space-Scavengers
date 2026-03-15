@@ -15,32 +15,14 @@ Game::~Game() {}
 
 bool Game::init()
 {
-	// Load Textures - Titles
-	textures.loadTexture("main-title", "Titles/space_scavenger_logo.png");
-	textures.loadTexture("load-title", "Titles/load-save-title.png");
-
-	// Load Textures - World
-	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
-
-	// Load Textures - Player
-	textures.loadTexture("player-main", "Player/player_main-blue.png");
-	textures.loadTexture("player-shadow", "Player/static_shadow.png");
-
-	// Load Texture - Cursor
-	textures.loadTexture("cursor-point", "Cursor/pointer_scifi_b.png");
-	textures.loadTexture("cursor-not-allowed", "Cursor/disabled.png");
-	textures.loadTexture("cursor-pickaxe", "Cursor/tool_pickaxe.png");
-	textures.loadTexture("cursor-grab", "Cursor/hand_open.png");
-
-	// Load Fonts
-	fonts.loadFont("space-age", "space-age/space-age.ttf");
-	fonts.loadFont("dream-mma", "dream-mma/dream-mma.ttf");
-
-	// Load Shaders
-	shaders.loadShader("main-menu-shader", "menu-background.frag", sf::Shader::Fragment);
-	shaders.loadShader("loading-shader", "load-background.frag", sf::Shader::Fragment);
+	loadTextures();
+	loadFonts();
+	loadAudio();
+	loadShaders();
 
 	std::cout << "### GAME LOADED ###\n" << std::endl;
+
+
 
 	// Create Context
 	shared_context.window = &window;
@@ -50,13 +32,12 @@ bool Game::init()
 	shared_context.tilemap_size = {WORLD_SIZE, WORLD_SIZE};
 	shared_context.state_manager = &state_manager;
 
-	// Create States
+	// Go To Menu
 	state_manager.pushState(std::make_unique<MainMenuState>(&shared_context));
 
 	// Create Cursor
 	custom_cursor.init();
 	window.setMouseCursorVisible(false);
-
 
 	return true;
 }
@@ -116,6 +97,46 @@ void Game::handleMouseScrolled(float delta) const {
 		current_state->handleMouseScrolled(delta);
 
 }
+
+// --- PRIVATE ---
+// Loaders
+void Game::loadTextures() {
+	// Load Textures - Titles
+	textures.loadTexture("main-title", "Titles/space_scavenger_logo.png");
+	textures.loadTexture("load-title", "Titles/load-save-title.png");
+
+	// Load Textures - World
+	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
+
+	// Load Textures - Player
+	textures.loadTexture("player-main", "Player/player_main-blue.png");
+	textures.loadTexture("player-shadow", "Player/static_shadow.png");
+
+	// Load Texture - Cursor
+	textures.loadTexture("cursor-point", "Cursor/pointer_scifi_b.png");
+	textures.loadTexture("cursor-not-allowed", "Cursor/disabled.png");
+	textures.loadTexture("cursor-pickaxe", "Cursor/tool_pickaxe.png");
+	textures.loadTexture("cursor-grab", "Cursor/hand_open.png");
+}
+
+void Game::loadFonts() {
+	// Load Fonts
+	fonts.loadFont("space-age", "space-age/space-age.ttf");
+	fonts.loadFont("dream-mma", "dream-mma/dream-mma.ttf");
+}
+
+void Game::loadAudio() {
+
+}
+
+void Game::loadShaders() {
+	// Load Shaders
+	shaders.loadShader("main-menu-shader", "menu-background.frag", sf::Shader::Fragment);
+	shaders.loadShader("loading-shader", "load-background.frag", sf::Shader::Fragment);
+}
+
+
+
 
 
 
