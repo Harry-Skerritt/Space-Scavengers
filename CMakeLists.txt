@@ -44,6 +44,7 @@ set(SOURCE_FILES
 
         src/Managers/StateManager/State.h
         src/Managers/StateManager/StateManager.h
+        src/Managers/StateManager/StateManager.cpp
         src/Managers/TextureManager/TextureManager.h
         src/Managers/TextureManager/TextureManager.cpp
         src/Managers/SaveManager/SaveManager.h

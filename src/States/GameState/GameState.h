@@ -35,7 +35,7 @@ public:
     void handleMouseScrolled(float delta) override;
     void handleResize(float width, float height) override;
 
-    void saveGame() const;
+    void saveGame();
     void modifySave();
     void loadSavedGame(const std::string& path);
 

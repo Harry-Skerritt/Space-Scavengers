@@ -21,9 +21,7 @@ GameState::GameState(SharedContext* context) :
     const auto window_size = static_cast<sf::Vector2f>(m_context->window->getSize());
     GameState::handleResize(window_size.x, window_size.y);
 
-    // World Generator
-    generator.setFillPercent(0.55f);
-    generator.generateMap();
+    SaveManager::getInstance().setSaveDirectory("../Data/Saves/");
 
     // Player
     player.init();
@@ -32,12 +30,27 @@ GameState::GameState(SharedContext* context) :
     m_camera.setCameraMaxZoom(6.0f);
     m_camera.setCameraMinZoom(0.9f);
     m_camera.setFollowTarget(&player);
-    m_camera.setCameraMode(CameraMode::Following);
+
+    // World Gen
+    generator.setFillPercent(0.55f);
 
 
-    // Create Initial Save
-    SaveManager::getInstance().setSaveDirectory("../Data/Saves/");
-    //saveGame();
+    // Handle Loading a Save
+    if (!m_context->file_to_load.empty()) {
+        // IS loading a save
+        loadSavedGame(m_context->file_to_load);
+    } else {
+        // IS NOT loading a save
+
+        // World Generator
+        generator.generateMap();
+
+        // Camera
+        m_camera.setCameraMode(CameraMode::Following);
+
+        // Create Initial Save
+        saveGame();
+    }
 }
 
 
@@ -57,7 +70,8 @@ void GameState::render(sf::RenderWindow &window) {
 }
 
 // --- Save ---
-void GameState::saveGame() const {
+// Only used when making a new save or there is not save file
+void GameState::saveGame() {
     SaveData save_data;
 
     // World
@@ -76,12 +90,16 @@ void GameState::saveGame() const {
     // Items
     // Todo: Add items
 
-    SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), save_data);
+    std::string save_path = SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), save_data);
+    m_current_save_data = save_data;
+    m_current_save_path = save_path;
+
 }
 
+// Used for manual or autosaving in a LOADED game
 void GameState::modifySave() {
     if (m_current_save_path.empty()) {
-        std::cerr << "[GameState] ModifySage: No save file was specified." << std::endl;
+        std::cerr << "[GameState] ModifySave: No save file was specified." << std::endl;
         saveGame();
         return;
     }
@@ -143,13 +161,8 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
 
 
     if (key == sf::Keyboard::S) {
-        saveGame();
+        modifySave();
     }
-
-    if (key == sf::Keyboard::L) {
-        loadSavedGame("save-13-03-26-141443.json");
-    }
-
 
     if (key == sf::Keyboard::F1) {
         std::cout << "[Camera] Mode Switched to: Static" << std::endl;

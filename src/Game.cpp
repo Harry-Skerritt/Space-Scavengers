@@ -40,6 +40,8 @@ bool Game::init()
 	shaders.loadShader("main-menu-shader", "menu-background.frag", sf::Shader::Fragment);
 	shaders.loadShader("loading-shader", "load-background.frag", sf::Shader::Fragment);
 
+	std::cout << "### GAME LOADED ###\n" << std::endl;
+
 	// Create Context
 	shared_context.window = &window;
 	shared_context.textures = &textures;
@@ -61,6 +63,7 @@ bool Game::init()
 
 void Game::update(float dt)
 {
+	state_manager.processRequests();
 	current_state = state_manager.getCurrentState();
 
 

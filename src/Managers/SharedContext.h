@@ -19,15 +19,19 @@ enum class CursorState; // Forward Dec
 class TextureManager;
 
 struct SharedContext {
-    sf::RenderWindow* window = nullptr;
+    // Managers
     TextureManager* textures = nullptr;
     FontManager* fonts = nullptr;
     ShaderManager* shaders = nullptr;
     StateManager* state_manager = nullptr;
 
+    // Other Data
     sf::Vector2i tilemap_size;
-
+    sf::RenderWindow* window = nullptr;
     CursorState cursor_state = static_cast<CursorState>(0);
+
+    // Save Data
+    std::string file_to_load = "";
 };
 
 

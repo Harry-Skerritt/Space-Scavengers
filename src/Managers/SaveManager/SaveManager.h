@@ -32,7 +32,7 @@ public:
         return instance;
     }
 
-    void saveGame(const std::string& filename, SaveData& data) const;
+    std::string saveGame(const std::string& filename, SaveData& data) const;
     std::optional<SaveData> loadGame(const std::string& filename) const;
 
     bool setSaveDirectory(const std::string& path);

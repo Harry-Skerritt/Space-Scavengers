@@ -10,7 +10,7 @@ SaveManager::SaveManager() {
 }
 
 
-void SaveManager::saveGame(const std::string &filename, SaveData &data) const {
+std::string SaveManager::saveGame(const std::string &filename, SaveData &data) const {
     nlohmann::json save_data;
 
     auto now = std::chrono::system_clock::now();
@@ -56,9 +56,12 @@ void SaveManager::saveGame(const std::string &filename, SaveData &data) const {
         file.flush();
         file.close();
         std::cout << "[SaveManager] Game Saved! Save Located at: " << file_path << std::endl;
-    } else {
-        std::cout << "[SaveManager] Failed to save game!" << std::endl;
+        return file_path;
     }
+
+    std::cout << "[SaveManager] Failed to save game!" << std::endl;
+    return "";
+
 }
 
 std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const {

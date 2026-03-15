@@ -10,6 +10,7 @@
 #include "../../Managers/TextureManager/TextureManager.h"
 #include "../MainMenuState/MainMenuState.h"
 #include "../../UI/SaveSlot/SaveSlot.h"
+#include "../GameState/GameState.h"
 
 
 LoadGameState::LoadGameState(SharedContext *context)
@@ -105,9 +106,10 @@ void LoadGameState::handleMouseButtons(const sf::Event &event) {
                     LoadData* slot_data = slot.get()->getSlotData();
                     if (slot_data == nullptr) return;
 
-                    // Todo: Make this actually load the data
                     std::cout << "Slot " << slot_data->slot_no << " clicked. Loading: " << slot_data->file_name << std::endl;
+                    m_context->file_to_load = slot_data->file_name;
 
+                    m_context->state_manager->changeState(std::make_unique<GameState>(m_context));
                 }
             }
 

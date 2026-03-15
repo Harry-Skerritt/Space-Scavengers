@@ -13,21 +13,28 @@
 
 class StateManager {
 public:
-    void pushState(std::unique_ptr<State> state) {
-        m_state_stack.push(std::move(state));
-    }
+    void pushState(std::unique_ptr<State> state);
 
-    void popState() {
-        if (!m_state_stack.empty()) m_state_stack.pop();
-    }
+    void popState();
 
-    State* getCurrentState() {
-        return m_state_stack.empty() ? nullptr : m_state_stack.top().get();
-    }
+    State* getCurrentState();
+
+    void processRequests();
+
+    // Hard clear
+    void requestClear() { m_clear_requested = true; }
+
+    // Soft Clear - Clear then Push
+    void changeState(std::unique_ptr<State> state);
+
+
 
 // Vars
 private:
     std::stack<std::unique_ptr<State>> m_state_stack;
+
+    std::unique_ptr<State> m_pending_push = nullptr;
+    bool m_clear_requested = false;
 };
 
 
