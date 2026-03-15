@@ -1,0 +1,42 @@
+//
+// Created by Harry Skerritt on 15/03/2026.
+//
+
+#ifndef SAVEDATA_H
+#define SAVEDATA_H
+#pragma once
+
+#include <string>
+#include "../../World/Camera.h"
+
+struct LoadData {
+    int slot_no = 0;
+    std::string creation_date = "";
+    std::string last_played_date = "";
+    std::string file_name = "";
+};
+
+struct SaveData {
+    // Dates
+    std::string creation_date = "";
+    std::string last_played_date = "";
+
+    // World
+    int tile_map_x = 0;
+    int tile_map_y = 0;
+    long world_seed = 0;
+
+    // Camera
+    CameraMode camera_mode = CameraMode::Panning;
+    float camera_zoom = 0.0f;
+
+    // Player
+    int player_x = 0;
+    int player_y = 0;
+
+    // Items
+    int item_count = 0 ;
+    std::vector<GameObject> items = {};
+};
+
+#endif //SAVEDATA_H

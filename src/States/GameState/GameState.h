@@ -11,6 +11,7 @@
 
 #include "../../Managers/StateManager/State.h"
 #include "../../Managers/SharedContext.h"
+#include "../../Managers/SaveManager/SaveManager.h"
 
 #include "../../World/Camera.h"
 #include "../../World/Tilemap/TileMap.h"
@@ -35,11 +36,16 @@ public:
     void handleResize(float width, float height) override;
 
     void saveGame() const;
+    void modifySave();
     void loadSavedGame(const std::string& path);
 
 // Vars
 private:
     SharedContext* m_context;
+
+    // Save
+    SaveData m_current_save_data;
+    std::string m_current_save_path;
 
     // Player
     Player player;

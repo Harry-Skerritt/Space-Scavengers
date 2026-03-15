@@ -4,7 +4,10 @@
 
 #ifndef SAVESLOT_H
 #define SAVESLOT_H
+#pragma once
+
 #include "../UIElement.h"
+#include "../../Managers/SaveManager/SaveData.h"
 
 
 class SaveSlot : public UIElement {
@@ -31,6 +34,9 @@ public:
 
     bool isHovered() const { return m_is_hovered; }
     bool isPlayHovered() const { return m_is_play_hovered; }
+
+    void setSlotData(LoadData* data) { m_slot_data = data; }
+    LoadData *getSlotData() { return m_slot_data; }
 
 protected:
     void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
@@ -72,6 +78,10 @@ private:
 
     sf::Font* m_main_font = nullptr;
     sf::Font* m_secondary_font = nullptr;
+
+
+    // Data
+    LoadData *m_slot_data = nullptr;
 
 };
 

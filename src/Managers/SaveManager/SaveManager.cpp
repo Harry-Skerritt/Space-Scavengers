@@ -13,7 +13,23 @@ SaveManager::SaveManager() {
 void SaveManager::saveGame(const std::string &filename, SaveData &data) const {
     nlohmann::json save_data;
 
+    auto now = std::chrono::system_clock::now();
+    std::time_t now_time = std::chrono::system_clock::to_time_t(now);
+    std::stringstream ss;
+    ss << std::put_time(std::localtime(&now_time), "%d-%m-%Y");
+    std::string current_time_str = ss.str();
+
     std::cout << "[SaveManager] Saving game..." << std::endl;
+
+    // Dates
+    if (data.creation_date.empty()) {
+        data.creation_date = current_time_str;
+    }
+
+    data.last_played_date = current_time_str;
+
+    save_data["metadata"]["created"] = data.creation_date;
+    save_data["metadata"]["last_played"] = data.last_played_date;
 
     // World
     save_data["world"]["width"] = data.tile_map_x;
@@ -59,16 +75,25 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
         file >> j;
 
         SaveData save_data;
+
+        // Dates
+        save_data.creation_date = j["metadata"].value("created", "Unknown");
+        save_data.last_played_date = j["metadata"].value("last_played", "Unknown");
+
+        // World
         save_data.tile_map_x = j["world"]["width"].get<int>();
         save_data.tile_map_y = j["world"]["height"].get<int>();
         save_data.world_seed = j["world"]["seed"].get<long>();
 
+        // Camera
         save_data.camera_mode = static_cast<CameraMode>(j["camera"]["mode"].get<int>());
         save_data.camera_zoom = j["camera"]["zoom"].get<float>();
 
+        // Player
         save_data.player_x = j["player"]["x"].get<int>();
         save_data.player_y = j["player"]["y"].get<int>();
 
+        // Items
         save_data.item_count = j["items"]["count"].get<int>();
         // Todo: Items
 
