@@ -10,10 +10,26 @@ SaveManager::SaveManager() {
 }
 
 
-void SaveManager::saveGame(const std::string &filename, SaveData &data) const {
+std::string SaveManager::saveGame(const std::string &filename, SaveData &data) const {
     nlohmann::json save_data;
 
+    auto now = std::chrono::system_clock::now();
+    std::time_t now_time = std::chrono::system_clock::to_time_t(now);
+    std::stringstream ss;
+    ss << std::put_time(std::localtime(&now_time), "%d-%m-%Y");
+    std::string current_time_str = ss.str();
+
     std::cout << "[SaveManager] Saving game..." << std::endl;
+
+    // Dates
+    if (data.creation_date.empty()) {
+        data.creation_date = current_time_str;
+    }
+
+    data.last_played_date = current_time_str;
+
+    save_data["metadata"]["created"] = data.creation_date;
+    save_data["metadata"]["last_played"] = data.last_played_date;
 
     // World
     save_data["world"]["width"] = data.tile_map_x;
@@ -40,9 +56,12 @@ void SaveManager::saveGame(const std::string &filename, SaveData &data) const {
         file.flush();
         file.close();
         std::cout << "[SaveManager] Game Saved! Save Located at: " << file_path << std::endl;
-    } else {
-        std::cout << "[SaveManager] Failed to save game!" << std::endl;
+        return file_path;
     }
+
+    std::cout << "[SaveManager] Failed to save game!" << std::endl;
+    return "";
+
 }
 
 std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const {
@@ -59,16 +78,25 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
         file >> j;
 
         SaveData save_data;
+
+        // Dates
+        save_data.creation_date = j["metadata"].value("created", "Unknown");
+        save_data.last_played_date = j["metadata"].value("last_played", "Unknown");
+
+        // World
         save_data.tile_map_x = j["world"]["width"].get<int>();
         save_data.tile_map_y = j["world"]["height"].get<int>();
         save_data.world_seed = j["world"]["seed"].get<long>();
 
+        // Camera
         save_data.camera_mode = static_cast<CameraMode>(j["camera"]["mode"].get<int>());
         save_data.camera_zoom = j["camera"]["zoom"].get<float>();
 
+        // Player
         save_data.player_x = j["player"]["x"].get<int>();
         save_data.player_y = j["player"]["y"].get<int>();
 
+        // Items
         save_data.item_count = j["items"]["count"].get<int>();
         // Todo: Items
 
@@ -80,7 +108,7 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
 }
 
 
-void SaveManager::setSaveDirectory(const std::string& path) {
+bool SaveManager::setSaveDirectory(const std::string& path) {
     try {
 
         std::filesystem::path save_path = std::filesystem::absolute(path);
@@ -92,22 +120,52 @@ void SaveManager::setSaveDirectory(const std::string& path) {
             }
         }
 
-        std::filesystem::path clean_path = std::filesystem::canonical(save_path);
+        if (std::filesystem::exists(save_path)) {
+            save_path = std::filesystem::canonical(save_path);
+        } else {
+            return false;
+        }
 
         // Check path is valid
-        if (std::filesystem::is_directory(clean_path)) {
-            m_save_dir = clean_path.string();
+        if (std::filesystem::is_directory(save_path)) {
+            m_save_dir = save_path.make_preferred().string();
 
             // Makesure "/" is at the end
             if (!m_save_dir.empty() && m_save_dir.back() != '/' && m_save_dir.back() != '\\') {
                 m_save_dir += "/";
             }
-        } else {
-            std::cerr << "[SaveManager] Error: Path exists but is not a directory!" << std::endl;
+
+            return true;
         }
+
+        return false;
 
     } catch (const  std::filesystem::filesystem_error& e) {
         std::cerr << "[SaveManager] Filesystem Error: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+bool SaveManager::isSaveFiles() {
+    // Check save dir exists
+    if (!std::filesystem::exists(m_save_dir)) {
+        if (!setSaveDirectory(m_save_dir)) {
+            return false;
+        }
+    }
+
+    // Check it's a folder
+    if (!std::filesystem::is_directory(m_save_dir)) {
+        std::cerr << "[SaveManager] Save Directory is not a folder!" << std::endl;
+        return false;
+    }
+
+    // Check if the folder is empty
+    try {
+        return !std::filesystem::is_empty(m_save_dir);
+    } catch (const std::filesystem::filesystem_error& e) {
+        std::cerr << "[SaveManager] Error checking directory: " << e.what() << std::endl;
+        return false;
     }
 }
 

@@ -17,26 +17,9 @@
 #include <nlohmann/json.hpp>
 
 #include "../../GameObjects/GameObject.h"
-#include "../../World/Camera.h"
+#include "SaveData.h"
 
-struct SaveData {
-    // World
-    int tile_map_x;
-    int tile_map_y;
-    long world_seed;
 
-    // Camera
-    CameraMode camera_mode;
-    float camera_zoom;
-
-    // Player
-    int player_x;
-    int player_y;
-
-    // Items
-    int item_count;
-    std::vector<GameObject> items;
-};
 
 class SaveManager {
 // Funcs
@@ -49,10 +32,12 @@ public:
         return instance;
     }
 
-    void saveGame(const std::string& filename, SaveData& data) const;
+    std::string saveGame(const std::string& filename, SaveData& data) const;
     std::optional<SaveData> loadGame(const std::string& filename) const;
 
-    void setSaveDirectory(const std::string& path);
+    bool setSaveDirectory(const std::string& path);
+    std::string getSaveDirectory() const { return m_save_dir; };
+    bool isSaveFiles();
 
     std::string getSaveFileName(bool is_autosave = false);
 

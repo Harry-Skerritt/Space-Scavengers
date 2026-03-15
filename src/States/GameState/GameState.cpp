@@ -21,9 +21,7 @@ GameState::GameState(SharedContext* context) :
     const auto window_size = static_cast<sf::Vector2f>(m_context->window->getSize());
     GameState::handleResize(window_size.x, window_size.y);
 
-    // World Generator
-    generator.setFillPercent(0.55f);
-    generator.generateMap();
+    SaveManager::getInstance().setSaveDirectory("../Data/Saves/");
 
     // Player
     player.init();
@@ -32,12 +30,27 @@ GameState::GameState(SharedContext* context) :
     m_camera.setCameraMaxZoom(6.0f);
     m_camera.setCameraMinZoom(0.9f);
     m_camera.setFollowTarget(&player);
-    m_camera.setCameraMode(CameraMode::Following);
+
+    // World Gen
+    generator.setFillPercent(0.55f);
 
 
-    // Create Initial Save
-    SaveManager::getInstance().setSaveDirectory("../Data/Saves/");
-    //saveGame();
+    // Handle Loading a Save
+    if (!m_context->file_to_load.empty()) {
+        // IS loading a save
+        loadSavedGame(m_context->file_to_load);
+    } else {
+        // IS NOT loading a save
+
+        // World Generator
+        generator.generateMap();
+
+        // Camera
+        m_camera.setCameraMode(CameraMode::Following);
+
+        // Create Initial Save
+        saveGame();
+    }
 }
 
 
@@ -57,36 +70,82 @@ void GameState::render(sf::RenderWindow &window) {
 }
 
 // --- Save ---
-void GameState::saveGame() const {
-    SaveData save_data = {
-        tilemap.getWidth(),
-        tilemap.getHeight(),
-        generator.getWorldSeed(),
+// Only used when making a new save or there is not save file
+void GameState::saveGame() {
+    SaveData save_data;
 
-        m_camera.getCameraMode(),
-        m_camera.getCameraZoom(),
+    // World
+    save_data.tile_map_x = tilemap.getWidth();
+    save_data.tile_map_y = tilemap.getHeight();
+    save_data.world_seed = generator.getWorldSeed();
 
-        player.getGridPos().x,
-        player.getGridPos().y,
+    // Camera
+    save_data.camera_mode = m_camera.getCameraMode();
+    save_data.camera_zoom = m_camera.getCameraZoom();
 
-        0,
-        {}
-    };
+    // Player
+    save_data.player_x = player.getGridPos().x;
+    save_data.player_y = player.getGridPos().y;
 
-    SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), save_data);
+    // Items
+    // Todo: Add items
+
+    std::string save_path = SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), save_data);
+    m_current_save_data = save_data;
+    m_current_save_path = save_path;
+
 }
+
+// Used for manual or autosaving in a LOADED game
+void GameState::modifySave() {
+    if (m_current_save_path.empty()) {
+        std::cerr << "[GameState] ModifySave: No save file was specified." << std::endl;
+        saveGame();
+        return;
+    }
+
+    // World
+    m_current_save_data.tile_map_x = tilemap.getWidth();
+    m_current_save_data.tile_map_y = tilemap.getHeight();
+    m_current_save_data.world_seed = generator.getWorldSeed();
+
+    // Camera
+    m_current_save_data.camera_mode = m_camera.getCameraMode();
+    m_current_save_data.camera_zoom = m_camera.getCameraZoom();
+
+    // Player
+    m_current_save_data.player_x = player.getGridPos().x;
+    m_current_save_data.player_y = player.getGridPos().y;
+
+    // Items
+    // Todo: Add Items
+
+    SaveManager::getInstance().saveGame(m_current_save_path, m_current_save_data);
+    std::cout << "[GameState] Amended save file: " << m_current_save_path << std::endl;
+}
+
 
 void GameState::loadSavedGame(const std::string &path) {
     auto loaded_data = SaveManager::getInstance().loadGame(path);
     if (!loaded_data.has_value()) return;
 
+    m_current_save_data = loaded_data.value();
+    m_current_save_path = path;
+
     auto data = loaded_data.value();
 
+
+    // World
     // Todo: Handle world size
     generator.generateMap(std::nullopt, data.world_seed);
-    player.setGridPos({ data.player_x, data.player_y });
+
+    // Camera
     m_camera.setCameraMode(data.camera_mode);
     m_camera.setCameraZoom(data.camera_zoom);
+
+    // Player
+    player.setGridPos({ data.player_x, data.player_y });
+
 }
 
 
@@ -100,15 +159,10 @@ void GameState::handleResize(const float width, const float height) {
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
     if (key == sf::Keyboard::R) generator.generateMap();
 
-    /*
-    if (key == sf::Keyboard::S) {
-       saveGame();
-    }
 
-    if (key == sf::Keyboard::L) {
-        loadSavedGame("save-13-03-26-141443.json");
+    if (key == sf::Keyboard::S) {
+        modifySave();
     }
-    */
 
     if (key == sf::Keyboard::F1) {
         std::cout << "[Camera] Mode Switched to: Static" << std::endl;

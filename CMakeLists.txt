@@ -44,18 +44,26 @@ set(SOURCE_FILES
 
         src/Managers/StateManager/State.h
         src/Managers/StateManager/StateManager.h
+        src/Managers/StateManager/StateManager.cpp
         src/Managers/TextureManager/TextureManager.h
         src/Managers/TextureManager/TextureManager.cpp
         src/Managers/SaveManager/SaveManager.h
         src/Managers/SaveManager/SaveManager.cpp
+        src/Managers/SaveManager/SaveData.h
         src/Managers/FontManager/FontManager.h
         src/Managers/FontManager/FontManager.cpp
+        src/Managers/ShaderManager/ShaderManager.h
+        src/Managers/ShaderManager/ShaderManager.cpp
         src/Managers/SharedContext.h
 
         src/States/GameState/GameState.h
         src/States/GameState/GameState.cpp
-        src/States/MainMenuState/MainMenuState.cpp
         src/States/MainMenuState/MainMenuState.h
+        src/States/MainMenuState/MainMenuState.cpp
+        src/States/LoadGameState/LoadGameState.h
+        src/States/LoadGameState/LoadGameState.cpp
+
+        src/States/UIColourPalette.h
 
         src/GameObjects/GameObject.h
         src/GameObjects/GameObject.cpp
@@ -75,6 +83,8 @@ set(SOURCE_FILES
         src/UI/UIElement.cpp
         src/UI/MenuButton/MenuButton.h
         src/UI/MenuButton/MenuButton.cpp
+        src/UI/SaveSlot/SaveSlot.h
+        src/UI/SaveSlot/SaveSlot.cpp
 
 
 )  # Sets variable SOURCE_FILES to hold names & locations of files that need to be compiled into the application
