@@ -123,12 +123,12 @@ void MainMenuState::setupButtons() {
     m_new_game_button.setPosition(
         static_cast<float>(window_size.x) / 2.0f - m_new_game_size.x / 2.0f,
         static_cast<float>(window_size.y) / 2.0f - m_new_game_size.y / 2.0f);
-    m_new_game_button.setOutlineColour(UIPalette::button_color, UIPalette::button_hovered_colour);
+    m_new_game_button.setOutlineColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_new_game_button.setFillColour(UIPalette::button_background, UIPalette::button_background_hovered);
     m_new_game_button.setOutlineThickness(5.0f);
     m_new_game_button.setText("New Game");
     m_new_game_button.setFont(m_context->fonts->getFont("space-age"));
-    m_new_game_button.setTextColour(UIPalette::button_color, UIPalette::button_hovered_colour);
+    m_new_game_button.setTextColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_new_game_button.setTextSize(50);
 
     // Load Button
@@ -136,12 +136,12 @@ void MainMenuState::setupButtons() {
     m_load_game_button.setPosition(
         static_cast<float>(window_size.x) / 2.0f - m_load_game_size.x / 2.0f,
         static_cast<float>(window_size.y) / 2.0f + m_load_game_size.y * 1.5f);
-    m_load_game_button.setOutlineColour(UIPalette::button_color, UIPalette::button_hovered_colour);
+    m_load_game_button.setOutlineColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_load_game_button.setFillColour(UIPalette::button_background, UIPalette::button_background_hovered);
     m_load_game_button.setOutlineThickness(5.0f);
     m_load_game_button.setText("Load Game");
     m_load_game_button.setFont(m_context->fonts->getFont("space-age"));
-    m_load_game_button.setTextColour(UIPalette::button_color, UIPalette::button_hovered_colour);
+    m_load_game_button.setTextColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_load_game_button.setTextSize(40);
     m_load_game_button.setEnabled(SaveManager::getInstance().isSaveFiles()); // Enable button if there are save files
 
@@ -150,11 +150,11 @@ void MainMenuState::setupButtons() {
     m_quit_button.setPosition(
         static_cast<float>(window_size.x) / 2.0f - m_quit_button_size.x / 2.0f,
         static_cast<float>(window_size.y) / 2.0f + m_quit_button_size.y * 4.8f);
-    m_quit_button.setOutlineColour(UIPalette::button_color, UIPalette::button_hovered_colour);
+    m_quit_button.setOutlineColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_quit_button.setFillColour(UIPalette::button_background, UIPalette::button_background_hovered);
     m_quit_button.setOutlineThickness(5.0f);
     m_quit_button.setText("Quit Game");
     m_quit_button.setFont(m_context->fonts->getFont("space-age"));
-    m_quit_button.setTextColour(UIPalette::button_color, UIPalette::button_hovered_colour);
+    m_quit_button.setTextColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_quit_button.setTextSize(40);
 }

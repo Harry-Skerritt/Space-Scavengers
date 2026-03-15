@@ -10,6 +10,7 @@
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/StateManager/State.h"
 #include "../../UI/MenuButton/MenuButton.h"
+#include "../../UI/SaveSlot/SaveSlot.h"
 #include "../../World/Camera.h"
 
 class LoadGameState : public State {
@@ -31,6 +32,7 @@ private:
     void setupBackgrounds();
     void setupTitle();
     void setupButtons();
+    void setupSaveSlots();
 
 // Vars
 private:
@@ -52,6 +54,10 @@ private:
     // Buttons
     MenuButton m_back_button;
     sf::Vector2f m_back_button_size = { 245.0f, 50.0f };
+
+    // Save Slot
+    sf::Vector2f m_slot_size = { 500.0f, 100.0f };
+    SaveSlot save_slot;
 };
 
 

@@ -19,6 +19,18 @@ namespace Tools {
         return scaled_pos;
     }
 
+    inline std::string stringToLower(std::string str) {
+        std::transform(str.begin(), str.end(), str.begin(),
+            [](unsigned char c){ return std::tolower(c); });
+        return str;
+    }
+
+    inline std::string stringToUpper(std::string str) {
+        std::transform(str.begin(), str.end(), str.begin(),
+            [](unsigned char c){ return std::toupper(c); });
+        return str;
+    }
+
 }
 
 #endif //TOOLS_H

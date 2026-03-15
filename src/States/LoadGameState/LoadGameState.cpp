@@ -26,12 +26,14 @@ LoadGameState::LoadGameState(SharedContext *context)
     setupBackgrounds();
     setupTitle();
     setupButtons();
+    setupSaveSlots();
 }
 
 void LoadGameState::update(float dt) {
     m_elapsed_time += dt;
 
     m_back_button.handleHover(*m_context->window, m_camera.getCameraView());
+    save_slot.handleHover(*m_context->window, m_camera.getCameraView());
 }
 
 void LoadGameState::render(sf::RenderWindow &window) {
@@ -44,6 +46,8 @@ void LoadGameState::render(sf::RenderWindow &window) {
 
     window.draw(m_back_button);
 
+    window.draw(save_slot);
+
 }
 
 
@@ -55,6 +59,7 @@ void LoadGameState::handleResize(float width, float height) {
     setupBackgrounds();
     setupTitle();
     setupButtons();
+    setupSaveSlots();
 }
 
 void LoadGameState::handleKey(sf::Keyboard::Key key, float dt) {}
@@ -68,6 +73,7 @@ void LoadGameState::handleMouseButtons(const sf::Event &event) {
                 // Go Back
                 m_context->state_manager->popState();
             }
+
         }
     }
 }
@@ -104,14 +110,36 @@ void LoadGameState::setupTitle() {
 void LoadGameState::setupButtons() {
     m_back_button.setSize(m_back_button_size);
     m_back_button.setPosition(Tools::getPositionScaling(*m_context->window, {60, 628}));
-    m_back_button.setOutlineColour(UIPalette::button_color, UIPalette::button_hovered_colour);
+    m_back_button.setOutlineColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_back_button.setFillColour(UIPalette::button_background, UIPalette::button_background_hovered);
     m_back_button.setOutlineThickness(5.0f);
     m_back_button.setText("< Back");
     m_back_button.setFont(m_context->fonts->getFont("space-age"));
-    m_back_button.setTextColour(UIPalette::button_color, UIPalette::button_hovered_colour);
+    m_back_button.setTextColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_back_button.setTextSize(40);
 }
+
+void LoadGameState::setupSaveSlots() {
+    const auto window = m_context->window;
+
+    save_slot.setSize(m_slot_size);
+    save_slot.setPosition({
+        static_cast<float>(window->getSize().x) / 2.0f - m_slot_size.x / 2.0f,
+        Tools::getPositionScaling(*window, {0, 200}).y
+    });
+    save_slot.setOutlineColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
+    save_slot.setFillColour(UIPalette::button_background, UIPalette::button_background_hovered);
+    save_slot.setOutlineThickness(5.0f);
+    save_slot.setPlayTextColour(UIPalette::button_colour, UIPalette::play_button_colour);
+    save_slot.setFont(
+        m_context->fonts->getFont("dream-mma"),
+        m_context->fonts->getFont("space-age")
+    );
+    save_slot.setSlotName("Save Game 1");
+    save_slot.setDateCreated("27-02-26");
+    save_slot.setLastPlayed("15-03-26");
+}
+
 
 
 
