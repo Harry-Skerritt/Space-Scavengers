@@ -34,8 +34,7 @@ bool Game::init()
 	shared_context.state_manager = &state_manager;
 
 	// Go To Menu
-	//state_manager.pushState(std::make_unique<MainMenuState>(&shared_context));
-	state_manager.pushState(std::make_unique<PauseMenuState>(&shared_context));
+	state_manager.pushState(std::make_unique<MainMenuState>(&shared_context));
 
 	// Create Cursor
 	custom_cursor.init();
