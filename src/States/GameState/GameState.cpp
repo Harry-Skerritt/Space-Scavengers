@@ -6,6 +6,7 @@
 
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
+#include "../MainMenuState/MainMenuState.h"
 #include "../PauseMenuState/PauseMenuState.h"
 
 GameState::GameState(SharedContext* context) :
@@ -61,9 +62,23 @@ void GameState::update(float dt) {
     // Camera
     const auto window = m_context->window;
     m_camera.updateMovement(window);
+
+    // Handle checking flags
+    if (m_context->save_requested) {
+        modifySave();
+        m_context->save_requested = false;
+    }
+
+    if (m_context->save_and_quit_requested) {
+        modifySave();
+        m_context->save_and_quit_requested = false;
+        m_context->state_manager->changeState(std::make_unique<MainMenuState>(m_context));
+    }
 }
 
 void GameState::render(sf::RenderWindow &window) {
+    if (m_context->save_and_quit_requested) return;
+
     window.setView(*m_camera.getCameraView());
     tilemap.renderGrid(window, sf::RenderStates::Default);
 

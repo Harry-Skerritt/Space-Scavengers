@@ -30,8 +30,10 @@ struct SharedContext {
     sf::RenderWindow* window = nullptr;
     CursorState cursor_state = static_cast<CursorState>(0);
 
-    // Save Data
+    // Save System
     std::string file_to_load = "";
+    bool save_requested = false;
+    bool save_and_quit_requested = false;
 };
 
 

@@ -40,6 +40,8 @@ void PauseMenuState::render(sf::RenderWindow &window) {
     window.draw(m_background, m_pause_shader);
     window.draw(m_background_shadow);
 
+    window.draw(m_left_banner);
+    window.draw(m_right_banner);
     window.draw(m_title_sprite);
 
     window.draw(m_resume_button);
@@ -72,12 +74,16 @@ void PauseMenuState::handleMouseButtons(const sf::Event &event) {
             if (m_resume_button.isHovered()) {
                 // Resume Game
                 m_context->state_manager->popState();
-            } else if (m_save_button.isHovered()) {
+            }
+            else if (m_save_button.isHovered()) {
                 // Save Game
-                // Todo: Add flag to context to save
+                m_context->save_requested = true;
                 m_context->state_manager->popState();
-            } else if (m_menu_button.isHovered()) {
-                // Todo: Make it save and then go to menu
+            }
+            else if (m_menu_button.isHovered()) {
+                // Save and Quit
+                m_context->save_and_quit_requested = true;
+                m_context->state_manager->popState();
             }
         }
     }
@@ -108,8 +114,35 @@ void PauseMenuState::setupTitle() {
     m_title_sprite.setTexture(*m_context->textures->getTexture("pause-title"));
     m_title_sprite.setPosition(
       m_context->window->getSize().x / 2.0f - m_title_sprite.getGlobalBounds().width / 2.0f,
-      -m_title_sprite.getGlobalBounds().height / 5.0f
-  );
+      -m_title_sprite.getGlobalBounds().height / 11.0f
+    );
+
+    float window_width = static_cast<float>(m_context->window->getSize().x);
+    float banner_height = 50.0f;
+
+    float slant_offset = banner_height * 2.0f;
+
+    float centre_gap = 150.0f;
+    float dynamic_width = (window_width / 2.0f) - centre_gap;
+
+    m_left_banner.setPointCount(4);
+    m_left_banner.setPoint(0, {0.0f, 0.0f});
+    m_left_banner.setPoint(1, {dynamic_width - slant_offset, 0.0f});
+    m_left_banner.setPoint(2, {dynamic_width, banner_height});
+    m_left_banner.setPoint(3, {0.0f, banner_height});
+    m_left_banner.setPosition(0, 125);
+
+    m_left_banner.setFillColor(UIPalette::pause_banner_colour);
+
+    m_right_banner.setPointCount(4);
+    m_right_banner.setPoint(0, {0.0f, 0.0f});
+    m_right_banner.setPoint(1, {dynamic_width, 0.0f});
+    m_right_banner.setPoint(2, {dynamic_width, banner_height});
+    m_right_banner.setPoint(3, {slant_offset, banner_height});
+    m_right_banner.setPosition(window_width - dynamic_width, 125);
+
+    m_right_banner.setFillColor(UIPalette::pause_banner_colour);
+
 }
 
 void PauseMenuState::setupButtons() {

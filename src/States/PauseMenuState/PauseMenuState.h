@@ -46,6 +46,8 @@ private:
 
     // Title
     sf::Sprite m_title_sprite;
+    sf::ConvexShape m_left_banner;
+    sf::ConvexShape m_right_banner;
 
     // Buttons
     sf::Vector2f m_button_size = { 400.0f, 60.0f };

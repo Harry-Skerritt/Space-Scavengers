@@ -4,6 +4,7 @@
 
 #include "States/GameState/GameState.h"
 #include "States/MainMenuState/MainMenuState.h"
+#include "States/PauseMenuState/PauseMenuState.h"
 
 
 Game::Game(sf::RenderWindow& game_window)
@@ -33,11 +34,14 @@ bool Game::init()
 	shared_context.state_manager = &state_manager;
 
 	// Go To Menu
-	state_manager.pushState(std::make_unique<MainMenuState>(&shared_context));
+	//state_manager.pushState(std::make_unique<MainMenuState>(&shared_context));
+	state_manager.pushState(std::make_unique<PauseMenuState>(&shared_context));
 
 	// Create Cursor
 	custom_cursor.init();
 	window.setMouseCursorVisible(false);
+
+	window.requestFocus();
 
 	return true;
 }
