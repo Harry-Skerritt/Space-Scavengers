@@ -6,6 +6,7 @@
 
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
+#include "../PauseMenuState/PauseMenuState.h"
 
 GameState::GameState(SharedContext* context) :
     m_context(context),
@@ -157,9 +158,11 @@ void GameState::handleResize(const float width, const float height) {
 }
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
-    if (key == sf::Keyboard::R) generator.generateMap();
+    if (key == sf::Keyboard::Escape) {
+        m_context->state_manager->pushState(std::make_unique<PauseMenuState>(m_context));
+    }
 
-
+    // Todo: Deprecate?
     if (key == sf::Keyboard::S) {
         modifySave();
     }
