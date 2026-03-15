@@ -16,13 +16,13 @@ bool FontManager::loadFont(const std::string &font_name,
 
     if (font_name.empty())
     {
-        std::cout << "[FontManager] Font name cannot be empty" << std::endl;
+        std::cerr << "[FontManager] Font name cannot be empty" << std::endl;
         return false;
     }
 
     if (!font->loadFromFile(font_path))
     {
-        std::cout << "[FontManager] Error loading font \"" << font_name << "\" from: " << font_path << std::endl;
+        std::cerr << "[FontManager] Error loading font \"" << font_name << "\" from: " << font_path << std::endl;
         return false;
     }
 

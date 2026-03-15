@@ -10,6 +10,7 @@
 
 #include "../GameObjects/Cursor/Cursor.h"
 #include "FontManager/FontManager.h"
+#include "ShaderManager/ShaderManager.h"
 #include "StateManager/StateManager.h"
 
 enum class CursorState; // Forward Dec
@@ -21,6 +22,7 @@ struct SharedContext {
     sf::RenderWindow* window = nullptr;
     TextureManager* textures = nullptr;
     FontManager* fonts = nullptr;
+    ShaderManager* shaders = nullptr;
     StateManager* state_manager = nullptr;
 
     sf::Vector2i tilemap_size;

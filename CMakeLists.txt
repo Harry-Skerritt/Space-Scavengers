@@ -50,6 +50,8 @@ set(SOURCE_FILES
         src/Managers/SaveManager/SaveManager.cpp
         src/Managers/FontManager/FontManager.h
         src/Managers/FontManager/FontManager.cpp
+        src/Managers/ShaderManager/ShaderManager.h
+        src/Managers/ShaderManager/ShaderManager.cpp
         src/Managers/SharedContext.h
 
         src/States/GameState/GameState.h
@@ -58,6 +60,8 @@ set(SOURCE_FILES
         src/States/MainMenuState/MainMenuState.cpp
         src/States/LoadGameState/LoadGameState.h
         src/States/LoadGameState/LoadGameState.cpp
+
+        src/States/UIColourPalette.h
 
         src/GameObjects/GameObject.h
         src/GameObjects/GameObject.cpp

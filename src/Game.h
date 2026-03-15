@@ -34,6 +34,7 @@ private:
 	StateManager state_manager;
 	TextureManager textures;
 	FontManager fonts;
+	ShaderManager shaders;
 	SharedContext shared_context;
 
 	State* current_state = nullptr;

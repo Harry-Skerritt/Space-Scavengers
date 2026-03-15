@@ -15,8 +15,9 @@ Game::~Game() {}
 
 bool Game::init()
 {
-	// Load Textures - Logo
-	textures.loadTexture("main-title", "space_scavenger_logo.png");
+	// Load Textures - Titles
+	textures.loadTexture("main-title", "Titles/space_scavenger_logo.png");
+	textures.loadTexture("load-title", "Titles/load-save-title.png");
 
 	// Load Textures - World
 	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
@@ -33,11 +34,17 @@ bool Game::init()
 
 	// Load Fonts
 	fonts.loadFont("space-age", "space-age/space-age.ttf");
+	fonts.loadFont("dream-mma", "dream-mma/dream-mma.ttf");
+
+	// Load Shaders
+	shaders.loadShader("main-menu-shader", "menu-background.frag", sf::Shader::Fragment);
+	shaders.loadShader("loading-shader", "load-background.frag", sf::Shader::Fragment);
 
 	// Create Context
 	shared_context.window = &window;
 	shared_context.textures = &textures;
 	shared_context.fonts = &fonts;
+	shared_context.shaders = &shaders;
 	shared_context.tilemap_size = {WORLD_SIZE, WORLD_SIZE};
 	shared_context.state_manager = &state_manager;
 
