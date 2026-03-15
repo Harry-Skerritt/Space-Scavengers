@@ -62,6 +62,8 @@ set(SOURCE_FILES
         src/States/MainMenuState/MainMenuState.cpp
         src/States/LoadGameState/LoadGameState.h
         src/States/LoadGameState/LoadGameState.cpp
+        src/States/PauseMenuState/PauseMenuState.h
+        src/States/PauseMenuState/PauseMenuState.cpp
 
         src/States/UIColourPalette.h
 

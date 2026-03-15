@@ -4,6 +4,7 @@
 
 #include "States/GameState/GameState.h"
 #include "States/MainMenuState/MainMenuState.h"
+#include "States/PauseMenuState/PauseMenuState.h"
 
 
 Game::Game(sf::RenderWindow& game_window)
@@ -38,6 +39,8 @@ bool Game::init()
 	// Create Cursor
 	custom_cursor.init();
 	window.setMouseCursorVisible(false);
+
+	window.requestFocus();
 
 	return true;
 }
@@ -104,6 +107,7 @@ void Game::loadTextures() {
 	// Load Textures - Titles
 	textures.loadTexture("main-title", "Titles/space_scavenger_logo.png");
 	textures.loadTexture("load-title", "Titles/load-save-title.png");
+	textures.loadTexture("pause-title", "Titles/pause-title.png");
 
 	// Load Textures - World
 	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
@@ -132,7 +136,7 @@ void Game::loadAudio() {
 void Game::loadShaders() {
 	// Load Shaders
 	shaders.loadShader("main-menu-shader", "menu-background.frag", sf::Shader::Fragment);
-	shaders.loadShader("loading-shader", "load-background.frag", sf::Shader::Fragment);
+	shaders.loadShader("pause-shader", "pause-background.frag", sf::Shader::Fragment);
 }
 
 
