@@ -35,6 +35,7 @@ bool Game::init()
 
 	// Go To Menu
 	state_manager.pushState(std::make_unique<MainMenuState>(&shared_context));
+	//state_manager.pushState(std::make_unique<PauseMenuState>(&shared_context));
 
 	// Create Cursor
 	custom_cursor.init();
@@ -105,9 +106,6 @@ void Game::handleMouseScrolled(float delta) const {
 // Loaders
 void Game::loadTextures() {
 	// Load Textures - Titles
-	textures.loadTexture("main-title", "Titles/space_scavenger_logo.png");
-	textures.loadTexture("load-title", "Titles/load-save-title.png");
-	textures.loadTexture("pause-title", "Titles/pause-title.png");
 	textures.loadTexture("title-background", "title-blur.png");
 
 	// Load Textures - World

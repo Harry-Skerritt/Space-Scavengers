@@ -12,6 +12,7 @@ TitleText::TitleText(const sf::Vector2f size) {
 
     m_bound_box.setFillColor(sf::Color::Transparent);
     m_bound_box.setOutlineColor(sf::Color::Transparent);
+    m_bound_box.setOutlineThickness(1);
 
     m_main_text.setFillColor(m_main_colour);
     m_main_text.setString(m_string);
@@ -101,6 +102,11 @@ void TitleText::setShadowCount(const int count) {
 void TitleText::setShadowOffset(const sf::Vector2f offset) {
     m_shadow_offset = offset;
     setShadowPositions();
+}
+
+void TitleText::setDebug(bool debug) {
+    m_debug = debug;
+    m_bound_box.setOutlineColor(sf::Color::Red);
 }
 
 

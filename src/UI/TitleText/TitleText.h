@@ -27,6 +27,8 @@ public:
     void setShadowOffset(sf::Vector2f offset);
     void setBackgroundTexture(sf::Texture* texture) { m_background_texture = texture; }
 
+    void setDebug(bool debug);
+
 protected:
     void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
 
@@ -41,6 +43,8 @@ private:
 private:
     sf::RectangleShape m_bound_box;
     sf::Vector2f m_size;
+
+    bool m_debug = false;
 
     // Text Vars
     sf::Font* m_font{};
@@ -59,7 +63,7 @@ private:
 
     // Ellipse Shadow
     sf::Sprite m_background;
-    sf::Texture* m_background_texture;
+    sf::Texture* m_background_texture = nullptr;
     bool m_background_enabled = true;
 
 };

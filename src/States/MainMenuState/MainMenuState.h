@@ -51,7 +51,6 @@ private:
     sf::Color m_background_color = sf::Color(0, 0, 0, 100);
 
     // Logo
-    sf::Sprite m_logo_sprite;
     TitleText m_title;
 
     // Buttons

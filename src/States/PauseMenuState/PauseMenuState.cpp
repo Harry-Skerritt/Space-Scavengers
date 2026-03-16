@@ -42,7 +42,7 @@ void PauseMenuState::render(sf::RenderWindow &window) {
 
     window.draw(m_left_banner);
     window.draw(m_right_banner);
-    window.draw(m_title_sprite);
+    window.draw(m_title);
 
     window.draw(m_resume_button);
     window.draw(m_save_button);
@@ -111,11 +111,22 @@ void PauseMenuState::setupBackgrounds() {
 }
 
 void PauseMenuState::setupTitle() {
-    m_title_sprite.setTexture(*m_context->textures->getTexture("pause-title"));
-    m_title_sprite.setPosition(
-      m_context->window->getSize().x / 2.0f - m_title_sprite.getGlobalBounds().width / 2.0f,
-      -m_title_sprite.getGlobalBounds().height / 11.0f
+    m_title.setSize({ 560, 130 });
+    m_title.setPosition(
+        m_context->window->getSize().x / 2.0f - m_title.getGlobalBounds().width / 2.0f,
+        m_title.getGlobalBounds().height * 0.65f
     );
+
+    m_title.setFont(m_context->fonts->getFont("dream-mma"));
+    m_title.setCharacterSize(40);
+    m_title.setMainColour(UIPalette::title_main_colour);
+    m_title.setShadowColour(UIPalette::title_shadow_colour);
+    m_title.setShadowEnabled(true);
+    m_title.setShadowCount(5);
+    m_title.setString("paused");
+    m_title.setBackgroundTexture(m_context->textures->getTexture("title-background"));
+    m_title.setBackgroundEnabled(true);
+    m_title.setCharacterSize(90);
 
     float window_width = static_cast<float>(m_context->window->getSize().x);
     float banner_height = 50.0f;

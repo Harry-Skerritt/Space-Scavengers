@@ -8,6 +8,7 @@
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/StateManager/State.h"
 #include "../../UI/MenuButton/MenuButton.h"
+#include "../../UI/TitleText/TitleText.h"
 #include "../../World/Camera.h"
 
 
@@ -45,7 +46,7 @@ private:
     sf::Color m_background_color = sf::Color(0, 0, 0, 100);
 
     // Title
-    sf::Sprite m_title_sprite;
+    TitleText m_title;
     sf::ConvexShape m_left_banner;
     sf::ConvexShape m_right_banner;
 

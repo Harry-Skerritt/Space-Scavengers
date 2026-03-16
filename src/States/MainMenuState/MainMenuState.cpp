@@ -45,7 +45,6 @@ void MainMenuState::render(sf::RenderWindow &window) {
     window.draw(m_background, m_main_menu_shader);
     window.draw(m_background_shadow);
 
-    //window.draw(m_logo_sprite);
     window.draw(m_title);
 
     window.draw(m_new_game_button);
@@ -108,12 +107,6 @@ void MainMenuState::setupBackgrounds() {
 }
 
 void MainMenuState::setupLogo() {
-    m_logo_sprite.setTexture(*m_context->textures->getTexture("main-title"));
-    m_logo_sprite.setPosition(
-        m_context->window->getSize().x / 2.0f - m_logo_sprite.getGlobalBounds().width / 2.0f,
-        0
-    );
-
     m_title.setSize({ 700, 170 });
     m_title.setPosition(
         m_context->window->getSize().x / 2.0f - m_title.getGlobalBounds().width / 2.0f,

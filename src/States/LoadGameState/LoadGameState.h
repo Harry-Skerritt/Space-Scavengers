@@ -11,6 +11,7 @@
 #include "../../Managers/StateManager/State.h"
 #include "../../UI/MenuButton/MenuButton.h"
 #include "../../UI/SaveSlot/SaveSlot.h"
+#include "../../UI/TitleText/TitleText.h"
 #include "../../World/Camera.h"
 
 class SaveSlot; // Forward dec
@@ -54,7 +55,7 @@ private:
     sf::Color m_background_color = sf::Color(0, 0, 0, 100);
 
     // Title
-    sf::Sprite m_title;
+    TitleText m_title;
 
     // Buttons
     MenuButton m_back_button;

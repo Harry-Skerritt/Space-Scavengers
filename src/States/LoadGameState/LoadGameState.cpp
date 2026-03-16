@@ -148,11 +148,22 @@ void LoadGameState::setupBackgrounds() {
 }
 
 void LoadGameState::setupTitle() {
-    m_title.setTexture(*m_context->textures->getTexture("load-title"));
+    m_title.setSize({ 620, 100 });
     m_title.setPosition(
         m_context->window->getSize().x / 2.0f - m_title.getGlobalBounds().width / 2.0f,
-        -m_title.getGlobalBounds().height / 5.0f
+        m_title.getGlobalBounds().height / 5.0f
     );
+
+    m_title.setFont(m_context->fonts->getFont("dream-mma"));
+    m_title.setCharacterSize(40);
+    m_title.setMainColour(UIPalette::title_main_colour);
+    m_title.setShadowColour(UIPalette::title_shadow_colour);
+    m_title.setShadowEnabled(true);
+    m_title.setShadowCount(5);
+    m_title.setString("load game");
+    m_title.setBackgroundTexture(m_context->textures->getTexture("title-background"));
+    m_title.setBackgroundEnabled(true);
+    m_title.setCharacterSize(70);
 }
 
 void LoadGameState::setupButtons() {
