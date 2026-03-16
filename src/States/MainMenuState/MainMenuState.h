@@ -10,6 +10,7 @@
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/StateManager/State.h"
 #include "../../UI/MenuButton/MenuButton.h"
+#include "../../UI/TitleText/TitleText.h"
 #include "../../World/Camera.h"
 
 
@@ -51,6 +52,7 @@ private:
 
     // Logo
     sf::Sprite m_logo_sprite;
+    TitleText m_title;
 
     // Buttons
     MenuButton m_new_game_button;

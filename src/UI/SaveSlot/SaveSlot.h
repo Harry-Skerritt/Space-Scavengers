@@ -17,8 +17,6 @@ public:
 
     void handleHover(const sf::RenderWindow& window, const sf::View* view = nullptr);
 
-    void handleEvents(const sf::Event &event) override;
-
     sf::FloatRect getGlobalBounds() const override;
 
     void setSize(sf::Vector2f size);

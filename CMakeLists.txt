@@ -87,6 +87,8 @@ set(SOURCE_FILES
         src/UI/MenuButton/MenuButton.cpp
         src/UI/SaveSlot/SaveSlot.h
         src/UI/SaveSlot/SaveSlot.cpp
+        src/UI/TitleText/TitleText.h
+        src/UI/TitleText/TitleText.cpp
 
 
 )  # Sets variable SOURCE_FILES to hold names & locations of files that need to be compiled into the application

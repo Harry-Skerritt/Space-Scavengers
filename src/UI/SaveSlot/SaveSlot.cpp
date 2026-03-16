@@ -57,11 +57,6 @@ void SaveSlot::handleHover(const sf::RenderWindow &window, const sf::View *view)
     }
 }
 
-
-void SaveSlot::handleEvents(const sf::Event &event) {
-
-}
-
 void SaveSlot::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     states.transform *= getTransform();
 

@@ -45,7 +45,8 @@ void MainMenuState::render(sf::RenderWindow &window) {
     window.draw(m_background, m_main_menu_shader);
     window.draw(m_background_shadow);
 
-    window.draw(m_logo_sprite);
+    //window.draw(m_logo_sprite);
+    window.draw(m_title);
 
     window.draw(m_new_game_button);
     window.draw(m_load_game_button);
@@ -112,6 +113,22 @@ void MainMenuState::setupLogo() {
         m_context->window->getSize().x / 2.0f - m_logo_sprite.getGlobalBounds().width / 2.0f,
         0
     );
+
+    m_title.setSize({ 700, 170 });
+    m_title.setPosition(
+        m_context->window->getSize().x / 2.0f - m_title.getGlobalBounds().width / 2.0f,
+        m_title.getGlobalBounds().height / 5.0f
+    );
+
+    m_title.setFont(m_context->fonts->getFont("dream-mma"));
+    m_title.setCharacterSize(40);
+    m_title.setMainColour(UIPalette::title_main_colour);
+    m_title.setShadowColour(UIPalette::title_shadow_colour);
+    m_title.setShadowEnabled(true);
+    m_title.setShadowCount(5);
+    m_title.setString("space scavengers");
+    m_title.setCharacterSize(80);
+
 }
 
 
