@@ -27,9 +27,6 @@ void Player::init() {
     setTexture(m_context->textures->getTexture("player-main"));
     m_sprite.setScale(player_scale, player_scale);
 
-
-    setGridPos({55, 55});
-
     animator.play("idle-front");
 }
 
@@ -54,6 +51,7 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     target.draw(rect, states);
 }
 
+// --- Movement ---
 void Player::move(float dt) {
     if (current_path.empty() && !waypoints.empty()) {
         current_path = pathfinding.findPath(m_grid_pos, waypoints.front());
@@ -100,31 +98,21 @@ void Player::move(float dt) {
     }
 }
 
-
 void Player::enqueueWaypoint(const sf::Vector2i pos) {
     waypoints.push_back(pos);
 }
 
-// --- Oxygen and Health ---
-float Player::getOxygenPercentage() const {
-    if (MAX_OXYGEN <= 0.0f ) return 0.0f;
-
-    float oxygen = std::max(0.0f, oxygen_level);
-    return (oxygen / MAX_OXYGEN);
+// --- Spawn ---
+void Player::respawnPlayer() {
+    setGridPos(spawn_loc);
+    oxygen_level = MAX_OXYGEN;
+    health_level = MAX_HEALTH;
+    player_alive = true;
+    animator.play("idle-front");
 }
 
-void Player::setOxygen(const float oxygen) {
-    oxygen_level = oxygen;
 
-    if (oxygen_level <= 0.0f) {
-        oxygen_level = 0.0f;
-    }
-
-    if (oxygen_level > MAX_OXYGEN) {
-        oxygen_level = MAX_OXYGEN;
-    }
-}
-
+// --- Stats ---
 float Player::getHealthPercentage() const {
     if (MAX_HEALTH <= 0.0f) return 0.0f;
 
@@ -145,16 +133,6 @@ void Player::setHealth(const float health) {
     }
 }
 
-void Player::changeOxygen(const float amount) {
-    oxygen_level += amount;
-
-    if (oxygen_level < 0.0f) {
-        oxygen_level = 0.0f;
-    } else if (oxygen_level > MAX_OXYGEN) {
-        oxygen_level = MAX_OXYGEN;
-    }
-}
-
 void Player::changeHealth(const float amount) {
     health_level += amount;
 
@@ -168,6 +146,37 @@ void Player::changeHealth(const float amount) {
         health_level = MAX_HEALTH;
     }
 }
+
+float Player::getOxygenPercentage() const {
+    if (MAX_OXYGEN <= 0.0f ) return 0.0f;
+
+    float oxygen = std::max(0.0f, oxygen_level);
+    return (oxygen / MAX_OXYGEN);
+}
+
+void Player::setOxygen(const float oxygen) {
+    oxygen_level = oxygen;
+
+    if (oxygen_level <= 0.0f) {
+        oxygen_level = 0.0f;
+    }
+
+    if (oxygen_level > MAX_OXYGEN) {
+        oxygen_level = MAX_OXYGEN;
+    }
+}
+
+void Player::changeOxygen(const float amount) {
+    oxygen_level += amount;
+
+    if (oxygen_level < 0.0f) {
+        oxygen_level = 0.0f;
+    } else if (oxygen_level > MAX_OXYGEN) {
+        oxygen_level = MAX_OXYGEN;
+    }
+}
+
+
 
 
 // --- PRIVATE ---

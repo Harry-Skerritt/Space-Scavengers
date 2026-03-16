@@ -23,16 +23,21 @@ public:
     void init() override;
     void update(float dt) override;
 
+    // Movement
+    void move(float dt);
     void enqueueWaypoint(sf::Vector2i pos);
 
-    void move(float dt);
+    // Spawn
+    void setPlayerSpawn(sf::Vector2i pos) { spawn_loc = pos; }
+    sf::Vector2i getPlayerSpawn() const { return spawn_loc; }
+
+    void respawnPlayer();
 
     // Stats
     float getHealth() const { return health_level; }
     float getHealthPercentage() const;
     void setHealth(float health);
     void changeHealth(float amount);
-    void hurtPlayer(float amount);
 
     bool isPlayerAlive() const { return player_alive; }
     void setPlayerAlive(const bool alive) { player_alive = alive; }
@@ -49,14 +54,16 @@ private:
     void handleAnimations();
 // Vars
 private:
-
     float player_scale = 1.0f;
+
+    sf::Vector2i spawn_loc; // In grid pos
 
     // --- Movement ---
     std::deque<sf::Vector2i> waypoints;
     std::vector<Tile*> nav_map;
 
     TileMap* tile_map;
+
     Pathfinding pathfinding;
     int current_target_index = 0;
     std::vector<Tile*> current_path;
@@ -68,6 +75,7 @@ private:
 
     const float MAX_HEALTH = 255;
     float health_level = MAX_HEALTH;
+
     bool player_alive = true;
 
 

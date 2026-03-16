@@ -33,6 +33,8 @@ struct SaveData {
     // Player
     int player_x = 0;
     int player_y = 0;
+    int player_spawn_x = 0;
+    int player_spawn_y = 0;
     float player_health = 0.0f;
     float player_oxygen = 0.0f;
     bool player_alive = false;

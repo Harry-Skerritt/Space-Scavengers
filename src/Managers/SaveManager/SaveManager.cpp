@@ -43,6 +43,8 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data) c
     // Player
     save_data["player"]["x"] = data.player_x;
     save_data["player"]["y"] = data.player_y;
+    save_data["player"]["spawn_x"] = data.player_spawn_x;
+    save_data["player"]["spawn_y"] = data.player_spawn_y;
     save_data["player"]["health"] = data.player_health;
     save_data["player"]["oxygen"] = data.player_oxygen;
     save_data["player"]["alive"] = data.player_alive;
@@ -98,6 +100,8 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
         // Player
         save_data.player_x = j["player"]["x"].get<int>();
         save_data.player_y = j["player"]["y"].get<int>();
+        save_data.player_spawn_x = j["player"]["spawn_x"].get<int>();
+        save_data.player_spawn_y = j["player"]["spawn_y"].get<int>();
         save_data.player_health = j["player"]["health"].get<float>();
         save_data.player_oxygen = j["player"]["oxygen"].get<float>();
         save_data.player_alive = j["player"]["alive"].get<bool>();

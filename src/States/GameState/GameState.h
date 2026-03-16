@@ -47,18 +47,21 @@ public:
 
 private:
     void hurtPlayer(float amount);
+    void fillSaveData(SaveData& data) const;
+
+
 // Vars
 private:
     SharedContext* m_context;
 
-    // Save
+    // --- Save ---
     SaveData m_current_save_data;
     std::string m_current_save_path;
 
     // Player
     Player player;
 
-    // UI
+    // --- UI ---
     sf::Sprite pp_vignette;
 
     // Health
@@ -74,12 +77,12 @@ private:
     float oxygen_timer = 0.0f;
 
 
-    // World & Tile Map
+    // --- World & Tile Map ---
     TileMap tilemap;
     Tileset main_tileset;
     ProceduralGenerator generator;
 
-    // Camera
+    // --- Camera ---
     Camera m_camera;
     sf::Vector2i last_hovered_tile = {-1, -1};
 

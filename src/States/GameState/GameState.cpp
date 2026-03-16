@@ -57,6 +57,10 @@ GameState::GameState(SharedContext* context) :
         // Camera
         m_camera.setCameraMode(CameraMode::FOLLOWING);
 
+        // Player
+        player.setPlayerSpawn({ 55, 55 });
+        player.respawnPlayer();
+
         // UI
         setupUI();
 
@@ -64,7 +68,6 @@ GameState::GameState(SharedContext* context) :
         //saveGame(); // Todo: Reinstate
     }
 }
-
 
 void GameState::update(float dt) {
     player.update(dt);
@@ -112,33 +115,15 @@ void GameState::render(sf::RenderWindow &window) {
 }
 
 // --- Save ---
-// Only used when making a new save or there is not save file
+// Only used when making a new save or there is not a save file
 void GameState::saveGame() {
     SaveData save_data;
+    fillSaveData(save_data);
 
-    // World
-    save_data.tile_map_x = tilemap.getWidth();
-    save_data.tile_map_y = tilemap.getHeight();
-    save_data.world_seed = generator.getWorldSeed();
-
-    // Camera
-    save_data.camera_mode = m_camera.getCameraMode();
-    save_data.camera_zoom = m_camera.getCameraZoom();
-
-    // Player
-    save_data.player_x = player.getGridPos().x;
-    save_data.player_y = player.getGridPos().y;
-    save_data.player_health = player.getHealth();
-    save_data.player_oxygen = player.getOxygen();
-    save_data.player_alive = player.isPlayerAlive();
-
-    // Items
-    // Todo: Add items
-
-    std::string save_path = SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), save_data);
+    std::string save_path =
+        SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), save_data);
     m_current_save_data = save_data;
     m_current_save_path = save_path;
-
 }
 
 // Used for manual or autosaving in a LOADED game
@@ -149,29 +134,11 @@ void GameState::modifySave() {
         return;
     }
 
-    // World
-    m_current_save_data.tile_map_x = tilemap.getWidth();
-    m_current_save_data.tile_map_y = tilemap.getHeight();
-    m_current_save_data.world_seed = generator.getWorldSeed();
-
-    // Camera
-    m_current_save_data.camera_mode = m_camera.getCameraMode();
-    m_current_save_data.camera_zoom = m_camera.getCameraZoom();
-
-    // Player
-    m_current_save_data.player_x = player.getGridPos().x;
-    m_current_save_data.player_y = player.getGridPos().y;
-    m_current_save_data.player_health = player.getHealth();
-    m_current_save_data.player_oxygen = player.getOxygen();
-    m_current_save_data.player_alive = player.isPlayerAlive();
-
-    // Items
-    // Todo: Add Items
+    fillSaveData(m_current_save_data);
 
     SaveManager::getInstance().saveGame(m_current_save_path, m_current_save_data);
     std::cout << "[GameState] Amended save file: " << m_current_save_path << std::endl;
 }
-
 
 void GameState::loadSavedGame(const std::string &path) {
     auto loaded_data = SaveManager::getInstance().loadGame(path);
@@ -193,11 +160,36 @@ void GameState::loadSavedGame(const std::string &path) {
 
     // Player
     player.setGridPos({ data.player_x, data.player_y });
+    player.setPlayerSpawn({ data.player_spawn_x, data.player_spawn_y });
     player.setHealth(data.player_health);
     player.setOxygen(data.player_oxygen);
     player.setPlayerAlive(data.player_alive);
 
     setupUI(); // Ensure it has saved values
+}
+
+// Private
+void GameState::fillSaveData(SaveData &data) const {
+    // World
+    data.tile_map_x = tilemap.getWidth();
+    data.tile_map_y = tilemap.getHeight();
+    data.world_seed = generator.getWorldSeed();
+
+    // Camera
+    data.camera_mode = m_camera.getCameraMode();
+    data.camera_zoom = m_camera.getCameraZoom();
+
+    // Player
+    data.player_x = player.getGridPos().x;
+    data.player_y = player.getGridPos().y;
+    data.player_spawn_x = player.getPlayerSpawn().x;
+    data.player_spawn_y = player.getPlayerSpawn().y;
+    data.player_health = player.getHealth();
+    data.player_oxygen = player.getOxygen();
+    data.player_alive = player.isPlayerAlive();
+
+    // Items
+    // Todo: Add Items
 }
 
 
@@ -266,7 +258,7 @@ void GameState::updateUI(float dt) {
 }
 
 
-// --- Player? ---
+// --- Player ---
 void GameState::updateOxygen(float dt) {
     oxygen_timer += dt;
 
@@ -283,6 +275,7 @@ void GameState::updateOxygen(float dt) {
     }
 }
 
+// Private
 void GameState::hurtPlayer(float amount) {
     std::cout << "[GameState] Hurt Player: " << amount << std::endl;
     player.changeHealth(amount);
@@ -326,7 +319,6 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
     }
 }
 
-// Mouse Events
 void GameState::handleMouseButtons(const sf::Event& event) {
     if (!m_context || !m_context->window) return;
 
