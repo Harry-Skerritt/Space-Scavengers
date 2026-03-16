@@ -12,6 +12,7 @@
 #include "../../Managers/StateManager/State.h"
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/SaveManager/SaveManager.h"
+#include "../../UI/FeedbackFade/VignetteFade.h"
 #include "../../UI/UIBar/UIBar.h"
 
 #include "../../World/Camera.h"
@@ -42,7 +43,10 @@ public:
 
     void setupUI();
     void updateUI(float dt);
+    void updateOxygen(float dt);
 
+private:
+    void hurtPlayer(float amount);
 // Vars
 private:
     SharedContext* m_context;
@@ -55,10 +59,20 @@ private:
     Player player;
 
     // UI
+    sf::Sprite pp_vignette;
+
+    // Health
+    UIBar health_bar;
+    VignetteFade player_hurt_effect;
+
+    // Oxygen
     UIBar oxygen_bar;
     bool oxygen_low_colour = false;
     float oxygen_flash_timer = 0.0f;
-    UIBar health_bar;
+    float oxygen_depreciation_rate = 0.6f; // ~ 5 minutes
+    float no_oxygen_harm_amount = 20.0f;
+    float oxygen_timer = 0.0f;
+
 
     // World & Tile Map
     TileMap tilemap;

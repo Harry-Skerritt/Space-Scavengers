@@ -36,10 +36,6 @@ void Player::init() {
 void Player::update(float dt) {
     AnimatedObject::update(dt);
     handleAnimations();
-
-    updateOxygen(dt);
-
-
     move(dt);
 }
 
@@ -170,29 +166,6 @@ void Player::changeHealth(const float amount) {
 
     if (health_level > MAX_HEALTH) {
         health_level = MAX_HEALTH;
-    }
-}
-
-void Player::hurtPlayer(float amount) {
-    changeHealth(amount);
-    std::cout << "Player hurt" << std::endl;
-    // Todo: Show hurt graphic;
-}
-
-
-void Player::updateOxygen(float dt) {
-    oxygen_timer += dt;
-
-    // Once a second
-    while (oxygen_timer >= 1.0f) {
-        oxygen_timer -= 1.0f;
-
-        if (oxygen_level > 0.0f) {
-             changeOxygen(-oxygen_depreciation_rate);
-        } else if (player_alive) {
-            // Player out of oxygen;
-            hurtPlayer(-no_oxygen_harm_amount);
-        }
     }
 }
 

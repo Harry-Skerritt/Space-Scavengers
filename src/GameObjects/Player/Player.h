@@ -42,8 +42,6 @@ public:
     void setOxygen(float oxygen);
     void changeOxygen(float amount);
 
-    void updateOxygen(float dt);
-
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
@@ -67,9 +65,6 @@ private:
     // --- Stats ---
     const float MAX_OXYGEN = 255;
     float oxygen_level = MAX_OXYGEN;
-    float oxygen_depreciation_rate = 0.6f; // ~ 5 minutes
-    float no_oxygen_harm_amount = 20.0f;
-    float oxygen_timer = 0.0f;
 
     const float MAX_HEALTH = 255;
     float health_level = MAX_HEALTH;

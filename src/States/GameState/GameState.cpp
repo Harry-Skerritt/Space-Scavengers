@@ -85,8 +85,13 @@ void GameState::update(float dt) {
         m_context->state_manager->changeState(std::make_unique<MainMenuState>(m_context));
     }
 
+    // Player
+    updateOxygen(dt);
+
+
     // Todo: UI Update Code
     updateUI(dt);
+
 }
 
 void GameState::render(sf::RenderWindow &window) {
@@ -100,6 +105,8 @@ void GameState::render(sf::RenderWindow &window) {
 
     // UI
     window.setView(m_context->window->getDefaultView());
+    window.draw(pp_vignette);
+    window.draw(player_hurt_effect);
     window.draw(oxygen_bar);
     window.draw(health_bar);
 }
@@ -197,6 +204,12 @@ void GameState::loadSavedGame(const std::string &path) {
 // --- UI ---
 void GameState::setupUI() {
 
+    // Vignettes
+    pp_vignette.setTexture(*m_context->textures->getTexture("ui-vignette"));
+
+    player_hurt_effect.setTexture(m_context->textures->getTexture("ui-hurt-vignette"));
+    player_hurt_effect.setFadeTimes(0.1f, 0.1f, 0.01f);
+
     // Oxygen Bar
     oxygen_bar.setOutlineColour(UIPalette::oxygen_outline_colour);
     oxygen_bar.setOutlineThickness(4.0f);
@@ -226,6 +239,7 @@ void GameState::setupUI() {
 }
 
 void GameState::updateUI(float dt) {
+    player_hurt_effect.update(dt);
     oxygen_bar.setFillPercent(player.getOxygenPercentage());
     health_bar.setFillPercent(player.getHealthPercentage());
 
@@ -249,6 +263,30 @@ void GameState::updateUI(float dt) {
     if (player.getOxygen() <= 0.0f) {
         oxygen_bar.setBackgroundColour(sf::Color::Transparent);
     }
+}
+
+
+// --- Player? ---
+void GameState::updateOxygen(float dt) {
+    oxygen_timer += dt;
+
+    // Once a second
+    while (oxygen_timer >= 1.0f) {
+        oxygen_timer -= 1.0f;
+
+        if (player.getOxygen() > 0.0f) {
+            player.changeOxygen(-oxygen_depreciation_rate);
+        } else if (player.isPlayerAlive()) {
+            // Player out of oxygen;
+            hurtPlayer(-no_oxygen_harm_amount);
+        }
+    }
+}
+
+void GameState::hurtPlayer(float amount) {
+    std::cout << "[GameState] Hurt Player: " << amount << std::endl;
+    player.changeHealth(amount);
+    player_hurt_effect.startFeedback();
 }
 
 
