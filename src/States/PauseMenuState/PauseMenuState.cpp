@@ -4,7 +4,7 @@
 
 #include "PauseMenuState.h"
 
-#include "../UIColourPalette.h"
+#include "../../UI/UIColourPalette.h"
 #include "../../Managers/TextureManager/TextureManager.h"
 
 PauseMenuState::PauseMenuState(SharedContext *context)

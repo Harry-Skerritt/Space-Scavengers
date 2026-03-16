@@ -21,8 +21,13 @@ public:
     void setOutlineColour(sf::Color colour);
     void setOutlineThickness(float thickness);
 
+    void setBackgroundColour(sf::Color colour);
+
     void setGradientTexture(sf::Texture* texture);
     void setGradientColour(sf::Color colour);
+
+    void setIconTexture(sf::Texture* texture);
+
     void setFillPercent(float percent);
 
 
@@ -37,12 +42,18 @@ private:
     // Main Shape
     sf::ConvexShape m_bar_outline;
     sf::Color m_outline_colour = sf::Color::Red;
+    sf::Color m_background_colour = sf::Color::Transparent;
     float m_outline_thickness = 2.0f;
 
     // Gradient Fill
     sf::Texture* m_gradient_texture = nullptr;
     sf::ConvexShape m_bar_fill;
     sf::Color m_bar_fill_colour = sf::Color::White;
+
+    // Bar Icon
+    sf::Sprite m_bar_icon;
+    sf::Texture* m_icon_texture = nullptr;
+    sf::Vector2f m_bar_icon_size;
 
 };
 

@@ -56,6 +56,8 @@ private:
 
     // UI
     UIBar oxygen_bar;
+    bool oxygen_low_colour = false;
+    float oxygen_flash_timer = 0.0f;
     UIBar health_bar;
 
     // World & Tile Map

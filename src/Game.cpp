@@ -110,6 +110,8 @@ void Game::loadTextures() {
 
 	// Load Textures - UI
 	textures.loadTexture("ui-bar-gradient", "UI/bar-gradient.png");
+	textures.loadTexture("ui-health-icon", "UI/health-icon.png");
+	textures.loadTexture("ui-oxygen-icon", "UI/oxygen-icon.png");
 
 	// Load Textures - World
 	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");

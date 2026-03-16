@@ -29,12 +29,16 @@ public:
 
     // Stats
     float getHealth() const { return health_level; }
-    float getHealthPercentage() { return (health_level / MAX_HEALTH) * 100.0f; }
+    float getHealthPercentage() const;
     void setHealth(float health);
     void changeHealth(float amount);
+    void hurtPlayer(float amount);
+
+    bool isPlayerAlive() const { return player_alive; }
+    void setPlayerAlive(const bool alive) { player_alive = alive; }
 
     float getOxygen() const { return oxygen_level; }
-    float getOxygenPercentage() { return (oxygen_level / MAX_OXYGEN) * 100.0f; }
+    float getOxygenPercentage() const;
     void setOxygen(float oxygen);
     void changeOxygen(float amount);
 
@@ -64,10 +68,12 @@ private:
     const float MAX_OXYGEN = 255;
     float oxygen_level = MAX_OXYGEN;
     float oxygen_depreciation_rate = 0.6f; // ~ 5 minutes
+    float no_oxygen_harm_amount = 20.0f;
     float oxygen_timer = 0.0f;
 
     const float MAX_HEALTH = 255;
     float health_level = MAX_HEALTH;
+    bool player_alive = true;
 
 
     // --- Animations ---

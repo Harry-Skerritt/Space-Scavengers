@@ -9,7 +9,7 @@
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../GameState/GameState.h"
 #include "../LoadGameState/LoadGameState.h"
-#include "../UIColourPalette.h"
+#include "../../UI/UIColourPalette.h"
 
 MainMenuState::MainMenuState(SharedContext *context)
     : m_context(context), m_elapsed_time(0.0f)

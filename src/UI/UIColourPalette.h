@@ -26,7 +26,9 @@ namespace UIPalette {
 
     // HUD
     inline sf::Color oxygen_outline_colour = sf::Color(61, 95, 145, 255);
+    inline sf::Color oxygen_low_colour = sf::Color(255, 0, 0, 128);
     inline sf::Color oxygen_fill_colour = sf::Color(0, 238, 255);
+
     inline sf::Color health_outline_colour = sf::Color(145, 61, 61);
     inline sf::Color health_fill_colour = sf::Color(255, 9, 9);
 }

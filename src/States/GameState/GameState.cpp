@@ -4,7 +4,7 @@
 
 #include "GameState.h"
 
-#include "../UIColourPalette.h"
+#include "../../UI/UIColourPalette.h"
 #include "../../Tools.h"
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
@@ -43,6 +43,11 @@ GameState::GameState(SharedContext* context) :
     if (!m_context->file_to_load.empty()) {
         // IS loading a save
         loadSavedGame(m_context->file_to_load);
+
+        if (!player.isPlayerAlive()) {
+            // Player Dead
+            // Todo: Show death / lose screen
+        }
     } else {
         // IS NOT loading a save
 
@@ -118,6 +123,7 @@ void GameState::saveGame() {
     save_data.player_y = player.getGridPos().y;
     save_data.player_health = player.getHealth();
     save_data.player_oxygen = player.getOxygen();
+    save_data.player_alive = player.isPlayerAlive();
 
     // Items
     // Todo: Add items
@@ -150,6 +156,7 @@ void GameState::modifySave() {
     m_current_save_data.player_y = player.getGridPos().y;
     m_current_save_data.player_health = player.getHealth();
     m_current_save_data.player_oxygen = player.getOxygen();
+    m_current_save_data.player_alive = player.isPlayerAlive();
 
     // Items
     // Todo: Add Items
@@ -181,6 +188,7 @@ void GameState::loadSavedGame(const std::string &path) {
     player.setGridPos({ data.player_x, data.player_y });
     player.setHealth(data.player_health);
     player.setOxygen(data.player_oxygen);
+    player.setPlayerAlive(data.player_alive);
 
     setupUI(); // Ensure it has saved values
 }
@@ -196,8 +204,10 @@ void GameState::setupUI() {
         *m_context->window,
         { 0.0, 570.0f }
     ));
+    oxygen_bar.setSize({ 310.0f, 40.0f });
     oxygen_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
     oxygen_bar.setGradientColour(UIPalette::oxygen_fill_colour);
+    oxygen_bar.setIconTexture(m_context->textures->getTexture("ui-oxygen-icon"));
 
 
 
@@ -206,17 +216,39 @@ void GameState::setupUI() {
     health_bar.setOutlineThickness(4.0f);
     health_bar.setPosition(Tools::getPositionScaling(
         *m_context->window,
-        { 0.0,  620.0f }
+        { 0.0,  630.0f }
     ));
-    health_bar.setSize({ 270.0f, 30.0f });
+    health_bar.setSize({ 280.0f, 40.0f });
     health_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
     health_bar.setGradientColour(UIPalette::health_fill_colour);
-    health_bar.setFillPercent(player.getHealthPercentage() );
+    health_bar.setFillPercent(player.getHealthPercentage());
+    health_bar.setIconTexture(m_context->textures->getTexture("ui-health-icon"));
 }
 
 void GameState::updateUI(float dt) {
     oxygen_bar.setFillPercent(player.getOxygenPercentage());
     health_bar.setFillPercent(player.getHealthPercentage());
+
+    // Handle O2 flash when low
+    if (player.getOxygen() <= 10.0f && player.getOxygen() > 0.0f) {
+        oxygen_flash_timer += dt;
+
+        // Once a second
+        while (oxygen_flash_timer >= 0.5f) {
+            oxygen_flash_timer -= 0.5f;
+            oxygen_low_colour = !oxygen_low_colour;
+
+            if (oxygen_low_colour) {
+                oxygen_bar.setBackgroundColour(UIPalette::oxygen_low_colour);
+            } else {
+                oxygen_bar.setBackgroundColour(sf::Color::Transparent);
+            }
+        }
+    }
+
+    if (player.getOxygen() <= 0.0f) {
+        oxygen_bar.setBackgroundColour(sf::Color::Transparent);
+    }
 }
 
 

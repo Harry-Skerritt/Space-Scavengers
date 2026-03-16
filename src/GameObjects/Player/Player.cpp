@@ -110,6 +110,13 @@ void Player::enqueueWaypoint(const sf::Vector2i pos) {
 }
 
 // --- Oxygen and Health ---
+float Player::getOxygenPercentage() const {
+    if (MAX_OXYGEN <= 0.0f ) return 0.0f;
+
+    float oxygen = std::max(0.0f, oxygen_level);
+    return (oxygen / MAX_OXYGEN);
+}
+
 void Player::setOxygen(const float oxygen) {
     oxygen_level = oxygen;
 
@@ -122,11 +129,19 @@ void Player::setOxygen(const float oxygen) {
     }
 }
 
+float Player::getHealthPercentage() const {
+    if (MAX_HEALTH <= 0.0f) return 0.0f;
+
+    float health = std::max(0.0f, health_level);
+    return (health / MAX_HEALTH);
+}
+
 void Player::setHealth(const float health) {
     health_level = health;
 
     if (health_level <= 0.0f) {
         health_level = 0.0f;
+        player_alive = false;
     }
 
     if (health_level > MAX_HEALTH) {
@@ -137,11 +152,9 @@ void Player::setHealth(const float health) {
 void Player::changeOxygen(const float amount) {
     oxygen_level += amount;
 
-    if (oxygen_level <= 0.0f) {
+    if (oxygen_level < 0.0f) {
         oxygen_level = 0.0f;
-    }
-
-    if (oxygen_level > MAX_OXYGEN) {
+    } else if (oxygen_level > MAX_OXYGEN) {
         oxygen_level = MAX_OXYGEN;
     }
 }
@@ -151,6 +164,8 @@ void Player::changeHealth(const float amount) {
 
     if (health_level <= 0.0f) {
         health_level = 0.0f;
+        player_alive = false;
+        std::cout << "Player dead" << std::endl;
     }
 
     if (health_level > MAX_HEALTH) {
@@ -158,13 +173,26 @@ void Player::changeHealth(const float amount) {
     }
 }
 
+void Player::hurtPlayer(float amount) {
+    changeHealth(amount);
+    std::cout << "Player hurt" << std::endl;
+    // Todo: Show hurt graphic;
+}
+
+
 void Player::updateOxygen(float dt) {
     oxygen_timer += dt;
 
     // Once a second
     while (oxygen_timer >= 1.0f) {
         oxygen_timer -= 1.0f;
-        changeOxygen(-oxygen_depreciation_rate);
+
+        if (oxygen_level > 0.0f) {
+             changeOxygen(-oxygen_depreciation_rate);
+        } else if (player_alive) {
+            // Player out of oxygen;
+            hurtPlayer(-no_oxygen_harm_amount);
+        }
     }
 }
 
