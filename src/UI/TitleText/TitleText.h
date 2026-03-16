@@ -5,7 +5,7 @@
 #ifndef TITLETEXT_H
 #define TITLETEXT_H
 #include "../UIElement.h"
-
+#include "../../Managers/SharedContext.h"
 
 class TitleText : public UIElement {
 // Funcs
@@ -22,8 +22,10 @@ public:
     void setMainColour(sf::Color colour);
     void setShadowColour(sf::Color colour);
     void setShadowEnabled(const bool state) { m_is_shadow_enabled = state; }
+    void setBackgroundEnabled(const bool state) { m_background_enabled = state; }
     void setShadowCount(int count);
     void setShadowOffset(sf::Vector2f offset);
+    void setBackgroundTexture(sf::Texture* texture) { m_background_texture = texture; }
 
 protected:
     void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
@@ -34,7 +36,6 @@ private:
     void setShadowColours();
     void setShadowString();
     void setShadowPositions();
-
 
 // Vars
 private:
@@ -55,6 +56,11 @@ private:
     // Text
     sf::Text m_main_text;
     std::vector<sf::Text> m_shadow_texts;
+
+    // Ellipse Shadow
+    sf::Sprite m_background;
+    sf::Texture* m_background_texture;
+    bool m_background_enabled = true;
 
 };
 

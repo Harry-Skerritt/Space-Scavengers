@@ -126,8 +126,10 @@ void MainMenuState::setupLogo() {
     m_title.setShadowColour(UIPalette::title_shadow_colour);
     m_title.setShadowEnabled(true);
     m_title.setShadowCount(5);
-    m_title.setString("space scavengers");
-    m_title.setCharacterSize(80);
+    m_title.setString("     space \nscavengers");
+    m_title.setBackgroundTexture(m_context->textures->getTexture("title-background"));
+    m_title.setBackgroundEnabled(true);
+    m_title.setCharacterSize(70);
 
 }
 

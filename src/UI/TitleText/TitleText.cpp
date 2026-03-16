@@ -4,6 +4,9 @@
 
 #include "TitleText.h"
 
+#include <complex>
+#include <math.h>
+
 TitleText::TitleText(const sf::Vector2f size) {
     setSize(size);
 
@@ -18,17 +21,11 @@ TitleText::TitleText(const sf::Vector2f size) {
 
 void TitleText::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     states.transform *= getTransform();
-
-    sf::RectangleShape rect;
-    rect.setFillColor(sf::Color::Transparent);
-    rect.setOutlineColor(sf::Color::Red);
-    rect.setOutlineThickness(2.0f);
-    rect.setSize(m_size);
-    target.draw(rect, states);
-
     target.draw(m_bound_box, states);
 
-
+    if (m_background_enabled && m_background_texture != nullptr) {
+        target.draw(m_background, states);
+    }
 
     if (m_is_shadow_enabled && !m_shadow_texts.empty()) {
         for (const auto& text : m_shadow_texts) {
@@ -50,6 +47,11 @@ sf::FloatRect TitleText::getGlobalBounds() const {
 void TitleText::setSize(const sf::Vector2f size) {
     m_size = size;
     m_bound_box.setSize(m_size);
+
+    if (m_background_texture != nullptr) {
+        m_background.setTexture(*m_background_texture);
+    }
+
 }
 
 void TitleText::setFont(sf::Font* font) {
@@ -67,6 +69,7 @@ void TitleText::setCharacterSize(const unsigned int size) {
 void TitleText::setString(const std::string &text) {
     m_string = text;
     m_main_text.setString(text);
+
     setShadowString();
 }
 
@@ -99,7 +102,6 @@ void TitleText::setShadowOffset(const sf::Vector2f offset) {
     m_shadow_offset = offset;
     setShadowPositions();
 }
-
 
 
 // --- PRIVATE ---
@@ -155,6 +157,8 @@ void TitleText::setShadowPositions() {
         );
     }
 }
+
+
 
 
 

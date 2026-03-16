@@ -108,6 +108,7 @@ void Game::loadTextures() {
 	textures.loadTexture("main-title", "Titles/space_scavenger_logo.png");
 	textures.loadTexture("load-title", "Titles/load-save-title.png");
 	textures.loadTexture("pause-title", "Titles/pause-title.png");
+	textures.loadTexture("title-background", "title-blur.png");
 
 	// Load Textures - World
 	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
