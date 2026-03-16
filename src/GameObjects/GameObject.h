@@ -10,7 +10,7 @@
 
 #include "../World/Tilemap/TileMap.h"
 
-class SharedContext; // Forward dec
+struct SharedContext; // Forward dec
 
 enum class Direction {
     Up, Down, Left, Right, Neutral

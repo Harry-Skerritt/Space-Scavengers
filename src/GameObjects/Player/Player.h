@@ -9,10 +9,10 @@
 
 #include "../Animations/AnimatedObject.h"
 #include "../GameObject.h"
-#include "../../Managers/SharedContext.h"
-#include "../../Managers/TextureManager/TextureManager.h"
 #include "../Animations/Animator/Animator.h"
 #include "../Pathfinding/Pathfinding.h"
+#include "../../Managers/SharedContext.h"
+#include "../../Managers/TextureManager/TextureManager.h"
 
 class Player : public AnimatedObject {
 // Funcs

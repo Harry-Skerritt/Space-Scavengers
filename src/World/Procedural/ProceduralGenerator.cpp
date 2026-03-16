@@ -16,7 +16,7 @@ ProceduralGenerator::ProceduralGenerator(TileMap *tilemap)
    m_height = m_tilemap->getHeight();
    m_current_seed = 0;
 
-   m_ca_map.reserve(m_width * m_height);
+   m_ca_map.resize(m_width * m_height);
 }
 
 

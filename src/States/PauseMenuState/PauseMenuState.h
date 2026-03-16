@@ -30,11 +30,13 @@ private:
     void setupBackgrounds();
     void setupTitle();
     void setupButtons();
+    void exitState();
 
 // Vars
 private:
     SharedContext* m_context;
     Camera m_camera;
+    CursorState m_incoming_cursor;
 
     // Background Shader
     sf::Shader* m_pause_shader = nullptr;

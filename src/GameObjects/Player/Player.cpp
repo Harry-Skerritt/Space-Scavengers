@@ -6,7 +6,7 @@
 
 #include <cmath>
 
-Player::Player(SharedContext *context, TileMap* tile_map)
+Player::Player(SharedContext* context, TileMap* tile_map)
     : AnimatedObject(context), tile_map(tile_map), pathfinding(tile_map)
 {
     animator.addAnimation("idle-front", front_idle_animation);

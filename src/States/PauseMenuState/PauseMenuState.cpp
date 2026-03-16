@@ -19,6 +19,9 @@ PauseMenuState::PauseMenuState(SharedContext *context)
     const auto window_size = m_context->window->getSize();
     PauseMenuState::handleResize(static_cast<float>(window_size.x), static_cast<float>(window_size.y));
 
+    // Allow the correct cursor state whilst in menu
+    m_incoming_cursor = m_context->cursor_state;
+    m_context->cursor_state = CursorState::Point;
 
     // Position Elements
     setupBackgrounds();
@@ -62,7 +65,7 @@ void PauseMenuState::handleResize(float width, float height) {
 
 void PauseMenuState::handleKey(sf::Keyboard::Key key, float dt) {
     if (key == sf::Keyboard::Escape) {
-        m_context->state_manager->popState();
+        exitState();
     }
 }
 
@@ -73,17 +76,17 @@ void PauseMenuState::handleMouseButtons(const sf::Event &event) {
         if (event.mouseButton.button == sf::Mouse::Left) {
             if (m_resume_button.isHovered()) {
                 // Resume Game
-                m_context->state_manager->popState();
+                exitState();
             }
             else if (m_save_button.isHovered()) {
                 // Save Game
                 m_context->save_requested = true;
-                m_context->state_manager->popState();
+                exitState();
             }
             else if (m_menu_button.isHovered()) {
                 // Save and Quit
                 m_context->save_and_quit_requested = true;
-                m_context->state_manager->popState();
+                exitState();
             }
         }
     }
@@ -197,6 +200,11 @@ void PauseMenuState::setupButtons() {
     m_menu_button.setFont(m_context->fonts->getFont("space-age"));
     m_menu_button.setTextColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_menu_button.setTextSize(40);
+}
+
+void PauseMenuState::exitState() {
+    m_context->cursor_state = m_incoming_cursor;
+    m_context->state_manager->popState();
 }
 
 

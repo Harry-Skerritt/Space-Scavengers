@@ -5,9 +5,9 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 
-#---- Fetch SFML, only works if you have git installed on your machine ----#
-
 include(FetchContent)   # Allows fetching content remotely at configure time
+
+#---- Fetch SFML, only works if you have git installed on your machine ----#
 FetchContent_Declare(   # Fetches SFML from github and puts it in the build directory
     SFML
     GIT_REPOSITORY https://github.com/SFML/SFML.git
@@ -16,6 +16,7 @@ FetchContent_Declare(   # Fetches SFML from github and puts it in the build dire
 
 FetchContent_MakeAvailable(SFML)    # Makes sure SFML and its dependencies are avaiable for the project
 
+#---- Fetch nlohamann json ----#
 FetchContent_Declare(
         nlohmann_json
         GIT_REPOSITORY https://github.com/nlohmann/json.git

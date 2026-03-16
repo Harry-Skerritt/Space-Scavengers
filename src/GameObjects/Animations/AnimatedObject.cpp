@@ -4,7 +4,7 @@
 
 #include "AnimatedObject.h"
 
-AnimatedObject::AnimatedObject(SharedContext *context) : GameObject(context) {}
+AnimatedObject::AnimatedObject(SharedContext* context) : GameObject(context) {}
 
 void AnimatedObject::init() {
 

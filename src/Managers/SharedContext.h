@@ -8,15 +8,14 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "../GameObjects/Cursor/Cursor.h"
 #include "FontManager/FontManager.h"
 #include "ShaderManager/ShaderManager.h"
 #include "StateManager/StateManager.h"
+#include "../GameObjects/Cursor/Cursor.h"
+
 
 enum class CursorState; // Forward Dec
-
-
-class TextureManager;
+class TextureManager;   // Forward Dec
 
 struct SharedContext {
     // Managers
