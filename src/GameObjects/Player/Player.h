@@ -26,6 +26,12 @@ public:
 
     void move(float dt);
 
+    float getHealth() const { return m_health; }
+    void setHealth(const float health);
+
+    float getOxygen() const { return m_oxygen; }
+    void setOxygen(const float oxygen);
+
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
@@ -45,6 +51,14 @@ private:
     int current_target_index = 0;
     std::vector<Tile*> current_path;
     float move_speed = 500.0f;
+
+    // --- Stats ---
+    const float MAX_OXYGEN = 255;
+    float m_oxygen = MAX_OXYGEN;
+
+    const float MAX_HEALTH = 255;
+    float m_health = MAX_HEALTH;
+
 
     // --- Animations ---
     float anim_hold_time = 0.12f;

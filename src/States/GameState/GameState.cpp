@@ -102,6 +102,8 @@ void GameState::saveGame() {
     // Player
     save_data.player_x = player.getGridPos().x;
     save_data.player_y = player.getGridPos().y;
+    save_data.player_health = player.getHealth();
+    save_data.player_oxygen = player.getOxygen();
 
     // Items
     // Todo: Add items
@@ -132,6 +134,8 @@ void GameState::modifySave() {
     // Player
     m_current_save_data.player_x = player.getGridPos().x;
     m_current_save_data.player_y = player.getGridPos().y;
+    m_current_save_data.player_health = player.getHealth();
+    m_current_save_data.player_oxygen = player.getOxygen();
 
     // Items
     // Todo: Add Items
@@ -161,7 +165,8 @@ void GameState::loadSavedGame(const std::string &path) {
 
     // Player
     player.setGridPos({ data.player_x, data.player_y });
-
+    player.setHealth(data.player_health);
+    player.setOxygen(data.player_oxygen);
 }
 
 

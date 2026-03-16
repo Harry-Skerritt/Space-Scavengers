@@ -107,6 +107,31 @@ void Player::enqueueWaypoint(const sf::Vector2i pos) {
     waypoints.push_back(pos);
 }
 
+void Player::setOxygen(const float oxygen) {
+    m_oxygen = oxygen;
+
+    if (m_oxygen <= 0.0f) {
+        m_oxygen = 0.0f;
+    }
+
+    if (m_oxygen > MAX_OXYGEN) {
+        m_oxygen = MAX_OXYGEN;
+    }
+}
+
+void Player::setHealth(const float health) {
+    m_health = health;
+
+    if (m_health <= 0.0f) {
+        m_health = 0.0f;
+    }
+
+    if (m_health > MAX_HEALTH) {
+        m_health = MAX_HEALTH;
+    }
+}
+
+
 
 // --- PRIVATE ---
 void Player::handleAnimations() {
