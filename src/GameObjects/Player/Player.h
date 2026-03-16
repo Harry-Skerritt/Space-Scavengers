@@ -26,11 +26,16 @@ public:
 
     void move(float dt);
 
-    float getHealth() const { return m_health; }
-    void setHealth(const float health);
+    // Stats
+    float getHealth() const { return health_level; }
+    void setHealth(float health);
+    void changeHealth(float amount);
 
-    float getOxygen() const { return m_oxygen; }
-    void setOxygen(const float oxygen);
+    float getOxygen() const { return oxygen_level; }
+    void setOxygen(float oxygen);
+    void changeOxygen(float amount);
+
+    void updateOxygen(float dt);
 
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
@@ -54,10 +59,12 @@ private:
 
     // --- Stats ---
     const float MAX_OXYGEN = 255;
-    float m_oxygen = MAX_OXYGEN;
+    float oxygen_level = MAX_OXYGEN;
+    float oxygen_depreciation_rate = 0.6f;
+    float oxygen_timer = 0.0f;
 
     const float MAX_HEALTH = 255;
-    float m_health = MAX_HEALTH;
+    float health_level = MAX_HEALTH;
 
 
     // --- Animations ---

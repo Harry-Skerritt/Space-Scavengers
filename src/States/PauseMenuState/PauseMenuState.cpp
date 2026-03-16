@@ -19,6 +19,7 @@ PauseMenuState::PauseMenuState(SharedContext *context)
     const auto window_size = m_context->window->getSize();
     PauseMenuState::handleResize(static_cast<float>(window_size.x), static_cast<float>(window_size.y));
 
+    // Todo: Remove?
     // Allow the correct cursor state whilst in menu
     m_incoming_cursor = m_context->cursor_state;
     m_context->cursor_state = CursorState::Point;
@@ -202,8 +203,7 @@ void PauseMenuState::setupButtons() {
     m_menu_button.setTextSize(40);
 }
 
-void PauseMenuState::exitState() {
-    m_context->cursor_state = m_incoming_cursor;
+void PauseMenuState::exitState() const {
     m_context->state_manager->popState();
 }
 

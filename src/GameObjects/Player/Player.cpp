@@ -36,6 +36,7 @@ void Player::update(float dt) {
     AnimatedObject::update(dt);
     handleAnimations();
 
+    updateOxygen(dt);
 
 
     move(dt);
@@ -107,30 +108,64 @@ void Player::enqueueWaypoint(const sf::Vector2i pos) {
     waypoints.push_back(pos);
 }
 
+// --- Oxygen and Health ---
 void Player::setOxygen(const float oxygen) {
-    m_oxygen = oxygen;
+    oxygen_level = oxygen;
 
-    if (m_oxygen <= 0.0f) {
-        m_oxygen = 0.0f;
+    if (oxygen_level <= 0.0f) {
+        oxygen_level = 0.0f;
     }
 
-    if (m_oxygen > MAX_OXYGEN) {
-        m_oxygen = MAX_OXYGEN;
+    if (oxygen_level > MAX_OXYGEN) {
+        oxygen_level = MAX_OXYGEN;
     }
 }
 
 void Player::setHealth(const float health) {
-    m_health = health;
+    health_level = health;
 
-    if (m_health <= 0.0f) {
-        m_health = 0.0f;
+    if (health_level <= 0.0f) {
+        health_level = 0.0f;
     }
 
-    if (m_health > MAX_HEALTH) {
-        m_health = MAX_HEALTH;
+    if (health_level > MAX_HEALTH) {
+        health_level = MAX_HEALTH;
     }
 }
 
+void Player::changeOxygen(const float amount) {
+    oxygen_level += amount;
+
+    if (oxygen_level <= 0.0f) {
+        oxygen_level = 0.0f;
+    }
+
+    if (oxygen_level > MAX_OXYGEN) {
+        oxygen_level = MAX_OXYGEN;
+    }
+}
+
+void Player::changeHealth(const float amount) {
+    health_level += amount;
+
+    if (health_level <= 0.0f) {
+        health_level = 0.0f;
+    }
+
+    if (health_level > MAX_HEALTH) {
+        health_level = MAX_HEALTH;
+    }
+}
+
+void Player::updateOxygen(float dt) {
+    oxygen_timer += dt;
+
+    // Once a second
+    while (oxygen_timer >= 1.0f) {
+        oxygen_timer -= 1.0f;
+        changeOxygen(-oxygen_depreciation_rate);
+    }
+}
 
 
 // --- PRIVATE ---

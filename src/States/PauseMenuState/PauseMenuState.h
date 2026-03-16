@@ -30,7 +30,7 @@ private:
     void setupBackgrounds();
     void setupTitle();
     void setupButtons();
-    void exitState();
+    void exitState() const;
 
 // Vars
 private:
