@@ -37,17 +37,25 @@ public:
     void handleMouseScrolled(float delta) override;
     void handleResize(float width, float height) override;
 
+private:
+    // Save
     void saveGame();
     void modifySave();
     void loadSavedGame(const std::string& path);
+    void fillSaveData(SaveData& data) const;
 
+    // UI
     void setupUI();
     void updateUI(float dt);
     void updateOxygen(float dt);
 
-private:
+    // Player
     void hurtPlayer(float amount);
-    void fillSaveData(SaveData& data) const;
+    void handlePlayerDeath();
+
+    // Flags
+    void handleRespawnFlag();
+    void handleSaveFlags();
 
 
 // Vars
@@ -60,6 +68,7 @@ private:
 
     // Player
     Player player;
+    int death_count = 0;
 
     // --- UI ---
     sf::Sprite pp_vignette;

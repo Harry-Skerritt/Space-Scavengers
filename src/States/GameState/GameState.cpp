@@ -4,11 +4,13 @@
 
 #include "GameState.h"
 
+#include "../../Game.h"
 #include "../../UI/UIColourPalette.h"
 #include "../../Tools.h"
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
 #include "../../UI/UIBar/UIBar.h"
+#include "../GameOverState/GameOverState.h"
 #include "../MainMenuState/MainMenuState.h"
 #include "../PauseMenuState/PauseMenuState.h"
 
@@ -65,7 +67,7 @@ GameState::GameState(SharedContext* context) :
         setupUI();
 
         // Create Initial Save
-        //saveGame(); // Todo: Reinstate
+        saveGame(); // Todo: Reinstate
     }
 }
 
@@ -76,23 +78,15 @@ void GameState::update(float dt) {
     const auto window = m_context->window;
     m_camera.updateMovement(window);
 
-    // Handle checking flags
-    if (m_context->save_requested) {
-        modifySave();
-        m_context->save_requested = false;
-    }
-
-    if (m_context->save_and_quit_requested) {
-        modifySave();
-        m_context->save_and_quit_requested = false;
-        m_context->state_manager->changeState(std::make_unique<MainMenuState>(m_context));
-    }
+    // Flags
+    handleRespawnFlag();
+    handleSaveFlags();
 
     // Player
     updateOxygen(dt);
+    handlePlayerDeath();
 
-
-    // Todo: UI Update Code
+    // UI
     updateUI(dt);
 
 }
@@ -164,11 +158,11 @@ void GameState::loadSavedGame(const std::string &path) {
     player.setHealth(data.player_health);
     player.setOxygen(data.player_oxygen);
     player.setPlayerAlive(data.player_alive);
+    death_count = data.death_count;
 
     setupUI(); // Ensure it has saved values
 }
 
-// Private
 void GameState::fillSaveData(SaveData &data) const {
     // World
     data.tile_map_x = tilemap.getWidth();
@@ -187,6 +181,7 @@ void GameState::fillSaveData(SaveData &data) const {
     data.player_health = player.getHealth();
     data.player_oxygen = player.getOxygen();
     data.player_alive = player.isPlayerAlive();
+    data.death_count = death_count;
 
     // Items
     // Todo: Add Items
@@ -275,11 +270,54 @@ void GameState::updateOxygen(float dt) {
     }
 }
 
-// Private
+void GameState::handlePlayerDeath() {
+    if (player.getHealth() <= 0.0f) {
+        player.setPlayerAlive(false);
+
+        if (player.getOxygen() <= 0.0f) {
+            m_context->death_message = "You ran out of oxygen!";
+        } else {
+            // Todo: Handle other death messages if i add the possiblity
+            m_context->death_message = "You were killed!";
+        }
+
+        death_count++;
+        m_context->state_manager->pushState(std::make_unique<GameOverState>(m_context));
+    }
+}
+
 void GameState::hurtPlayer(float amount) {
     std::cout << "[GameState] Hurt Player: " << amount << std::endl;
     player.changeHealth(amount);
     player_hurt_effect.startFeedback();
+}
+
+// --- Flags ---
+void GameState::handleRespawnFlag() {
+    if (!m_context->respawn_requested) return;
+
+    player.respawnPlayer();
+
+    oxygen_timer = 0.0f;
+    oxygen_flash_timer = 0.0f;
+    oxygen_bar.setBackgroundColour(sf::Color::Transparent);
+
+    modifySave();
+
+    m_context->respawn_requested = false;
+}
+
+void GameState::handleSaveFlags() {
+    if (m_context->save_requested) {
+        modifySave();
+        m_context->save_requested = false;
+    }
+
+    if (m_context->save_and_quit_requested) {
+        modifySave();
+        m_context->save_and_quit_requested = false;
+        m_context->state_manager->changeState(std::make_unique<MainMenuState>(m_context));
+    }
 }
 
 

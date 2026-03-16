@@ -33,6 +33,10 @@ struct SharedContext {
     std::string file_to_load = "";
     bool save_requested = false;
     bool save_and_quit_requested = false;
+
+    // Death
+    std::string death_message = "";
+    bool respawn_requested = false;
 };
 
 

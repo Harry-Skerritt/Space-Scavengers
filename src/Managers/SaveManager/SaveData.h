@@ -38,6 +38,7 @@ struct SaveData {
     float player_health = 0.0f;
     float player_oxygen = 0.0f;
     bool player_alive = false;
+    int death_count = 0;
 
     // Items
     int item_count = 0 ;

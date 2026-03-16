@@ -65,6 +65,8 @@ set(SOURCE_FILES
         src/States/LoadGameState/LoadGameState.cpp
         src/States/PauseMenuState/PauseMenuState.h
         src/States/PauseMenuState/PauseMenuState.cpp
+        src/States/GameOverState/GameOverState.h
+        src/States/GameOverState/GameOverState.cpp
 
         src/UI/UIColourPalette.h
 
@@ -76,7 +78,6 @@ set(SOURCE_FILES
         src/GameObjects/Base/Animations/Animator/Animator.cpp
         src/GameObjects/Base/Animations/AnimatedObject.h
         src/GameObjects/Base/Animations/AnimatedObject.cpp
-
         src/GameObjects/Player/Player.h
         src/GameObjects/Player/Player.cpp
         src/GameObjects/Cursor/Cursor.h

@@ -40,6 +40,7 @@ void PauseMenuState::update(float dt) {
 
 void PauseMenuState::render(sf::RenderWindow &window) {
     window.setView(*m_camera.getCameraView());
+
     m_pause_shader->setUniform("time", m_elapsed_time);
     window.draw(m_background, m_pause_shader);
     window.draw(m_background_shadow);
@@ -122,7 +123,6 @@ void PauseMenuState::setupTitle() {
     );
 
     m_title.setFont(m_context->fonts->getFont("dream-mma"));
-    m_title.setCharacterSize(40);
     m_title.setMainColour(UIPalette::title_main_colour);
     m_title.setShadowColour(UIPalette::title_shadow_colour);
     m_title.setShadowEnabled(true);

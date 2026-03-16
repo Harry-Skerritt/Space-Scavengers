@@ -4,6 +4,7 @@
 
 #ifndef PAUSEMENUSTATE_H
 #define PAUSEMENUSTATE_H
+#pragma once
 
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/StateManager/State.h"
