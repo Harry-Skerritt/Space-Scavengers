@@ -4,8 +4,11 @@
 
 #include "GameState.h"
 
+#include "../UIColourPalette.h"
+#include "../../Tools.h"
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
+#include "../../UI/UIBar/UIBar.h"
 #include "../MainMenuState/MainMenuState.h"
 #include "../PauseMenuState/PauseMenuState.h"
 
@@ -17,7 +20,7 @@ GameState::GameState(SharedContext* context) :
 {
     main_tileset.setTexture(
         m_context->textures->getTexture("main-tileset"),{ 16, 16 });
-    tilemap.setTileset(main_tileset, TileLayer::Background);
+    tilemap.setTileset(main_tileset, TileLayer::BACKGROUND);
 
     // Window
     const auto window_size = static_cast<sf::Vector2f>(m_context->window->getSize());
@@ -36,7 +39,6 @@ GameState::GameState(SharedContext* context) :
     // World Gen
     generator.setFillPercent(0.55f);
 
-
     // Handle Loading a Save
     if (!m_context->file_to_load.empty()) {
         // IS loading a save
@@ -48,10 +50,13 @@ GameState::GameState(SharedContext* context) :
         generator.generateMap();
 
         // Camera
-        m_camera.setCameraMode(CameraMode::Following);
+        m_camera.setCameraMode(CameraMode::FOLLOWING);
+
+        // UI
+        setupUI();
 
         // Create Initial Save
-        saveGame();
+        //saveGame(); // Todo: Reinstate
     }
 }
 
@@ -74,6 +79,9 @@ void GameState::update(float dt) {
         m_context->save_and_quit_requested = false;
         m_context->state_manager->changeState(std::make_unique<MainMenuState>(m_context));
     }
+
+    // Todo: UI Update Code
+    updateUI(dt);
 }
 
 void GameState::render(sf::RenderWindow &window) {
@@ -83,6 +91,12 @@ void GameState::render(sf::RenderWindow &window) {
     tilemap.renderGrid(window, sf::RenderStates::Default);
 
     window.draw(player);
+
+
+    // UI
+    window.setView(m_context->window->getDefaultView());
+    window.draw(oxygen_bar);
+    window.draw(health_bar);
 }
 
 // --- Save ---
@@ -167,6 +181,42 @@ void GameState::loadSavedGame(const std::string &path) {
     player.setGridPos({ data.player_x, data.player_y });
     player.setHealth(data.player_health);
     player.setOxygen(data.player_oxygen);
+
+    setupUI(); // Ensure it has saved values
+}
+
+
+// --- UI ---
+void GameState::setupUI() {
+
+    // Oxygen Bar
+    oxygen_bar.setOutlineColour(UIPalette::oxygen_outline_colour);
+    oxygen_bar.setOutlineThickness(4.0f);
+    oxygen_bar.setPosition(Tools::getPositionScaling(
+        *m_context->window,
+        { 0.0, 570.0f }
+    ));
+    oxygen_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
+    oxygen_bar.setGradientColour(UIPalette::oxygen_fill_colour);
+
+
+
+    // Health Bar
+    health_bar.setOutlineColour(UIPalette::health_outline_colour);
+    health_bar.setOutlineThickness(4.0f);
+    health_bar.setPosition(Tools::getPositionScaling(
+        *m_context->window,
+        { 0.0,  620.0f }
+    ));
+    health_bar.setSize({ 270.0f, 30.0f });
+    health_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
+    health_bar.setGradientColour(UIPalette::health_fill_colour);
+    health_bar.setFillPercent(player.getHealthPercentage() );
+}
+
+void GameState::updateUI(float dt) {
+    oxygen_bar.setFillPercent(player.getOxygenPercentage());
+    health_bar.setFillPercent(player.getHealthPercentage());
 }
 
 
@@ -175,6 +225,9 @@ void GameState::loadSavedGame(const std::string &path) {
 void GameState::handleResize(const float width, const float height) {
     m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
     m_camera.setCameraZoom(1.0f);
+
+    sf::FloatRect default_view(0, 0, width, height);
+    m_context->window->setView(sf::View(default_view));
 }
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
@@ -189,17 +242,17 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
 
     if (key == sf::Keyboard::F1) {
         std::cout << "[Camera] Mode Switched to: Static" << std::endl;
-        m_camera.setCameraMode(CameraMode::Static);
+        m_camera.setCameraMode(CameraMode::STATIC);
     }
 
     if (key == sf::Keyboard::F2) {
         std::cout << "[Camera] Mode Switched to: Panning" << std::endl;
-        m_camera.setCameraMode(CameraMode::Panning);
+        m_camera.setCameraMode(CameraMode::PANNING);
     }
 
     if (key == sf::Keyboard::F3) {
         std::cout << "[Camera] Mode Switched to: Following" << std::endl;
-        m_camera.setCameraMode(CameraMode::Following);
+        m_camera.setCameraMode(CameraMode::FOLLOWING);
     }
 }
 
@@ -251,9 +304,9 @@ void GameState::handleMouseMove(const int x, const int y) {
 
         if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
             if (!tilemap.setTileHovered(grid_pos.x, grid_pos.y, true)) {
-                m_context->cursor_state = CursorState::NotAllowed;
+                m_context->cursor_state = CursorState::NOT_ALLOWED;
             } else {
-                m_context->cursor_state = CursorState::Point;
+                m_context->cursor_state = CursorState::POINT;
             }
         }
 

@@ -7,12 +7,13 @@
 
 #include <deque>
 
-#include "../Animations/AnimatedObject.h"
-#include "../GameObject.h"
-#include "../Animations/Animator/Animator.h"
+#include "../Base/Animations/AnimatedObject.h"
+#include "../Base/GameObject.h"
+#include "../Base/Animations/Animator/Animator.h"
 #include "../Pathfinding/Pathfinding.h"
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/TextureManager/TextureManager.h"
+#include "../../UI/Base/UIElement.h"
 
 class Player : public AnimatedObject {
 // Funcs
@@ -28,10 +29,12 @@ public:
 
     // Stats
     float getHealth() const { return health_level; }
+    float getHealthPercentage() { return (health_level / MAX_HEALTH) * 100.0f; }
     void setHealth(float health);
     void changeHealth(float amount);
 
     float getOxygen() const { return oxygen_level; }
+    float getOxygenPercentage() { return (oxygen_level / MAX_OXYGEN) * 100.0f; }
     void setOxygen(float oxygen);
     void changeOxygen(float amount);
 
@@ -60,7 +63,7 @@ private:
     // --- Stats ---
     const float MAX_OXYGEN = 255;
     float oxygen_level = MAX_OXYGEN;
-    float oxygen_depreciation_rate = 0.6f;
+    float oxygen_depreciation_rate = 0.6f; // ~ 5 minutes
     float oxygen_timer = 0.0f;
 
     const float MAX_HEALTH = 255;

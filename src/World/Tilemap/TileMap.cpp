@@ -17,9 +17,9 @@ TileMap::TileMap(const int width, const int height) : m_width(width), m_height(h
 }
 
 bool TileMap::setTileset(Tileset &tileset, const TileLayer layer) {
-    if (layer == TileLayer::Background) {
+    if (layer == TileLayer::BACKGROUND) {
         m_background_tileset = &tileset;
-    } else if (layer == TileLayer::Foreground) {
+    } else if (layer == TileLayer::FOREGROUND) {
         m_foreground_tileset = &tileset;
     } else {
         return false;
@@ -57,7 +57,7 @@ void TileMap::setTile(const int x, const int y, const SimpleTile simple_tile, co
     m_grid[index].y = y;
     m_grid[index].is_solid = simple_tile.is_solid;
 
-    if (layer == TileLayer::Background) {
+    if (layer == TileLayer::BACKGROUND) {
         m_grid[index].bg_texture_id = simple_tile.bg_texture_id;
     } else if (simple_tile.hasForeground()){
         m_grid[index].fg_texture_id = simple_tile.fg_texture_id;
@@ -69,15 +69,15 @@ void TileMap::setTile(const int x, const int y, const SimpleTile simple_tile, co
     // Select the correct array and tiles
 
 
-    sf::VertexArray& target_verts = (layer == TileLayer::Background) ? m_background_verts : m_foreground_verts;
+    sf::VertexArray& target_verts = (layer == TileLayer::BACKGROUND) ? m_background_verts : m_foreground_verts;
 
-    Tileset* target_tiles = (layer == TileLayer::Background) ? m_background_tileset : m_foreground_tileset;
+    Tileset* target_tiles = (layer == TileLayer::BACKGROUND) ? m_background_tileset : m_foreground_tileset;
     if (!target_tiles) return;
 
     // Update Texture
     sf::Vertex* quad = &target_verts[index * 4];
     const sf::IntRect texture_rect = target_tiles->getTileRect(
-        (layer == TileLayer::Background) ? simple_tile.bg_texture_id : simple_tile.fg_texture_id);
+        (layer == TileLayer::BACKGROUND) ? simple_tile.bg_texture_id : simple_tile.fg_texture_id);
     const auto texture_rect_f = static_cast<sf::FloatRect>(texture_rect); // Check auto is allowed
 
     quad[0].texCoords = sf::Vector2f(texture_rect_f.left, texture_rect_f.top);

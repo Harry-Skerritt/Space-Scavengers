@@ -8,12 +8,16 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "../World/Tilemap/TileMap.h"
+#include "../../World/Tilemap/TileMap.h"
 
 struct SharedContext; // Forward dec
 
 enum class Direction {
-    Up, Down, Left, Right, Neutral
+    UP,
+    DOWN,
+    LEFT,
+    RIGHT,
+    NEUTRAL
 };
 
 
@@ -53,7 +57,7 @@ protected:
     sf::Sprite m_sprite;
     sf::Texture* m_texture;
 
-    Direction m_direction = Direction::Neutral;
+    Direction m_direction = Direction::NEUTRAL;
 
     bool is_visible = true;
 

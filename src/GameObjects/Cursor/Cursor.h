@@ -7,13 +7,13 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "../GameObject.h"
+#include "../Base/GameObject.h"
 
 enum class CursorState {
-    Point,
-    NotAllowed,
-    Pickaxe,
-    Grab,
+    POINT,
+    NOT_ALLOWED,
+    PICKAXE,
+    GRAB,
 };
 
 struct CursorConfig {

@@ -12,6 +12,7 @@
 #include "../../Managers/StateManager/State.h"
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/SaveManager/SaveManager.h"
+#include "../../UI/UIBar/UIBar.h"
 
 #include "../../World/Camera.h"
 #include "../../World/Tilemap/TileMap.h"
@@ -39,6 +40,9 @@ public:
     void modifySave();
     void loadSavedGame(const std::string& path);
 
+    void setupUI();
+    void updateUI(float dt);
+
 // Vars
 private:
     SharedContext* m_context;
@@ -49,6 +53,10 @@ private:
 
     // Player
     Player player;
+
+    // UI
+    UIBar oxygen_bar;
+    UIBar health_bar;
 
     // World & Tile Map
     TileMap tilemap;

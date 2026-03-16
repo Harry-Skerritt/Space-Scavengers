@@ -68,30 +68,30 @@ set(SOURCE_FILES
 
         src/States/UIColourPalette.h
 
-        src/GameObjects/GameObject.h
-        src/GameObjects/GameObject.cpp
+        src/GameObjects/Base/GameObject.h
+        src/GameObjects/Base/GameObject.cpp
         src/GameObjects/Pathfinding/Pathfinding.cpp
         src/GameObjects/Pathfinding/Pathfinding.h
-        src/GameObjects/Animations/Animator/Animator.h
-        src/GameObjects/Animations/Animator/Animator.cpp
-        src/GameObjects/Animations/AnimatedObject.h
-        src/GameObjects/Animations/AnimatedObject.cpp
+        src/GameObjects/Base/Animations/Animator/Animator.h
+        src/GameObjects/Base/Animations/Animator/Animator.cpp
+        src/GameObjects/Base/Animations/AnimatedObject.h
+        src/GameObjects/Base/Animations/AnimatedObject.cpp
 
         src/GameObjects/Player/Player.h
         src/GameObjects/Player/Player.cpp
         src/GameObjects/Cursor/Cursor.h
         src/GameObjects/Cursor/Cursor.cpp
 
-        src/UI/UIElement.h
-        src/UI/UIElement.cpp
+        src/UI/Base/UIElement.h
+        src/UI/Base/UIElement.cpp
         src/UI/MenuButton/MenuButton.h
         src/UI/MenuButton/MenuButton.cpp
         src/UI/SaveSlot/SaveSlot.h
         src/UI/SaveSlot/SaveSlot.cpp
         src/UI/TitleText/TitleText.h
         src/UI/TitleText/TitleText.cpp
-
-
+        src/UI/UIBar/UIBar.h
+        src/UI/UIBar/UIBar.cpp
 )  # Sets variable SOURCE_FILES to hold names & locations of files that need to be compiled into the application
 add_executable(TopDownSFML ${SOURCE_FILES})  # Names the application and tells compiler which source files to use
 

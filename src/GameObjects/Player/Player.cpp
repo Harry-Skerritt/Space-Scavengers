@@ -16,6 +16,7 @@ Player::Player(SharedContext* context, TileMap* tile_map)
     animator.addAnimation("walk-front", front_walk_animation);
     animator.addAnimation("walk-side", side_walk_animation);
     animator.addAnimation("walk-rear", rear_walk_animation);
+
 }
 
 
@@ -73,7 +74,7 @@ void Player::move(float dt) {
         current_path.clear();
         if (!waypoints.empty()) waypoints.pop_front();
 
-        m_direction = Direction::Neutral;
+        m_direction = Direction::NEUTRAL;
         return;
     }
 
@@ -87,9 +88,9 @@ void Player::move(float dt) {
     if (distance > 0.1f) {
         if (std::abs(dir.x) > std::abs(dir.y)) {
             // Horizontal
-            m_direction = (dir.x > 0) ? Direction::Right : Direction::Left;
+            m_direction = (dir.x > 0) ? Direction::RIGHT : Direction::LEFT;
         } else {
-            m_direction = (dir.y > 0) ? Direction::Down : Direction::Up;
+            m_direction = (dir.y > 0) ? Direction::DOWN : Direction::UP;
         }
     }
 
@@ -170,20 +171,20 @@ void Player::updateOxygen(float dt) {
 
 // --- PRIVATE ---
 void Player::handleAnimations() {
-    if (m_direction == Direction::Neutral) {
+    if (m_direction == Direction::NEUTRAL) {
         // Not Moving
         animator.play("idle-front");
         m_sprite.setScale(player_scale, player_scale);
-    } else if (m_direction == Direction::Right) {
+    } else if (m_direction == Direction::RIGHT) {
         animator.play("walk-side");
         m_sprite.setScale(player_scale, player_scale);
-    } else if (m_direction == Direction::Left) {
+    } else if (m_direction == Direction::LEFT) {
         animator.play("walk-side");
         m_sprite.setScale(-player_scale, player_scale);
-    } else if (m_direction == Direction::Up) {
+    } else if (m_direction == Direction::UP) {
         animator.play("walk-rear");
         m_sprite.setScale(player_scale, player_scale);
-    } else if (m_direction == Direction::Down) {
+    } else if (m_direction == Direction::DOWN) {
         animator.play("walk-front");
         m_sprite.setScale(player_scale, player_scale);
     }

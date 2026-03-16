@@ -16,7 +16,7 @@
 
 #include <nlohmann/json.hpp>
 
-#include "../../GameObjects/GameObject.h"
+#include "../../GameObjects/Base/GameObject.h"
 #include "SaveData.h"
 
 

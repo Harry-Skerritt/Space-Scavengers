@@ -20,7 +20,7 @@ LoadGameState::LoadGameState(SharedContext *context)
 
     m_camera.setCameraMaxZoom(1.0f);
     m_camera.setCameraMinZoom(1.0f);
-    m_camera.setCameraMode(CameraMode::Static);
+    m_camera.setCameraMode(CameraMode::STATIC);
 
     const auto window_size = m_context->window->getSize();
     LoadGameState::handleResize(static_cast<float>(window_size.x), static_cast<float>(window_size.y));

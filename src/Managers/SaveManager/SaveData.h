@@ -27,7 +27,7 @@ struct SaveData {
     long world_seed = 0;
 
     // Camera
-    CameraMode camera_mode = CameraMode::Panning;
+    CameraMode camera_mode = CameraMode::PANNING;
     float camera_zoom = 0.0f;
 
     // Player

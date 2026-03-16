@@ -108,6 +108,9 @@ void Game::loadTextures() {
 	// Load Textures - Titles
 	textures.loadTexture("title-background", "title-blur.png");
 
+	// Load Textures - UI
+	textures.loadTexture("ui-bar-gradient", "UI/bar-gradient.png");
+
 	// Load Textures - World
 	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
 

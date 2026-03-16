@@ -7,13 +7,13 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "../GameObjects/GameObject.h"
+#include "../GameObjects/Base/GameObject.h"
 
 enum class CameraMode {
-    Panning,            // Player can pan AND zoom
-    Following,          // Cam follows target AND Player can zoom
-    ZoomOnly,           // Player can only zoom
-    Static              // Player has no control
+    PANNING,            // Player can pan AND zoom
+    FOLLOWING,          // Cam follows target AND Player can zoom
+    ZOOM_ONLY,          // Player can only zoom
+    STATIC              // Player has no control
 };
 
 class Camera : public sf::View {
@@ -70,7 +70,7 @@ private:
 // Vars
 private:
 
-    CameraMode m_camera_mode = CameraMode::Panning;
+    CameraMode m_camera_mode = CameraMode::PANNING;
 
     // --- Zoom ---
     float m_current_zoom = 1.0f;

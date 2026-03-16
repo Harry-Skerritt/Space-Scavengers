@@ -19,12 +19,12 @@ class TileMap {
 public:
     TileMap(int width, int height);
 
-    bool setTileset(Tileset& tileset, TileLayer layer = TileLayer::Background);
+    bool setTileset(Tileset& tileset, TileLayer layer = TileLayer::BACKGROUND);
     [[nodiscard]] bool inBounds(int x, int y) const;
     [[nodiscard]] sf::Vector2i worldToGrid(sf::Vector2f world_pos) const;
     [[nodiscard]] sf::Vector2f gridToWorld(sf::Vector2i grid_pos) const;
 
-    void setTile(int x, int y, SimpleTile simple_tile, TileLayer layer = TileLayer::Background);
+    void setTile(int x, int y, SimpleTile simple_tile, TileLayer layer = TileLayer::BACKGROUND);
 
     bool setTileHovered(int x, int y, bool hovered);
 

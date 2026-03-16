@@ -14,7 +14,7 @@ PauseMenuState::PauseMenuState(SharedContext *context)
 
     m_camera.setCameraMaxZoom(1.0f);
     m_camera.setCameraMinZoom(1.0f);
-    m_camera.setCameraMode(CameraMode::Static);
+    m_camera.setCameraMode(CameraMode::STATIC);
 
     const auto window_size = m_context->window->getSize();
     PauseMenuState::handleResize(static_cast<float>(window_size.x), static_cast<float>(window_size.y));
@@ -22,7 +22,7 @@ PauseMenuState::PauseMenuState(SharedContext *context)
     // Todo: Remove?
     // Allow the correct cursor state whilst in menu
     m_incoming_cursor = m_context->cursor_state;
-    m_context->cursor_state = CursorState::Point;
+    m_context->cursor_state = CursorState::POINT;
 
     // Position Elements
     setupBackgrounds();
