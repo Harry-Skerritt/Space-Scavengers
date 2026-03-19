@@ -40,10 +40,6 @@ GameState::GameState(SharedContext* context) :
     generator.setFillPercent(0.55f);
 
     // DEBUG
-    auto oxygen_debug = std::make_unique<OxygenTank>(m_context);
-    oxygen_debug->setGridPos({50, 50});
-    collectables.push_back(std::move(oxygen_debug));
-
 
     // Handle Loading a Save
     if (!m_context->file_to_load.empty()) {
@@ -172,6 +168,22 @@ void GameState::loadSavedGame(const std::string &path) {
     player.setPlayerAlive(data.player_alive);
     death_count = data.death_count;
 
+    // Items
+    collectables.clear();
+    collectables.reserve(data.item_count);
+    std::cout << "[GameState] Loading " << data.items.size() << " items from save." << std::endl;
+    for (const auto& item_data : data.items) {
+        if (item_data.item_type == "oxygen_tank") {
+            std::cout << "[GameState] Spawning Oxygen Tank at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
+            auto tank = std::make_unique<OxygenTank>(m_context);
+            tank->setGridPos({item_data.grid_x, item_data.grid_y});
+            collectables.push_back(std::move(tank));
+        }else {
+            std::cerr << "[GameState] Unknown item type in save: " << item_data.item_type << std::endl;
+        }
+        // Other types
+    }
+
     setupUI(); // Ensure it has saved values
 }
 
@@ -196,7 +208,17 @@ void GameState::fillSaveData(SaveData &data) const {
     data.death_count = death_count;
 
     // Items
-    // Todo: Add Items
+    data.items.clear();
+    data.item_count = collectables.size();
+
+    for (const auto& item : collectables) {
+        ItemSaveData item_data;
+        item_data.item_type = item->getType();
+        item_data.grid_x = item->getGridPos().x;
+        item_data.grid_y = item->getGridPos().y;
+
+        data.items.push_back(item_data);
+    }
 }
 
 

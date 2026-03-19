@@ -16,6 +16,8 @@ public:
 
     void update(float dt) override;
 
+    virtual std::string getType() = 0;
+
     virtual void onPickup(Player* player) = 0;
 
     bool isCollected() const { return m_collected; }
