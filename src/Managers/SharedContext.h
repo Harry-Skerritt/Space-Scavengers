@@ -8,24 +8,36 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "../GameObjects/Cursor/Cursor.h"
 #include "FontManager/FontManager.h"
+#include "ShaderManager/ShaderManager.h"
 #include "StateManager/StateManager.h"
+#include "../GameObjects/Cursor/Cursor.h"
+
 
 enum class CursorState; // Forward Dec
-
-
-class TextureManager;
+class TextureManager;   // Forward Dec
 
 struct SharedContext {
-    sf::RenderWindow* window = nullptr;
+    // Managers
     TextureManager* textures = nullptr;
     FontManager* fonts = nullptr;
+    ShaderManager* shaders = nullptr;
     StateManager* state_manager = nullptr;
 
+    // Other Data
     sf::Vector2i tilemap_size;
-
+    sf::RenderWindow* window = nullptr;
     CursorState cursor_state = static_cast<CursorState>(0);
+    bool debug_mode = false;
+
+    // Save System
+    std::string file_to_load = "";
+    bool save_requested = false;
+    bool save_and_quit_requested = false;
+
+    // Death
+    std::string death_message = "";
+    bool respawn_requested = false;
 };
 
 

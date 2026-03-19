@@ -4,6 +4,7 @@
 
 #ifndef UIELEMENT_H
 #define UIELEMENT_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 
@@ -11,7 +12,7 @@ class UIElement : public sf::Drawable, public sf::Transformable {
 public:
     ~UIElement() override = default;
 
-    virtual void handleEvents(const sf::Event& event) = 0;
+    virtual void handleEvents(const sf::Event& event) {};
     virtual void update(float dt) {}
 
 protected:

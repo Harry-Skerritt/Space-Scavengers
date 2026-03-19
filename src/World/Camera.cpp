@@ -25,9 +25,9 @@ void Camera::setNewCameraView(float width, float height, float centre_x, float c
 
 
 void Camera::updateMovement(const sf::RenderWindow* window) {
-    if (m_camera_mode == CameraMode::Panning) {
+    if (m_camera_mode == CameraMode::PANNING) {
         handlePanning(window);
-    } else if (m_camera_mode == CameraMode::Following) {
+    } else if (m_camera_mode == CameraMode::FOLLOWING) {
         handleFollowing();
     }
 }
@@ -39,7 +39,7 @@ void Camera::setCameraZoom(const float zoom) {
 }
 
 void Camera::handleZoom(const float mouse_delta) {
-    if (m_camera_mode == CameraMode::Static) return;
+    if (m_camera_mode == CameraMode::STATIC) return;
 
     const float zoom_factor = (mouse_delta > 0) ? (1.0f - m_zoom_rate) : (1.0f + m_zoom_rate);
     float projected_zoom = m_current_zoom * zoom_factor;
@@ -52,7 +52,7 @@ void Camera::handleZoom(const float mouse_delta) {
 
 // --- Movement - Panning ---
 void Camera::handlePanning(const sf::RenderWindow* window) {
-    if (m_camera_mode != CameraMode::Panning) return;
+    if (m_camera_mode != CameraMode::PANNING) return;
 
     if (m_camera_panning) {
         const sf::Vector2i current_mouse_pos = sf::Mouse::getPosition(*window);

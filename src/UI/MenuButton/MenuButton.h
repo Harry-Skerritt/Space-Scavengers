@@ -4,7 +4,9 @@
 
 #ifndef MENUBUTTON_H
 #define MENUBUTTON_H
-#include "../UIElement.h"
+#pragma once
+
+#include "../Base/UIElement.h"
 
 
 class MenuButton : public UIElement {
@@ -14,7 +16,6 @@ public:
 
     void handleHover(const sf::RenderWindow& window, const sf::View* view = nullptr);
 
-    void handleEvents(const sf::Event &event) override;
 
     sf::FloatRect getGlobalBounds() const override;
 

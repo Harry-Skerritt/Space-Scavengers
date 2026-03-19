@@ -4,12 +4,14 @@
 
 #ifndef TOPDOWNSFML_MAINMENUSTATE_H
 #define TOPDOWNSFML_MAINMENUSTATE_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/StateManager/State.h"
 #include "../../UI/MenuButton/MenuButton.h"
+#include "../../UI/TitleText/TitleText.h"
 #include "../../World/Camera.h"
 
 
@@ -41,7 +43,7 @@ private:
     Camera m_camera;
 
     // Background Shader
-    sf::Shader m_main_menu_shader;
+    sf::Shader* m_main_menu_shader = nullptr;
     sf::RectangleShape m_background;
     float m_elapsed_time;
 
@@ -50,14 +52,9 @@ private:
     sf::Color m_background_color = sf::Color(0, 0, 0, 100);
 
     // Logo
-    sf::Sprite m_logo_sprite;
+    TitleText m_title;
 
     // Buttons
-    sf::Color m_button_background = sf::Color(0, 0, 0, 100);
-    sf::Color m_button_background_hovered = sf::Color(0, 0, 0, 50);
-    sf::Color m_button_color = sf::Color(0, 187, 255, 255);
-    sf::Color m_button_hovered_colour = sf::Color(153, 228, 255, 255);
-
     MenuButton m_new_game_button;
     sf::Vector2f m_new_game_size = { 400.0f, 60.0f };
 

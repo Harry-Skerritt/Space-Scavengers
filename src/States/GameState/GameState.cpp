@@ -4,8 +4,18 @@
 
 #include "GameState.h"
 
+#include "../../Game.h"
+#include "../../UI/UIColourPalette.h"
+#include "../../Tools.h"
+#include "../../GameObjects/Collectables/AmmoPickup/AmmoPickup.h"
+#include "../../GameObjects/Collectables/MedPack/MedPack.h"
+#include "../../GameObjects/Collectables/OxygenTank/OxygenTank.h"
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
+#include "../../UI/UIBar/UIBar.h"
+#include "../GameOverState/GameOverState.h"
+#include "../MainMenuState/MainMenuState.h"
+#include "../PauseMenuState/PauseMenuState.h"
 
 GameState::GameState(SharedContext* context) :
     m_context(context),
@@ -13,33 +23,64 @@ GameState::GameState(SharedContext* context) :
     player(context, &tilemap),
     generator(&tilemap)
 {
+    /*
     main_tileset.setTexture(
         m_context->textures->getTexture("main-tileset"),{ 16, 16 });
-    tilemap.setTileset(main_tileset, TileLayer::Background);
+        */
+
+    main_tileset.setTexture(
+        m_context->textures->getTexture("temp-moon-tileset"),{ 64, 64 });
+
+    tilemap.setTileset(main_tileset, TileLayer::BACKGROUND);
 
     // Window
     const auto window_size = static_cast<sf::Vector2f>(m_context->window->getSize());
     GameState::handleResize(window_size.x, window_size.y);
 
-    // World Generator
-    generator.setFillPercent(0.55f);
-    generator.generateMap();
-
-    // Player
-    player.init();
+    SaveManager::getInstance().setSaveDirectory("../Data/Saves/");
 
     // Camera
     m_camera.setCameraMaxZoom(6.0f);
     m_camera.setCameraMinZoom(0.9f);
     m_camera.setFollowTarget(&player);
-    m_camera.setCameraMode(CameraMode::Following);
 
+    // World Gen
+    generator.setFillPercent(0.55f);
 
-    // Create Initial Save
-    SaveManager::getInstance().setSaveDirectory("../Data/Saves/");
-    //saveGame();
+    // DEBUG
+
+    // Handle Loading a Save
+    if (!m_context->file_to_load.empty()) {
+        // IS loading a save
+        loadSavedGame(m_context->file_to_load);
+
+        if (!player.isPlayerAlive()) {
+            // Player Dead
+            // Todo: Show death / lose screen
+        }
+    } else {
+        // IS NOT loading a save
+
+        // World Generator
+        generator.generateMap();
+
+        // Item placement
+        collectables = generator.placeCollectables(m_context);
+
+        // Camera
+        m_camera.setCameraMode(CameraMode::FOLLOWING);
+
+        // Player
+        player.setPlayerSpawn(chooseSafePlayerSpawn());
+        player.respawnPlayer();
+
+        // UI
+        setupUI();
+
+        // Create Initial Save
+        saveGame(); // Todo: Reinstate
+    }
 }
-
 
 void GameState::update(float dt) {
     player.update(dt);
@@ -47,46 +88,344 @@ void GameState::update(float dt) {
     // Camera
     const auto window = m_context->window;
     m_camera.updateMovement(window);
+
+    // --- Flags ---
+    handleRespawnFlag();
+    handleSaveFlags();
+
+    // --- Collectables ---
+    handleCollectables(dt);
+
+    // --- Player ---
+    updateOxygen(dt);
+    handlePlayerDeath();
+
+    // --- UI ---
+    updateUI(dt);
+
 }
 
 void GameState::render(sf::RenderWindow &window) {
+    if (m_context->save_and_quit_requested) return;
+
     window.setView(*m_camera.getCameraView());
     tilemap.renderGrid(window, sf::RenderStates::Default);
 
     window.draw(player);
+
+    // Collectables
+    for (const auto& collectable : collectables) {
+        window.draw(*collectable);
+    }
+
+
+    // UI
+    window.setView(m_context->window->getDefaultView());
+    window.draw(pp_vignette);
+    window.draw(player_hurt_effect);
+    window.draw(oxygen_bar);
+    window.draw(health_bar);
 }
 
 // --- Save ---
-void GameState::saveGame() const {
-    SaveData save_data = {
-        tilemap.getWidth(),
-        tilemap.getHeight(),
-        generator.getWorldSeed(),
+// Only used when making a new save or there is not a save file
+void GameState::saveGame() {
+    SaveData save_data;
+    fillSaveData(save_data);
 
-        m_camera.getCameraMode(),
-        m_camera.getCameraZoom(),
+    std::string save_path =
+        SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), save_data);
+    m_current_save_data = save_data;
+    m_current_save_path = save_path;
+}
 
-        player.getGridPos().x,
-        player.getGridPos().y,
+// Used for manual or autosaving in a LOADED game
+void GameState::modifySave() {
+    if (m_current_save_path.empty()) {
+        std::cerr << "[GameState] ModifySave: No save file was specified." << std::endl;
+        saveGame();
+        return;
+    }
 
-        0,
-        {}
-    };
+    fillSaveData(m_current_save_data);
 
-    SaveManager::getInstance().saveGame(SaveManager::getInstance().getSaveFileName(), save_data);
+    SaveManager::getInstance().saveGame(m_current_save_path, m_current_save_data);
+    std::cout << "[GameState] Amended save file: " << m_current_save_path << std::endl;
 }
 
 void GameState::loadSavedGame(const std::string &path) {
     auto loaded_data = SaveManager::getInstance().loadGame(path);
     if (!loaded_data.has_value()) return;
 
+    m_current_save_data = loaded_data.value();
+    m_current_save_path = path;
+
     auto data = loaded_data.value();
 
-    // Todo: Handle world size
+
+    // World
+    m_context->tilemap_size = { data.tile_map_x, data.tile_map_y };
+    tilemap.setWorldSize(m_context->tilemap_size);
     generator.generateMap(std::nullopt, data.world_seed);
-    player.setGridPos({ data.player_x, data.player_y });
+    m_context->debug_mode = data.debug_mode;
+
+    // Camera
     m_camera.setCameraMode(data.camera_mode);
     m_camera.setCameraZoom(data.camera_zoom);
+
+    // Player
+    player.setGridPos({ data.player_x, data.player_y });
+    player.setPlayerSpawn({ data.player_spawn_x, data.player_spawn_y });
+    player.setHealth(data.player_health);
+    player.setOxygen(data.player_oxygen);
+    player.setPlayerAlive(data.player_alive);
+    death_count = data.death_count;
+
+    // Items
+    collectables.clear();
+    collectables.reserve(data.item_count);
+    std::cout << "[GameState] Loading " << data.items.size() << " items from save." << std::endl;
+    for (const auto& item_data : data.items) {
+        if (item_data.item_type == "oxygen_tank") {
+            std::cout << "[GameState] Spawning Oxygen Tank at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
+            auto tank = std::make_unique<OxygenTank>(m_context);
+            tank->setGridPos({item_data.grid_x, item_data.grid_y});
+            collectables.push_back(std::move(tank));
+        }
+        else if (item_data.item_type == "health_pack") {
+            std::cout << "[GameState] Spawning Health Pack at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
+            auto pack = std::make_unique<MedPack>(m_context);
+            pack->setGridPos({item_data.grid_x, item_data.grid_y});
+            collectables.push_back(std::move(pack));
+        }
+        else if (item_data.item_type == "ammo_pickup") {
+            std::cout << "[GameState] Spawning Ammo at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
+            auto pack = std::make_unique<AmmoPickup>(m_context);
+            pack->setGridPos({item_data.grid_x, item_data.grid_y});
+            collectables.push_back(std::move(pack));
+        }
+        else {
+            std::cerr << "[GameState] Unknown item type in save: " << item_data.item_type << std::endl;
+        }
+        // Other types
+    }
+
+    setupUI(); // Ensure it has saved values
+}
+
+void GameState::fillSaveData(SaveData &data) const {
+    // World
+    data.tile_map_x = tilemap.getWidth();
+    data.tile_map_y = tilemap.getHeight();
+    data.world_seed = generator.getWorldSeed();
+    data.debug_mode = m_context->debug_mode;
+
+    // Camera
+    data.camera_mode = m_camera.getCameraMode();
+    data.camera_zoom = m_camera.getCameraZoom();
+
+    // Player
+    data.player_x = player.getGridPos().x;
+    data.player_y = player.getGridPos().y;
+    data.player_spawn_x = player.getPlayerSpawn().x;
+    data.player_spawn_y = player.getPlayerSpawn().y;
+    data.player_health = player.getHealth();
+    data.player_oxygen = player.getOxygen();
+    data.player_alive = player.isPlayerAlive();
+    data.death_count = death_count;
+
+    // Items
+    data.items.clear();
+    data.item_count = collectables.size();
+
+    for (const auto& item : collectables) {
+        ItemSaveData item_data;
+        item_data.item_type = item->getType();
+        item_data.grid_x = item->getGridPos().x;
+        item_data.grid_y = item->getGridPos().y;
+
+        data.items.push_back(item_data);
+    }
+}
+
+
+// --- UI ---
+void GameState::setupUI() {
+
+    // Vignettes
+    pp_vignette.setTexture(*m_context->textures->getTexture("ui-vignette"));
+
+    player_hurt_effect.setTexture(m_context->textures->getTexture("ui-hurt-vignette"));
+    player_hurt_effect.setFadeTimes(0.1f, 0.1f, 0.01f);
+
+    // Oxygen Bar
+    oxygen_bar.setOutlineColour(UIPalette::oxygen_outline_colour);
+    oxygen_bar.setOutlineThickness(4.0f);
+    oxygen_bar.setPosition(Tools::getPositionScaling(
+        *m_context->window,
+        { 0.0, 570.0f }
+    ));
+    oxygen_bar.setSize({ 310.0f, 40.0f });
+    oxygen_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
+    oxygen_bar.setGradientColour(UIPalette::oxygen_fill_colour);
+    oxygen_bar.setIconTexture(m_context->textures->getTexture("ui-oxygen-icon"));
+
+
+
+    // Health Bar
+    health_bar.setOutlineColour(UIPalette::health_outline_colour);
+    health_bar.setOutlineThickness(4.0f);
+    health_bar.setPosition(Tools::getPositionScaling(
+        *m_context->window,
+        { 0.0,  630.0f }
+    ));
+    health_bar.setSize({ 280.0f, 40.0f });
+    health_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
+    health_bar.setGradientColour(UIPalette::health_fill_colour);
+    health_bar.setFillPercent(player.getHealthPercentage());
+    health_bar.setIconTexture(m_context->textures->getTexture("ui-health-icon"));
+}
+
+void GameState::updateUI(float dt) {
+    player_hurt_effect.update(dt);
+    oxygen_bar.setFillPercent(player.getOxygenPercentage());
+    health_bar.setFillPercent(player.getHealthPercentage());
+
+    // Handle O2 flash when low
+    if (player.getOxygen() <= 10.0f && player.getOxygen() > 0.0f) {
+        oxygen_flash_timer += dt;
+
+        // Once a second
+        while (oxygen_flash_timer >= 0.5f) {
+            oxygen_flash_timer -= 0.5f;
+            oxygen_low_colour = !oxygen_low_colour;
+
+            if (oxygen_low_colour) {
+                oxygen_bar.setBackgroundColour(UIPalette::oxygen_low_colour);
+            } else {
+                oxygen_bar.setBackgroundColour(sf::Color::Transparent);
+            }
+        }
+    }
+
+    if (player.getOxygen() <= 0.0f) {
+        oxygen_bar.setBackgroundColour(sf::Color::Transparent);
+    }
+}
+
+
+// --- Player ---
+void GameState::updateOxygen(float dt) {
+    oxygen_timer += dt;
+
+    // Once a second
+    while (oxygen_timer >= 1.0f) {
+        oxygen_timer -= 1.0f;
+
+        if (player.getOxygen() > 0.0f) {
+            player.changeOxygen(-oxygen_depreciation_rate);
+        } else if (player.isPlayerAlive()) {
+            // Player out of oxygen;
+            hurtPlayer(-no_oxygen_harm_amount);
+        }
+    }
+}
+
+void GameState::handlePlayerDeath() {
+    if (player.getHealth() <= 0.0f) {
+        player.setPlayerAlive(false);
+
+        if (player.getOxygen() <= 0.0f) {
+            m_context->death_message = "You ran out of oxygen!";
+        } else {
+            // Todo: Handle other death messages if i add the possiblity
+            m_context->death_message = "You were killed!";
+        }
+
+        death_count++;
+        m_context->state_manager->pushState(std::make_unique<GameOverState>(m_context));
+    }
+}
+
+void GameState::hurtPlayer(float amount) {
+    std::cout << "[GameState] Hurt Player: " << amount << std::endl;
+    player.changeHealth(amount);
+    player_hurt_effect.startFeedback();
+}
+
+sf::Vector2i GameState::chooseSafePlayerSpawn() {
+    sf::Vector2i tilemap_size = m_context->tilemap_size;
+    sf::Vector2i world_centre = {tilemap_size.x / 2, tilemap_size.y / 2};
+
+    // Spawn in the centre if that's possible
+    if (Tile* t = tilemap.getTile(world_centre.x, world_centre.y); t && !t->is_solid) {
+        return world_centre;
+    }
+
+    // Find the closest to the centre that is spawnable
+    for (int radius = 1; radius < std::max(tilemap_size.x, tilemap_size.y); ++radius) {
+        for (int x = world_centre.x - radius; x <= world_centre.x + radius; ++x) {
+            for (int y = world_centre.y - radius; y <= world_centre.y + radius; ++y) {
+
+                if (x == world_centre.x - radius || x == world_centre.x + radius ||
+                    y == world_centre.y - radius || y == world_centre.y + radius) {
+                    if (Tile* t = tilemap.getTile(x, y); t && !t->is_solid) {
+                        return { x, y };
+                    }
+                }
+            }
+        }
+    }
+
+    // Fallback
+    return { 0, 0 };
+}
+
+
+// --- Flags ---
+void GameState::handleRespawnFlag() {
+    if (!m_context->respawn_requested) return;
+
+    player.respawnPlayer();
+
+    oxygen_timer = 0.0f;
+    oxygen_flash_timer = 0.0f;
+    oxygen_bar.setBackgroundColour(sf::Color::Transparent);
+
+    modifySave();
+
+    m_context->respawn_requested = false;
+}
+
+void GameState::handleSaveFlags() {
+    if (m_context->save_requested) {
+        modifySave();
+        m_context->save_requested = false;
+    }
+
+    if (m_context->save_and_quit_requested) {
+        modifySave();
+        m_context->save_and_quit_requested = false;
+        m_context->state_manager->changeState(std::make_unique<MainMenuState>(m_context));
+    }
+}
+
+
+// --- Collectables ---
+void GameState::handleCollectables(float dt) {
+    for (auto& collectable : collectables) {
+        collectable->update(dt);
+
+        // Handle collision with collectable objects
+        if (collectable->getGlobalBounds().contains(player.getSpritePos())) {
+            collectable->onPickup(&player);
+        }
+    }
+
+    // Handle deletion of collected objets
+    std::erase_if(collectables, [](const std::unique_ptr<Collectable>& item) {
+        return item->isCollected();
+    });
 }
 
 
@@ -95,38 +434,39 @@ void GameState::loadSavedGame(const std::string &path) {
 void GameState::handleResize(const float width, const float height) {
     m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
     m_camera.setCameraZoom(1.0f);
+
+    sf::FloatRect default_view(0, 0, width, height);
+    m_context->window->setView(sf::View(default_view));
 }
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
-    if (key == sf::Keyboard::R) generator.generateMap();
-
-    /*
-    if (key == sf::Keyboard::S) {
-       saveGame();
+    // Pause Menu
+    if (key == sf::Keyboard::Escape) {
+        m_context->state_manager->pushState(std::make_unique<PauseMenuState>(m_context));
     }
 
-    if (key == sf::Keyboard::L) {
-        loadSavedGame("save-13-03-26-141443.json");
+    // Debug
+    if (key == sf::Keyboard::F5) {
+        m_context->debug_mode = !m_context->debug_mode;
     }
-    */
 
+    // Camera Modes
     if (key == sf::Keyboard::F1) {
         std::cout << "[Camera] Mode Switched to: Static" << std::endl;
-        m_camera.setCameraMode(CameraMode::Static);
+        m_camera.setCameraMode(CameraMode::STATIC);
     }
 
     if (key == sf::Keyboard::F2) {
         std::cout << "[Camera] Mode Switched to: Panning" << std::endl;
-        m_camera.setCameraMode(CameraMode::Panning);
+        m_camera.setCameraMode(CameraMode::PANNING);
     }
 
     if (key == sf::Keyboard::F3) {
         std::cout << "[Camera] Mode Switched to: Following" << std::endl;
-        m_camera.setCameraMode(CameraMode::Following);
+        m_camera.setCameraMode(CameraMode::FOLLOWING);
     }
 }
 
-// Mouse Events
 void GameState::handleMouseButtons(const sf::Event& event) {
     if (!m_context || !m_context->window) return;
 
@@ -174,9 +514,9 @@ void GameState::handleMouseMove(const int x, const int y) {
 
         if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
             if (!tilemap.setTileHovered(grid_pos.x, grid_pos.y, true)) {
-                m_context->cursor_state = CursorState::NotAllowed;
+                m_context->cursor_state = CursorState::NOT_ALLOWED;
             } else {
-                m_context->cursor_state = CursorState::Point;
+                m_context->cursor_state = CursorState::POINT;
             }
         }
 

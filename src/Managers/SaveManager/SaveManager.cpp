@@ -10,15 +10,32 @@ SaveManager::SaveManager() {
 }
 
 
-void SaveManager::saveGame(const std::string &filename, SaveData &data) const {
+std::string SaveManager::saveGame(const std::string &filename, SaveData &data) const {
     nlohmann::json save_data;
 
+    auto now = std::chrono::system_clock::now();
+    std::time_t now_time = std::chrono::system_clock::to_time_t(now);
+    std::stringstream ss;
+    ss << std::put_time(std::localtime(&now_time), "%d-%m-%Y");
+    std::string current_time_str = ss.str();
+
     std::cout << "[SaveManager] Saving game..." << std::endl;
+
+    // Dates
+    if (data.creation_date.empty()) {
+        data.creation_date = current_time_str;
+    }
+
+    data.last_played_date = current_time_str;
+
+    save_data["metadata"]["created"] = data.creation_date;
+    save_data["metadata"]["last_played"] = data.last_played_date;
 
     // World
     save_data["world"]["width"] = data.tile_map_x;
     save_data["world"]["height"] = data.tile_map_y;
     save_data["world"]["seed"] = data.world_seed;
+    save_data["world"]["debug"] = data.debug_mode;
 
     // Camera
     save_data["camera"]["mode"] = static_cast<int>(data.camera_mode);
@@ -27,10 +44,25 @@ void SaveManager::saveGame(const std::string &filename, SaveData &data) const {
     // Player
     save_data["player"]["x"] = data.player_x;
     save_data["player"]["y"] = data.player_y;
+    save_data["player"]["spawn_x"] = data.player_spawn_x;
+    save_data["player"]["spawn_y"] = data.player_spawn_y;
+    save_data["player"]["health"] = data.player_health;
+    save_data["player"]["oxygen"] = data.player_oxygen;
+    save_data["player"]["alive"] = data.player_alive;
+    save_data["player"]["death_count"] = data.death_count;
 
     // Items
-    save_data["items"]["count"] = data.item_count;
-    save_data["items"]["data"] = nlohmann::json::array(); // Todo: Actually add items
+    save_data["items"]["count"] = data.items.size();
+    nlohmann::json item_array = nlohmann::json::array();
+
+    for (const auto& item : data.items) {
+        nlohmann::json item_json;
+        item_json["type"] = item.item_type;
+        item_json["x"] = item.grid_x;
+        item_json["y"] = item.grid_y;
+        item_array.push_back(item_json);
+    }
+    save_data["items"]["data"] = item_array;
 
 
     std::string file_path = m_save_dir + filename;
@@ -40,9 +72,12 @@ void SaveManager::saveGame(const std::string &filename, SaveData &data) const {
         file.flush();
         file.close();
         std::cout << "[SaveManager] Game Saved! Save Located at: " << file_path << std::endl;
-    } else {
-        std::cout << "[SaveManager] Failed to save game!" << std::endl;
+        return file_path;
     }
+
+    std::cout << "[SaveManager] Failed to save game!" << std::endl;
+    return "";
+
 }
 
 std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const {
@@ -59,18 +94,52 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
         file >> j;
 
         SaveData save_data;
+
+        // Dates
+        save_data.creation_date = j["metadata"].value("created", "Unknown");
+        save_data.last_played_date = j["metadata"].value("last_played", "Unknown");
+
+        // World
         save_data.tile_map_x = j["world"]["width"].get<int>();
         save_data.tile_map_y = j["world"]["height"].get<int>();
         save_data.world_seed = j["world"]["seed"].get<long>();
+        save_data.debug_mode = j["world"]["debug"].get<bool>();
 
+        // Camera
         save_data.camera_mode = static_cast<CameraMode>(j["camera"]["mode"].get<int>());
         save_data.camera_zoom = j["camera"]["zoom"].get<float>();
 
+        // Player
         save_data.player_x = j["player"]["x"].get<int>();
         save_data.player_y = j["player"]["y"].get<int>();
+        save_data.player_spawn_x = j["player"]["spawn_x"].get<int>();
+        save_data.player_spawn_y = j["player"]["spawn_y"].get<int>();
+        save_data.player_health = j["player"]["health"].get<float>();
+        save_data.player_oxygen = j["player"]["oxygen"].get<float>();
+        save_data.player_alive = j["player"]["alive"].get<bool>();
+        save_data.death_count = j["player"]["death_count"].get<int>();
 
-        save_data.item_count = j["items"]["count"].get<int>();
-        // Todo: Items
+        // Items
+        if (j.contains("items") && j["items"].is_object()) {
+            save_data.item_count = j["items"].value("count", 0);
+
+            if (j["items"].contains("data") && j["items"]["data"].is_array()) {
+                auto& item_array = j["items"]["data"];
+
+                save_data.items.reserve(item_array.size());
+                for (const auto& item_json : j["items"]["data"]) {
+                    ItemSaveData item_data;
+                    item_data.item_type = item_json.value("type", "Unknown");
+                    item_data.grid_x = item_json.value("x", 0);
+                    item_data.grid_y = item_json.value("y", 0);
+
+                    save_data.items.push_back(item_data);
+                }
+            }
+        } else {
+            save_data.item_count = 0;
+            save_data.items.clear();
+        }
 
         return save_data;
     } catch (const nlohmann::json::exception &e) {
@@ -80,7 +149,7 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
 }
 
 
-void SaveManager::setSaveDirectory(const std::string& path) {
+bool SaveManager::setSaveDirectory(const std::string& path) {
     try {
 
         std::filesystem::path save_path = std::filesystem::absolute(path);
@@ -92,22 +161,52 @@ void SaveManager::setSaveDirectory(const std::string& path) {
             }
         }
 
-        std::filesystem::path clean_path = std::filesystem::canonical(save_path);
+        if (std::filesystem::exists(save_path)) {
+            save_path = std::filesystem::canonical(save_path);
+        } else {
+            return false;
+        }
 
         // Check path is valid
-        if (std::filesystem::is_directory(clean_path)) {
-            m_save_dir = clean_path.string();
+        if (std::filesystem::is_directory(save_path)) {
+            m_save_dir = save_path.make_preferred().string();
 
             // Makesure "/" is at the end
             if (!m_save_dir.empty() && m_save_dir.back() != '/' && m_save_dir.back() != '\\') {
                 m_save_dir += "/";
             }
-        } else {
-            std::cerr << "[SaveManager] Error: Path exists but is not a directory!" << std::endl;
+
+            return true;
         }
+
+        return false;
 
     } catch (const  std::filesystem::filesystem_error& e) {
         std::cerr << "[SaveManager] Filesystem Error: " << e.what() << std::endl;
+        return false;
+    }
+}
+
+bool SaveManager::isSaveFiles() {
+    // Check save dir exists
+    if (!std::filesystem::exists(m_save_dir)) {
+        if (!setSaveDirectory(m_save_dir)) {
+            return false;
+        }
+    }
+
+    // Check it's a folder
+    if (!std::filesystem::is_directory(m_save_dir)) {
+        std::cerr << "[SaveManager] Save Directory is not a folder!" << std::endl;
+        return false;
+    }
+
+    // Check if the folder is empty
+    try {
+        return !std::filesystem::is_empty(m_save_dir);
+    } catch (const std::filesystem::filesystem_error& e) {
+        std::cerr << "[SaveManager] Error checking directory: " << e.what() << std::endl;
+        return false;
     }
 }
 
@@ -117,7 +216,8 @@ std::string SaveManager::getSaveFileName(bool is_autosave) {
     std::time_t now_time = std::chrono::system_clock::to_time_t(now);
 
     std::tm bt{};
-#if defined(_MSC_VER)
+
+#ifdef _WIN32
     localtime_s(&bt, &now_time);
 #else
     localtime_r(&now_time, &bt);

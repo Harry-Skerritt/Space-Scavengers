@@ -60,12 +60,6 @@ sf::FloatRect MenuButton::getGlobalBounds() const {
     return actual_bounds;
 }
 
-// --- Events ---
-void MenuButton::handleEvents(const sf::Event &event) {
-    if (!m_is_enabled) return;
-}
-
-
 
 // --- Setters ---
 void MenuButton::setSize(const sf::Vector2f size) {

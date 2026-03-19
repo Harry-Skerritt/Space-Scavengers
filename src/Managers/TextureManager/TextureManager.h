@@ -4,6 +4,7 @@
 
 #ifndef TEXTUREMANAGER_H
 #define TEXTUREMANAGER_H
+#pragma once
 
 #include <map>
 #include <string>

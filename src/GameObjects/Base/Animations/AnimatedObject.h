@@ -4,6 +4,7 @@
 
 #ifndef ANIMATEDOBJECT_H
 #define ANIMATEDOBJECT_H
+#pragma once
 
 #include "../GameObject.h"
 #include "Animator/Animator.h"
@@ -15,7 +16,6 @@ class AnimatedObject : public GameObject {
 public:
     explicit AnimatedObject(SharedContext* context);
 
-    void init() override;
     void update(float dt) override;
 
 protected:

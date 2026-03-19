@@ -12,7 +12,7 @@ bool TextureManager::loadTexture(const std::string &texture_name,
     const std::string texture_path = resource_location + file_name;
 
     if (texture_name.empty()) {
-        std::cout << "[TextureManager] Texture name cannot be empty" << std::endl;
+        std::cerr << "[TextureManager] Texture name cannot be empty" << std::endl;
         return false;
     }
 

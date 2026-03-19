@@ -4,10 +4,13 @@
 
 #ifndef FONTMANAGER_H
 #define FONTMANAGER_H
-
 #pragma once
-#include <SFML/Graphics.hpp>
+
 #include <map>
+#include <memory>
+
+#include <SFML/Graphics.hpp>
+
 
 class FontManager {
 // Funcs

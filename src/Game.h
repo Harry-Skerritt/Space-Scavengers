@@ -27,6 +27,13 @@ public:
 	void handleMouseMove(int x, int y) const;
 	void handleMouseScrolled(float delta) const;
 
+private:
+	// Loaders
+	void loadTextures();
+	void loadFonts();
+	void loadAudio();
+	void loadShaders();
+
 // Vars
 private:
 	sf::RenderWindow& window;
@@ -34,11 +41,12 @@ private:
 	StateManager state_manager;
 	TextureManager textures;
 	FontManager fonts;
+	ShaderManager shaders;
 	SharedContext shared_context;
 
 	State* current_state = nullptr;
 
-	static constexpr int WORLD_SIZE = 100;
+	static constexpr int WORLD_SIZE = 150;
 
 	Cursor custom_cursor;
 

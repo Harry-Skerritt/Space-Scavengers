@@ -4,16 +4,17 @@
 
 #ifndef CURSOR_H
 #define CURSOR_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 
-#include "../GameObject.h"
+#include "../Base/GameObject.h"
 
 enum class CursorState {
-    Point,
-    NotAllowed,
-    Pickaxe,
-    Grab,
+    POINT,
+    NOT_ALLOWED,
+    PICKAXE,
+    GRAB,
 };
 
 struct CursorConfig {
@@ -26,7 +27,8 @@ class Cursor : public GameObject {
 public:
     explicit Cursor(SharedContext* context);
 
-    void init() override;
+    void init();
+
     void update(float dt) override;
 
     void setCursorState(CursorState state);

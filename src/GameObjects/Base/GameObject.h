@@ -8,12 +8,16 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "../World/Tilemap/TileMap.h"
+#include "../../World/Tilemap/TileMap.h"
 
-class SharedContext; // Forward dec
+struct SharedContext; // Forward dec
 
 enum class Direction {
-    Up, Down, Left, Right, Neutral
+    UP,
+    DOWN,
+    LEFT,
+    RIGHT,
+    NEUTRAL
 };
 
 
@@ -24,7 +28,6 @@ public:
     explicit GameObject(SharedContext* context);
     ~GameObject() override = default;
 
-    virtual void init();
     virtual void update(float dt);
 
     void setGridPos(const sf::Vector2i& pos);
@@ -35,8 +38,12 @@ public:
 
     void setTexture(sf::Texture* texture);
 
+    void setSpriteSize(float sprite_width, float sprite_height) { sprite_size = {sprite_width, sprite_height}; }
+
     sf::Vector2f getWorldPos() const { return m_world_pos; }
     sf::Vector2i getGridPos() const { return m_grid_pos; }
+
+    sf::FloatRect getGlobalBounds() const;
 
     sf::Vector2f getSpritePos() const { return m_sprite.getPosition(); }
 
@@ -51,9 +58,11 @@ protected:
     sf::Vector2f m_world_pos;
 
     sf::Sprite m_sprite;
-    sf::Texture* m_texture;
+    sf::Texture* m_texture = nullptr;
 
-    Direction m_direction = Direction::Neutral;
+    sf::Vector2f sprite_size = { 64.0f, 64.0f };
+
+    Direction m_direction = Direction::NEUTRAL;
 
     bool is_visible = true;
 

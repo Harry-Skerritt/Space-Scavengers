@@ -6,18 +6,19 @@
 
 #include <iostream>
 
+#include "../../Managers/SaveManager/SaveManager.h"
 #include "../GameState/GameState.h"
+#include "../LoadGameState/LoadGameState.h"
+#include "../../UI/UIColourPalette.h"
 
 MainMenuState::MainMenuState(SharedContext *context)
-    : m_context(context), m_elapsed_time(0.0f) {
-    if (!m_main_menu_shader.loadFromFile("../Data/Shaders/gradient.frag", sf::Shader::Fragment)) {
-        std::cerr << "[MainMenuState] Failed to load fragment shader" << std::endl;
-        return;
-    }
+    : m_context(context), m_elapsed_time(0.0f)
+{
+    m_main_menu_shader = m_context->shaders->getShader("main-menu-shader");
 
     m_camera.setCameraMaxZoom(1.0f);
     m_camera.setCameraMinZoom(1.0f);
-    m_camera.setCameraMode(CameraMode::Static);
+    m_camera.setCameraMode(CameraMode::STATIC);
 
     const auto window_size = m_context->window->getSize();
     MainMenuState::handleResize(static_cast<float>(window_size.x), static_cast<float>(window_size.y));
@@ -27,7 +28,6 @@ MainMenuState::MainMenuState(SharedContext *context)
     setupBackgrounds();
     setupLogo();
     setupButtons();
-
 }
 
 
@@ -41,18 +41,18 @@ void MainMenuState::update(float dt) {
 
 void MainMenuState::render(sf::RenderWindow &window) {
     window.setView(*m_camera.getCameraView());
-    m_main_menu_shader.setUniform("time", m_elapsed_time);
-    window.draw(m_background, &m_main_menu_shader);
+    m_main_menu_shader->setUniform("time", m_elapsed_time);
+    window.draw(m_background, m_main_menu_shader);
     window.draw(m_background_shadow);
 
-    window.draw(m_logo_sprite);
+    window.draw(m_title);
 
     window.draw(m_new_game_button);
     window.draw(m_load_game_button);
     window.draw(m_quit_button);
 }
 
-// --- Event Handler ---
+// --- Event Handlers ---
 void MainMenuState::handleResize(float width, float height) {
     m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
     m_camera.setCameraZoom(1.0f);
@@ -63,9 +63,7 @@ void MainMenuState::handleResize(float width, float height) {
 }
 
 
-void MainMenuState::handleKey(sf::Keyboard::Key key, float dt) {
-
-}
+void MainMenuState::handleKey(sf::Keyboard::Key key, float dt) {}
 
 void MainMenuState::handleMouseButtons(const sf::Event &event) {
     if (!m_context || !m_context->window) return;
@@ -77,7 +75,7 @@ void MainMenuState::handleMouseButtons(const sf::Event &event) {
                 m_context->state_manager->pushState(std::make_unique<GameState>(m_context));
             } else if (m_load_game_button.isHovered()) {
                 // Load Game
-                std::cout << "Load Game" << std::endl;
+                m_context->state_manager->pushState(std::make_unique<LoadGameState>(m_context));
             } else if (m_quit_button.isHovered()) {
                 // Quit
                 m_context->window->close();
@@ -101,7 +99,7 @@ void MainMenuState::setupBackgrounds() {
 
     // Shader Background
     m_background.setSize(static_cast<sf::Vector2f>(window_size));
-    m_main_menu_shader.setUniform("resolution", m_background.getSize());
+    m_main_menu_shader->setUniform("resolution", m_background.getSize());
 
     // Background Dark
     m_background_shadow.setSize(static_cast<sf::Vector2f>(window_size));
@@ -109,11 +107,23 @@ void MainMenuState::setupBackgrounds() {
 }
 
 void MainMenuState::setupLogo() {
-    m_logo_sprite.setTexture(*m_context->textures->getTexture("main-title"));
-    m_logo_sprite.setPosition(
-        m_context->window->getSize().x / 2.0f - m_logo_sprite.getGlobalBounds().width / 2.0f,
-        0
+    m_title.setSize({ 700, 170 });
+    m_title.setPosition(
+        m_context->window->getSize().x / 2.0f - m_title.getGlobalBounds().width / 2.0f,
+        m_title.getGlobalBounds().height / 5.0f
     );
+
+    m_title.setFont(m_context->fonts->getFont("dream-mma"));
+    m_title.setCharacterSize(40);
+    m_title.setMainColour(UIPalette::title_main_colour);
+    m_title.setShadowColour(UIPalette::title_shadow_colour);
+    m_title.setShadowEnabled(true);
+    m_title.setShadowCount(5);
+    m_title.setString("     space \nscavengers");
+    m_title.setBackgroundTexture(m_context->textures->getTexture("title-background"));
+    m_title.setBackgroundEnabled(true);
+    m_title.setCharacterSize(70);
+
 }
 
 
@@ -125,12 +135,12 @@ void MainMenuState::setupButtons() {
     m_new_game_button.setPosition(
         static_cast<float>(window_size.x) / 2.0f - m_new_game_size.x / 2.0f,
         static_cast<float>(window_size.y) / 2.0f - m_new_game_size.y / 2.0f);
-    m_new_game_button.setOutlineColour(m_button_color, m_button_hovered_colour);
-    m_new_game_button.setFillColour(m_button_background, m_button_background_hovered);
+    m_new_game_button.setOutlineColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
+    m_new_game_button.setFillColour(UIPalette::button_background, UIPalette::button_background_hovered);
     m_new_game_button.setOutlineThickness(5.0f);
     m_new_game_button.setText("New Game");
     m_new_game_button.setFont(m_context->fonts->getFont("space-age"));
-    m_new_game_button.setTextColour(m_button_color, m_button_hovered_colour);
+    m_new_game_button.setTextColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_new_game_button.setTextSize(50);
 
     // Load Button
@@ -138,25 +148,25 @@ void MainMenuState::setupButtons() {
     m_load_game_button.setPosition(
         static_cast<float>(window_size.x) / 2.0f - m_load_game_size.x / 2.0f,
         static_cast<float>(window_size.y) / 2.0f + m_load_game_size.y * 1.5f);
-    m_load_game_button.setOutlineColour(m_button_color, m_button_hovered_colour);
-    m_load_game_button.setFillColour(m_button_background, m_button_background_hovered);
+    m_load_game_button.setOutlineColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
+    m_load_game_button.setFillColour(UIPalette::button_background, UIPalette::button_background_hovered);
     m_load_game_button.setOutlineThickness(5.0f);
     m_load_game_button.setText("Load Game");
     m_load_game_button.setFont(m_context->fonts->getFont("space-age"));
-    m_load_game_button.setTextColour(m_button_color, m_button_hovered_colour);
+    m_load_game_button.setTextColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_load_game_button.setTextSize(40);
-    m_load_game_button.setEnabled(false);
+    m_load_game_button.setEnabled(SaveManager::getInstance().isSaveFiles()); // Enable button if there are save files
 
     // Quit Button
     m_quit_button.setSize(m_quit_button_size);
     m_quit_button.setPosition(
         static_cast<float>(window_size.x) / 2.0f - m_quit_button_size.x / 2.0f,
         static_cast<float>(window_size.y) / 2.0f + m_quit_button_size.y * 4.8f);
-    m_quit_button.setOutlineColour(m_button_color, m_button_hovered_colour);
-    m_quit_button.setFillColour(m_button_background, m_button_background_hovered);
+    m_quit_button.setOutlineColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
+    m_quit_button.setFillColour(UIPalette::button_background, UIPalette::button_background_hovered);
     m_quit_button.setOutlineThickness(5.0f);
     m_quit_button.setText("Quit Game");
     m_quit_button.setFont(m_context->fonts->getFont("space-age"));
-    m_quit_button.setTextColour(m_button_color, m_button_hovered_colour);
+    m_quit_button.setTextColour(UIPalette::button_colour, UIPalette::button_hovered_colour);
     m_quit_button.setTextSize(40);
 }
