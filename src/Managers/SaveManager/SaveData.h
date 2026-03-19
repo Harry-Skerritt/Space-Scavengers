@@ -31,6 +31,7 @@ struct SaveData {
     int tile_map_x = 0;
     int tile_map_y = 0;
     long world_seed = 0;
+    bool debug_mode = false;
 
     // Camera
     CameraMode camera_mode = CameraMode::PANNING;

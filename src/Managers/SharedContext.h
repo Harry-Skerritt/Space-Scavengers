@@ -28,7 +28,7 @@ struct SharedContext {
     sf::Vector2i tilemap_size;
     sf::RenderWindow* window = nullptr;
     CursorState cursor_state = static_cast<CursorState>(0);
-    bool debug_mode = true;
+    bool debug_mode = false;
 
     // Save System
     std::string file_to_load = "";

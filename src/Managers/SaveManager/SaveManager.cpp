@@ -35,6 +35,7 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data) c
     save_data["world"]["width"] = data.tile_map_x;
     save_data["world"]["height"] = data.tile_map_y;
     save_data["world"]["seed"] = data.world_seed;
+    save_data["world"]["debug"] = data.debug_mode;
 
     // Camera
     save_data["camera"]["mode"] = static_cast<int>(data.camera_mode);
@@ -102,6 +103,7 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
         save_data.tile_map_x = j["world"]["width"].get<int>();
         save_data.tile_map_y = j["world"]["height"].get<int>();
         save_data.world_seed = j["world"]["seed"].get<long>();
+        save_data.debug_mode = j["world"]["debug"].get<bool>();
 
         // Camera
         save_data.camera_mode = static_cast<CameraMode>(j["camera"]["mode"].get<int>());

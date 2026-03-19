@@ -7,6 +7,7 @@
 #include "../../Game.h"
 #include "../../UI/UIColourPalette.h"
 #include "../../Tools.h"
+#include "../../GameObjects/Collectables/AmmoPickup/AmmoPickup.h"
 #include "../../GameObjects/Collectables/MedPack/MedPack.h"
 #include "../../GameObjects/Collectables/OxygenTank/OxygenTank.h"
 #include "../../Managers/SaveManager/SaveManager.h"
@@ -165,8 +166,8 @@ void GameState::loadSavedGame(const std::string &path) {
     // World
     m_context->tilemap_size = { data.tile_map_x, data.tile_map_y };
     tilemap.setWorldSize(m_context->tilemap_size);
-
     generator.generateMap(std::nullopt, data.world_seed);
+    m_context->debug_mode = data.debug_mode;
 
     // Camera
     m_camera.setCameraMode(data.camera_mode);
@@ -197,6 +198,12 @@ void GameState::loadSavedGame(const std::string &path) {
             pack->setGridPos({item_data.grid_x, item_data.grid_y});
             collectables.push_back(std::move(pack));
         }
+        else if (item_data.item_type == "ammo_pickup") {
+            std::cout << "[GameState] Spawning Ammo at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
+            auto pack = std::make_unique<AmmoPickup>(m_context);
+            pack->setGridPos({item_data.grid_x, item_data.grid_y});
+            collectables.push_back(std::move(pack));
+        }
         else {
             std::cerr << "[GameState] Unknown item type in save: " << item_data.item_type << std::endl;
         }
@@ -211,6 +218,7 @@ void GameState::fillSaveData(SaveData &data) const {
     data.tile_map_x = tilemap.getWidth();
     data.tile_map_y = tilemap.getHeight();
     data.world_seed = generator.getWorldSeed();
+    data.debug_mode = m_context->debug_mode;
 
     // Camera
     data.camera_mode = m_camera.getCameraMode();
