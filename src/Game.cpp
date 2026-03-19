@@ -141,6 +141,7 @@ void Game::loadFonts() {
 	// Load Fonts
 	fonts.loadFont("space-age", "space-age/space-age.ttf");
 	fonts.loadFont("dream-mma", "dream-mma/dream-mma.ttf");
+	fonts.loadFont("space-ranger", "space-ranger/spacerangerexpand.ttf");
 }
 
 void Game::loadAudio() {

@@ -16,6 +16,7 @@
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../UI/FeedbackFade/VignetteFade.h"
 #include "../../UI/ItemSlot/ItemSlot.h"
+#include "../../UI/NotificationFeed/NotificationFeed.h"
 #include "../../UI/UIBar/UIBar.h"
 
 #include "../../World/Camera.h"
@@ -98,6 +99,9 @@ private:
 
     // Ship Parts
     ItemSlot ship_part_qty;
+
+    // Notifications
+    NotificationFeed notification_feed;
 
 
     // --- World & Tile Map ---

@@ -21,12 +21,9 @@ GameState::GameState(SharedContext* context) :
     m_context(context),
     tilemap(context->tilemap_size.x, context->tilemap_size.y),
     player(context, &tilemap),
-    generator(&tilemap)
+    generator(&tilemap),
+    notification_feed(m_context->fonts->getFont("space-ranger"))
 {
-    /*
-    main_tileset.setTexture(
-        m_context->textures->getTexture("main-tileset"),{ 16, 16 });
-        */
 
     main_tileset.setTexture(
         m_context->textures->getTexture("temp-moon-tileset"),{ 64, 64 });
@@ -127,6 +124,7 @@ void GameState::render(sf::RenderWindow &window) {
     window.draw(health_bar);
     window.draw(ammo_qty);
     window.draw(ship_part_qty);
+    window.draw(notification_feed);
 }
 
 // --- Save ---
@@ -349,6 +347,9 @@ void GameState::updateUI(float dt) {
     } else {
         ammo_qty.setTextColour(sf::Color::White);
     }
+
+    // --- Notifications ---
+    notification_feed.update(dt);
 }
 
 
@@ -457,6 +458,23 @@ void GameState::handleCollectables(float dt) {
         // Handle collision with collectable objects
         if (collectable->getGlobalBounds().contains(player.getSpritePos())) {
             collectable->onPickup(&player);
+
+            auto collectable_type = collectable->getType();
+            std::string msg;
+
+            std::cout << collectable_type << std::endl;
+
+            if (collectable_type == "oxygen_tank")
+                msg = "+20 Oxygen";
+
+            if (collectable_type == "health_pack")
+                msg = "+20 Health";
+
+            if (collectable_type == "ammo_pickup")
+                msg = "+10 Ammo";
+
+
+            notification_feed.addNotification("Picked up " + msg);
         }
     }
 
@@ -486,21 +504,26 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
     // Debug
     if (key == sf::Keyboard::F5) {
         m_context->debug_mode = !m_context->debug_mode;
+        std::string msg = "Debug Mode: " + std::string(m_context->debug_mode ? "Enabled" : "Disabled");
+        notification_feed.addNotification(msg);
     }
 
     // Camera Modes
     if (key == sf::Keyboard::F1) {
         std::cout << "[Camera] Mode Switched to: Static" << std::endl;
+        notification_feed.addNotification("Camera Mode [Static]");
         m_camera.setCameraMode(CameraMode::STATIC);
     }
 
     if (key == sf::Keyboard::F2) {
         std::cout << "[Camera] Mode Switched to: Panning" << std::endl;
+        notification_feed.addNotification("Camera Mode [Panning]");
         m_camera.setCameraMode(CameraMode::PANNING);
     }
 
     if (key == sf::Keyboard::F3) {
         std::cout << "[Camera] Mode Switched to: Following" << std::endl;
+        notification_feed.addNotification("Camera Mode [Following]");
         m_camera.setCameraMode(CameraMode::FOLLOWING);
     }
 }

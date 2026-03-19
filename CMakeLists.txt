@@ -105,6 +105,8 @@ set(SOURCE_FILES
         src/UI/FeedbackFade/VignetteFade.cpp
         src/UI/ItemSlot/ItemSlot.h
         src/UI/ItemSlot/ItemSlot.cpp
+        src/UI/NotificationFeed/NotificationFeed.h
+        src/UI/NotificationFeed/NotificationFeed.cpp
 
 )  # Sets variable SOURCE_FILES to hold names & locations of files that need to be compiled into the application
 add_executable(TopDownSFML ${SOURCE_FILES})  # Names the application and tells compiler which source files to use
