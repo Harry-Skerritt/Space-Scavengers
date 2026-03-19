@@ -20,7 +20,6 @@ class Player : public AnimatedObject {
 public:
     explicit Player(SharedContext* context, TileMap* tile_map);
 
-    void init() override;
     void update(float dt) override;
 
     // Movement
@@ -54,7 +53,7 @@ private:
     void handleAnimations();
 // Vars
 private:
-    float player_scale = 1.0f;
+    sf::Vector2f player_scale = {1.0f, 1.0f};
 
     sf::Vector2i spawn_loc; // In grid pos
 
@@ -81,8 +80,8 @@ private:
 
     // --- Animations ---
     float anim_hold_time = 0.12f;
-    int sprite_size = 64;
-    sf::Vector2i player_sprite_dims = { sprite_size, sprite_size };
+    sf::Vector2i sprite_size_i = static_cast<sf::Vector2i>(sprite_size);
+
     // Idle
     AnimationData front_idle_animation {
         0,
@@ -90,7 +89,7 @@ private:
         anim_hold_time * 2,
         true,
         {0, 0},
-        player_sprite_dims
+        sprite_size_i
     };
 
     AnimationData side_idle_animation {
@@ -98,8 +97,8 @@ private:
         2,
         anim_hold_time,
         true,
-        {0, sprite_size},
-        player_sprite_dims
+        {0, sprite_size_i.x},
+        sprite_size_i
     };
 
     AnimationData rear_idle_animation {
@@ -107,8 +106,8 @@ private:
         2,
         anim_hold_time,
         true,
-        {0, (sprite_size * 2)},
-        player_sprite_dims
+        {0, (sprite_size_i.x * 2)},
+        sprite_size_i
     };
 
     // Walk
@@ -117,8 +116,8 @@ private:
         4,
         anim_hold_time,
         true,
-        {0, (sprite_size * 3)},
-        player_sprite_dims
+        {0, (sprite_size_i.x * 3)},
+        sprite_size_i
     };
 
     AnimationData side_walk_animation {
@@ -126,8 +125,8 @@ private:
         4,
         anim_hold_time,
         true,
-        {0, (sprite_size * 4)},
-        player_sprite_dims
+        {0, (sprite_size_i.x * 4)},
+        sprite_size_i
     };
 
     AnimationData rear_walk_animation {
@@ -135,8 +134,8 @@ private:
         4,
         anim_hold_time,
         true,
-        {0, (sprite_size * 5)},
-        player_sprite_dims
+        {0, (sprite_size_i.x * 5)},
+        sprite_size_i
     };
 
 };

@@ -27,7 +27,8 @@ class Cursor : public GameObject {
 public:
     explicit Cursor(SharedContext* context);
 
-    void init() override;
+    void init();
+
     void update(float dt) override;
 
     void setCursorState(CursorState state);

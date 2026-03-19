@@ -118,6 +118,7 @@ void Game::loadTextures() {
 
 	// Load Textures - World
 	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
+	textures.loadTexture("temp-moon-tileset", "World/temp_moon_tileset.png");
 
 	// Load Textures - Player
 	textures.loadTexture("player-main", "Player/player_main-blue.png");
@@ -129,6 +130,11 @@ void Game::loadTextures() {
 	textures.loadTexture("cursor-not-allowed", "Cursor/disabled.png");
 	textures.loadTexture("cursor-pickaxe", "Cursor/tool_pickaxe.png");
 	textures.loadTexture("cursor-grab", "Cursor/hand_open.png");
+
+	// Load Texture - Collectables
+	textures.loadTexture("collectable-oxygen", "Collectables/oxygen.png");
+	textures.loadTexture("collectable-medpack", "Collectables/medpack.png");
+	textures.loadTexture("collectable-ammo", "Collectables/ammo.png");
 }
 
 void Game::loadFonts() {

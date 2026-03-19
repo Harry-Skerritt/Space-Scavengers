@@ -9,6 +9,12 @@
 #include <string>
 #include "../../World/Camera.h"
 
+struct ItemSaveData {
+    std::string item_type;
+    int grid_x;
+    int grid_y;
+};
+
 struct LoadData {
     int slot_no = 0;
     std::string creation_date = "";
@@ -25,6 +31,7 @@ struct SaveData {
     int tile_map_x = 0;
     int tile_map_y = 0;
     long world_seed = 0;
+    bool debug_mode = false;
 
     // Camera
     CameraMode camera_mode = CameraMode::PANNING;
@@ -42,7 +49,7 @@ struct SaveData {
 
     // Items
     int item_count = 0 ;
-    std::vector<GameObject> items = {};
+    std::vector<ItemSaveData> items = {};
 };
 
 #endif //SAVEDATA_H

@@ -10,8 +10,6 @@
 GameObject::GameObject(SharedContext* context)
     : m_context(context), m_grid_pos(0, 0), m_world_pos(0.f, 0.f) {}
 
-// Virtual
-void GameObject::init() {}
 
 void GameObject::update(float dt) {
     m_sprite.setPosition(m_world_pos);
@@ -27,9 +25,7 @@ void GameObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 void GameObject::setTexture(sf::Texture *texture) {
     m_texture = texture;
     m_sprite.setTexture(*m_texture);
-
-    sf::FloatRect bounds = m_sprite.getLocalBounds();
-    m_sprite.setOrigin(bounds.width / 2.f, bounds.height / 2.f);
+    m_sprite.setOrigin(sprite_size.x / 2.0f, sprite_size.y);
 }
 
 
@@ -45,4 +41,12 @@ void GameObject::setWorldPos(const sf::Vector2f &pos) {
     m_sprite.setPosition(m_world_pos);
 }
 
+sf::FloatRect GameObject::getGlobalBounds() const {
+    return sf::FloatRect {
+        m_world_pos.x,
+        m_world_pos.y,
+        sprite_size.x,
+        sprite_size.y
+    };
+}
 
