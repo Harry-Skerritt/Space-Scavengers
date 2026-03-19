@@ -8,6 +8,7 @@
 #include <random>
 
 #include "Biomes.h"
+#include "../../GameObjects/Collectables/Base/Collectable.h"
 
 ProceduralGenerator::ProceduralGenerator(TileMap *tilemap)
    : m_tilemap(tilemap)
@@ -158,5 +159,10 @@ bool ProceduralGenerator::isInRadius(const int x, const int y, const int r) cons
    }
 
    return true;
+}
+
+std::vector<std::unique_ptr<Collectable>> placeCollectables() {
+   // Collectables cannot be placed on solid tiles
+   // Collectables can only be placed within certain biomes
 }
 

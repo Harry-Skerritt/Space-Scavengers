@@ -7,7 +7,8 @@
 #include "../../Game.h"
 #include "../../UI/UIColourPalette.h"
 #include "../../Tools.h"
-#include "../../GameObjects/Collectables/OxygenTank.h"
+#include "../../GameObjects/Collectables/MedPack/MedPack.h"
+#include "../../GameObjects/Collectables/OxygenTank/OxygenTank.h"
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
 #include "../../UI/UIBar/UIBar.h"
@@ -21,8 +22,14 @@ GameState::GameState(SharedContext* context) :
     player(context, &tilemap),
     generator(&tilemap)
 {
+    /*
     main_tileset.setTexture(
         m_context->textures->getTexture("main-tileset"),{ 16, 16 });
+        */
+
+    main_tileset.setTexture(
+        m_context->textures->getTexture("temp-moon-tileset"),{ 64, 64 });
+
     tilemap.setTileset(main_tileset, TileLayer::BACKGROUND);
 
     // Window
@@ -153,7 +160,9 @@ void GameState::loadSavedGame(const std::string &path) {
 
 
     // World
-    // Todo: Handle world size
+    m_context->tilemap_size = { data.tile_map_x, data.tile_map_y };
+    tilemap.setWorldSize(m_context->tilemap_size);
+
     generator.generateMap(std::nullopt, data.world_seed);
 
     // Camera
@@ -178,7 +187,14 @@ void GameState::loadSavedGame(const std::string &path) {
             auto tank = std::make_unique<OxygenTank>(m_context);
             tank->setGridPos({item_data.grid_x, item_data.grid_y});
             collectables.push_back(std::move(tank));
-        }else {
+        }
+        else if (item_data.item_type == "health_pack") {
+            std::cout << "[GameState] Spawning Health Pack at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
+            auto pack = std::make_unique<MedPack>(m_context);
+            pack->setGridPos({item_data.grid_x, item_data.grid_y});
+            collectables.push_back(std::move(pack));
+        }
+        else {
             std::cerr << "[GameState] Unknown item type in save: " << item_data.item_type << std::endl;
         }
         // Other types

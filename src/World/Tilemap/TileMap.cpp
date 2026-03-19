@@ -95,6 +95,20 @@ void TileMap::setTile(const int x, const int y, const SimpleTile simple_tile, co
     quad[3].position = sf::Vector2f(px, py + TILE_SIZE);
 }
 
+void TileMap::setWorldSize(sf::Vector2i world_size) {
+    m_width = world_size.x;
+    m_height = world_size.y;
+
+    m_grid.resize(m_width * m_height);
+
+    m_background_verts.setPrimitiveType(sf::Quads);
+    m_background_verts.resize(m_width * m_height * 4);
+
+    m_foreground_verts.setPrimitiveType(sf::Quads);
+    m_foreground_verts.resize(m_width * m_height * 4);
+}
+
+
 std::vector<Tile*> TileMap::getNavMap() {
     std::vector<Tile*> traversable_nodes;
     traversable_nodes.reserve(m_width * m_height);

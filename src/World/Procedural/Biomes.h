@@ -13,9 +13,19 @@
 
 
 enum class BiomeType {
-    GRASS,
-    STONE,
-    OTHER,
+    LANDING_ZONE,
+    INNER_MOON,
+    OUTER_MOON,
+    MOON_CRUST,
+    OUTER_SPACE,
+};
+
+enum class CollectableTypes {
+    OXYGEN,
+    HEALTH,
+    SHIP_PARTS,
+    AMMO,
+    NONE,
 };
 
 struct Biome {
@@ -29,65 +39,122 @@ struct Biome {
 
     std::vector<SimpleTile> main_tile_variants;
     std::vector<SimpleTile> secondary_tile_variants;
+
+    std::vector<CollectableTypes> allowed_collectables;
+    bool can_enemies_spawn;
 };
 
-inline Biome grass_biome = {
-    "Grass",
-    BiomeType::GRASS,
-    20,
+// 0, 25
+inline Biome landing_biome = {
+    "Landing-Zone",
+    BiomeType::LANDING_ZONE,
+    15,
     {
         0,
         -1,
         false,
     },
     {
-        25,
+        1,
         -1,
         true,
     },
     {},
     {},
+    { CollectableTypes::NONE },
+    false,
 };
 
-inline Biome stone_biome = {
-    "Stone",
-    BiomeType::STONE,
+// 109, 126
+inline Biome inner_moon_biome = {
+    "Inner-Moon",
+    BiomeType::INNER_MOON,
     40,
     {
-    109,
+    2,
     -1,
     false
     },
     {
-    126,
+    3,
     -1,
     true
     },
     {},
-    {}
+    {},
+    { CollectableTypes::OXYGEN, CollectableTypes::SHIP_PARTS },
+    true,
 };
 
-inline Biome other_biome = {
-    "Other",
-    BiomeType::OTHER,
+// 62, 65
+inline Biome outer_moon_biome = {
+    "Outer-Moon",
+    BiomeType::OUTER_MOON,
     60,
     {
-    62,
+        4,
+        -1,
+        false
+    },
+    {
+        5,
+        -1,
+        true,
+    },
+    {},
+{},
+    { CollectableTypes::OXYGEN, CollectableTypes::HEALTH, CollectableTypes::SHIP_PARTS, CollectableTypes::AMMO },
+    true,
+};
+
+
+// 62, 65
+inline Biome moon_crust_biome = {
+    "Moon-Crust",
+    BiomeType::MOON_CRUST,
+    70,
+    {
+    6,
     -1,
     false
     },
     {
-    65,
+    6,
     -1,
     true,
     },
     {},
     {},
+{ CollectableTypes::OXYGEN, CollectableTypes::HEALTH, CollectableTypes::SHIP_PARTS, CollectableTypes::AMMO },
+true,
 };
 
 // 62 65
+inline Biome outer_space_biome = {
+    "Outer-Space",
+    BiomeType::OUTER_SPACE,
+    120,
+    {
+        7,
+        -1,
+        true
+        },
+{
+    7,
+    -1,
+    true,
+    },
+{},
+{},
+{ CollectableTypes::NONE },
+    false,
+};
+
+
+
+// 62 65
 inline std::vector<Biome> biome_registry = {
-    grass_biome, stone_biome, other_biome
+    landing_biome, inner_moon_biome, outer_moon_biome, moon_crust_biome, outer_space_biome
 };
 
 #endif //TOPDOWNSFML_BIOMES_H

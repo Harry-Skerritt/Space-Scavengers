@@ -2,17 +2,17 @@
 // Created by Harry Skerritt on 19/03/2026.
 //
 
-#include "OxygenTank.h"
+#include "MedPack.h"
 
-#include "../../Managers/SharedContext.h"
-#include "../../Managers/TextureManager/TextureManager.h"
-#include "../Player/Player.h"
+#include "../../../Managers/SharedContext.h"
+#include "../../../Managers/TextureManager/TextureManager.h"
+#include "../../Player/Player.h"
 
-OxygenTank::OxygenTank(SharedContext *context)
+MedPack::MedPack(SharedContext *context)
     : Collectable(context)
 {
     // --- Setup Textures ---
-    setTexture(m_context->textures->getTexture("collectable-oxygen"));
+    setTexture(m_context->textures->getTexture("collectable-medpack"));
 
     const auto sprite_scale_x = TileMap::getTileSize() / sprite_size.x;
     const auto sprite_scale_y = TileMap::getTileSize() / sprite_size.y;
@@ -20,11 +20,11 @@ OxygenTank::OxygenTank(SharedContext *context)
 }
 
 
-void OxygenTank::update(float dt) {
+void MedPack::update(float dt) {
     Collectable::update(dt);
 }
 
-void OxygenTank::draw(sf::RenderTarget &target, sf::RenderStates states) const {
+void MedPack::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     Collectable::draw(target, states);
 
     // Debug Bounding Box
@@ -34,23 +34,18 @@ void OxygenTank::draw(sf::RenderTarget &target, sf::RenderStates states) const {
         rect.setSize({bounds.width, bounds.height});
         rect.setPosition({bounds.left, bounds.top});
         rect.setFillColor(sf::Color::Transparent);
-        rect.setOutlineColor(sf::Color::Magenta);
+        rect.setOutlineColor(sf::Color::Yellow);
         rect.setOutlineThickness(2.f);
         target.draw(rect, states);
     }
 }
 
 
-void OxygenTank::onPickup(Player *player) {
+void MedPack::onPickup(Player *player) {
     if (!isCollected()) {
-        std::cout << "OxygenTank::onPickup" << std::endl;
-        player->changeOxygen(oxygen_amount);
+        std::cout << "MedPack::onPickup" << std::endl;
+        player->changeHealth(health_amount);
         collect();
     }
 
 }
-
-
-
-
-

@@ -26,6 +26,8 @@ public:
 
     void setTile(int x, int y, SimpleTile simple_tile, TileLayer layer = TileLayer::BACKGROUND);
 
+    void setWorldSize(sf::Vector2i world_size);
+
     bool setTileHovered(int x, int y, bool hovered);
 
     Tile* getTile(int x, int y);
