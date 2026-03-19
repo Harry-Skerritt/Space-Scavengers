@@ -40,16 +40,24 @@ void NotificationFeed::update(float dt) {
 }
 
 void NotificationFeed::draw(sf::RenderTarget &target, sf::RenderStates states) const {
-    float x = 980.0f;
-    float y = target.getSize().y - 40.0f;
+    const sf::View view = target.getView();
+    const sf::Vector2f view_size = view.getSize();
+    const sf::Vector2f view_center = view.getCenter();
+
+    const float view_right = view_center.x + (view_size.x / 2.0f);
+    const float view_bottom = view_center.y + (view_size.y / 2.0f);
+
+    float y = view_bottom - 40.0f;
 
     for (int i = m_notifications.size() - 1; i >= 0; --i) {
-        sf::RenderStates localStates = states;
-        localStates.transform.translate(x, y);
+        sf::RenderStates render_states = sf::RenderStates::Default;
 
-        target.draw(m_notifications[i].text, localStates);
+        const float text_width = m_notifications[i].text.getGlobalBounds().width;
+        const float x_pos = view_right - text_width - 20.0f;
 
-        y -= 25.0f;
+        render_states.transform.translate(x_pos, y);
+        target.draw(m_notifications[i].text, render_states);
+        y -= 30.0f;
     }
 }
 

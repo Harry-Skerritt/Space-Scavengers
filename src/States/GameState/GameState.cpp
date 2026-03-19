@@ -474,7 +474,7 @@ void GameState::handleCollectables(float dt) {
                 msg = "+10 Ammo";
 
 
-            notification_feed.addNotification("Picked up " + msg);
+            notification_feed.addNotification( msg);
         }
     }
 
