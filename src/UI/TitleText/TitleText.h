@@ -4,6 +4,8 @@
 
 #ifndef TITLETEXT_H
 #define TITLETEXT_H
+#pragma once
+
 #include "../Base/UIElement.h"
 #include "../../Managers/SharedContext.h"
 

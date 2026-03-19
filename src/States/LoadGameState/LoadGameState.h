@@ -4,6 +4,7 @@
 
 #ifndef LOADGAMESTATE_H
 #define LOADGAMESTATE_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 

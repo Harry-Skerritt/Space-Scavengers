@@ -4,6 +4,7 @@
 
 #ifndef UICOLOURPALETTE_H
 #define UICOLOURPALETTE_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 

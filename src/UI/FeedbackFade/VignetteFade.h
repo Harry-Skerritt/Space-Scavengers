@@ -4,6 +4,7 @@
 
 #ifndef FEEDBACKFADE_H
 #define FEEDBACKFADE_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 #include <string>

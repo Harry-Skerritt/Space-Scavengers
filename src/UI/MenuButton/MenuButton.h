@@ -4,6 +4,8 @@
 
 #ifndef MENUBUTTON_H
 #define MENUBUTTON_H
+#pragma once
+
 #include "../Base/UIElement.h"
 
 

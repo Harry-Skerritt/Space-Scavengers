@@ -4,6 +4,7 @@
 
 #ifndef CURSOR_H
 #define CURSOR_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 

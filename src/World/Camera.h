@@ -4,6 +4,7 @@
 
 #ifndef CAMERA_H
 #define CAMERA_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 

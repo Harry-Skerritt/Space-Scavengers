@@ -187,7 +187,8 @@ std::string SaveManager::getSaveFileName(bool is_autosave) {
     std::time_t now_time = std::chrono::system_clock::to_time_t(now);
 
     std::tm bt{};
-#if defined(_MSC_VER)
+
+#ifdef _WIN32
     localtime_s(&bt, &now_time);
 #else
     localtime_r(&now_time, &bt);

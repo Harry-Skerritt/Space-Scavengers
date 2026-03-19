@@ -4,9 +4,11 @@
 
 #ifndef SAVEMANAGER_H
 #define SAVEMANAGER_H
+#pragma once
 
 #include <vector>
 #include <chrono>
+#include <format>
 #include <ctime>
 #include <iomanip>
 #include <sstream>

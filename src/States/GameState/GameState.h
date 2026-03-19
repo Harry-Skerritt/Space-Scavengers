@@ -4,6 +4,7 @@
 
 #ifndef GAMESTATE_H
 #define GAMESTATE_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 

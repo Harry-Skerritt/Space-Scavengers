@@ -4,6 +4,7 @@
 
 #ifndef ANIMATEDOBJECT_H
 #define ANIMATEDOBJECT_H
+#pragma once
 
 #include "../GameObject.h"
 #include "Animator/Animator.h"

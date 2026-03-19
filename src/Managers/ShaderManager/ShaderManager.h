@@ -4,6 +4,7 @@
 
 #ifndef SHADERMANAGER_H
 #define SHADERMANAGER_H
+#pragma once
 
 #include <map>
 #include <string>
