@@ -13,9 +13,9 @@
 
 
 enum class BiomeType {
-    Grass,
-    Stone,
-    Other,
+    GRASS,
+    STONE,
+    OTHER,
 };
 
 struct Biome {
@@ -33,7 +33,7 @@ struct Biome {
 
 inline Biome grass_biome = {
     "Grass",
-    BiomeType::Grass,
+    BiomeType::GRASS,
     20,
     {
         0,
@@ -51,7 +51,7 @@ inline Biome grass_biome = {
 
 inline Biome stone_biome = {
     "Stone",
-    BiomeType::Stone,
+    BiomeType::STONE,
     40,
     {
     109,
@@ -69,7 +69,7 @@ inline Biome stone_biome = {
 
 inline Biome other_biome = {
     "Other",
-    BiomeType::Other,
+    BiomeType::OTHER,
     60,
     {
     62,

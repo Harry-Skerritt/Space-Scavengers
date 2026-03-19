@@ -4,6 +4,7 @@
 
 #ifndef UIELEMENT_H
 #define UIELEMENT_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 

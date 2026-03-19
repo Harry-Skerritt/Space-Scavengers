@@ -4,7 +4,9 @@
 
 #ifndef MENUBUTTON_H
 #define MENUBUTTON_H
-#include "../UIElement.h"
+#pragma once
+
+#include "../Base/UIElement.h"
 
 
 class MenuButton : public UIElement {

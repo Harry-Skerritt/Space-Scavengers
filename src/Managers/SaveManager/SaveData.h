@@ -27,12 +27,18 @@ struct SaveData {
     long world_seed = 0;
 
     // Camera
-    CameraMode camera_mode = CameraMode::Panning;
+    CameraMode camera_mode = CameraMode::PANNING;
     float camera_zoom = 0.0f;
 
     // Player
     int player_x = 0;
     int player_y = 0;
+    int player_spawn_x = 0;
+    int player_spawn_y = 0;
+    float player_health = 0.0f;
+    float player_oxygen = 0.0f;
+    bool player_alive = false;
+    int death_count = 0;
 
     // Items
     int item_count = 0 ;

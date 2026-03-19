@@ -9,8 +9,8 @@
 enum class BiomeType; // Forward dec
 
 enum class TileLayer {
-    Background,
-    Foreground,
+    BACKGROUND,
+    FOREGROUND,
 };
 
 

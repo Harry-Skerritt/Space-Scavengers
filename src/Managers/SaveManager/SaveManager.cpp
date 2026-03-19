@@ -43,6 +43,12 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data) c
     // Player
     save_data["player"]["x"] = data.player_x;
     save_data["player"]["y"] = data.player_y;
+    save_data["player"]["spawn_x"] = data.player_spawn_x;
+    save_data["player"]["spawn_y"] = data.player_spawn_y;
+    save_data["player"]["health"] = data.player_health;
+    save_data["player"]["oxygen"] = data.player_oxygen;
+    save_data["player"]["alive"] = data.player_alive;
+    save_data["player"]["death_count"] = data.death_count;
 
     // Items
     save_data["items"]["count"] = data.item_count;
@@ -95,6 +101,12 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
         // Player
         save_data.player_x = j["player"]["x"].get<int>();
         save_data.player_y = j["player"]["y"].get<int>();
+        save_data.player_spawn_x = j["player"]["spawn_x"].get<int>();
+        save_data.player_spawn_y = j["player"]["spawn_y"].get<int>();
+        save_data.player_health = j["player"]["health"].get<float>();
+        save_data.player_oxygen = j["player"]["oxygen"].get<float>();
+        save_data.player_alive = j["player"]["alive"].get<bool>();
+        save_data.death_count = j["player"]["death_count"].get<int>();
 
         // Items
         save_data.item_count = j["items"]["count"].get<int>();
@@ -175,7 +187,8 @@ std::string SaveManager::getSaveFileName(bool is_autosave) {
     std::time_t now_time = std::chrono::system_clock::to_time_t(now);
 
     std::tm bt{};
-#if defined(_MSC_VER)
+
+#ifdef _WIN32
     localtime_s(&bt, &now_time);
 #else
     localtime_r(&now_time, &bt);

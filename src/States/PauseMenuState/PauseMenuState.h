@@ -4,6 +4,7 @@
 
 #ifndef PAUSEMENUSTATE_H
 #define PAUSEMENUSTATE_H
+#pragma once
 
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/StateManager/State.h"
@@ -30,7 +31,7 @@ private:
     void setupBackgrounds();
     void setupTitle();
     void setupButtons();
-    void exitState();
+    void exitState() const;
 
 // Vars
 private:

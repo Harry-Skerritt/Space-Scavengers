@@ -4,9 +4,11 @@
 
 #ifndef SAVEMANAGER_H
 #define SAVEMANAGER_H
+#pragma once
 
 #include <vector>
 #include <chrono>
+#include <format>
 #include <ctime>
 #include <iomanip>
 #include <sstream>
@@ -16,7 +18,7 @@
 
 #include <nlohmann/json.hpp>
 
-#include "../../GameObjects/GameObject.h"
+#include "../../GameObjects/Base/GameObject.h"
 #include "SaveData.h"
 
 
@@ -33,10 +35,10 @@ public:
     }
 
     std::string saveGame(const std::string& filename, SaveData& data) const;
-    std::optional<SaveData> loadGame(const std::string& filename) const;
+    [[nodiscard]] std::optional<SaveData> loadGame(const std::string& filename) const;
 
     bool setSaveDirectory(const std::string& path);
-    std::string getSaveDirectory() const { return m_save_dir; };
+    [[nodiscard]] std::string getSaveDirectory() const { return m_save_dir; };
     bool isSaveFiles();
 
     std::string getSaveFileName(bool is_autosave = false);

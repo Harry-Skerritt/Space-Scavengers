@@ -4,6 +4,7 @@
 
 #ifndef TOPDOWNSFML_MAINMENUSTATE_H
 #define TOPDOWNSFML_MAINMENUSTATE_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 

@@ -4,6 +4,7 @@
 
 #ifndef TOOLS_H
 #define TOOLS_H
+#pragma once
 
 namespace Tools {
     inline sf::Vector2f getPositionScaling(const sf::RenderWindow& window, const sf::Vector2f base_pos) {

@@ -4,7 +4,9 @@
 
 #ifndef TITLETEXT_H
 #define TITLETEXT_H
-#include "../UIElement.h"
+#pragma once
+
+#include "../Base/UIElement.h"
 #include "../../Managers/SharedContext.h"
 
 class TitleText : public UIElement {

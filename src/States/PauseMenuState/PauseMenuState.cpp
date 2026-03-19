@@ -4,7 +4,7 @@
 
 #include "PauseMenuState.h"
 
-#include "../UIColourPalette.h"
+#include "../../UI/UIColourPalette.h"
 #include "../../Managers/TextureManager/TextureManager.h"
 
 PauseMenuState::PauseMenuState(SharedContext *context)
@@ -14,14 +14,15 @@ PauseMenuState::PauseMenuState(SharedContext *context)
 
     m_camera.setCameraMaxZoom(1.0f);
     m_camera.setCameraMinZoom(1.0f);
-    m_camera.setCameraMode(CameraMode::Static);
+    m_camera.setCameraMode(CameraMode::STATIC);
 
     const auto window_size = m_context->window->getSize();
     PauseMenuState::handleResize(static_cast<float>(window_size.x), static_cast<float>(window_size.y));
 
+    // Todo: Remove?
     // Allow the correct cursor state whilst in menu
     m_incoming_cursor = m_context->cursor_state;
-    m_context->cursor_state = CursorState::Point;
+    m_context->cursor_state = CursorState::POINT;
 
     // Position Elements
     setupBackgrounds();
@@ -39,6 +40,7 @@ void PauseMenuState::update(float dt) {
 
 void PauseMenuState::render(sf::RenderWindow &window) {
     window.setView(*m_camera.getCameraView());
+
     m_pause_shader->setUniform("time", m_elapsed_time);
     window.draw(m_background, m_pause_shader);
     window.draw(m_background_shadow);
@@ -121,7 +123,6 @@ void PauseMenuState::setupTitle() {
     );
 
     m_title.setFont(m_context->fonts->getFont("dream-mma"));
-    m_title.setCharacterSize(40);
     m_title.setMainColour(UIPalette::title_main_colour);
     m_title.setShadowColour(UIPalette::title_shadow_colour);
     m_title.setShadowEnabled(true);
@@ -202,8 +203,7 @@ void PauseMenuState::setupButtons() {
     m_menu_button.setTextSize(40);
 }
 
-void PauseMenuState::exitState() {
-    m_context->cursor_state = m_incoming_cursor;
+void PauseMenuState::exitState() const {
     m_context->state_manager->popState();
 }
 

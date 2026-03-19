@@ -16,6 +16,7 @@ Player::Player(SharedContext* context, TileMap* tile_map)
     animator.addAnimation("walk-front", front_walk_animation);
     animator.addAnimation("walk-side", side_walk_animation);
     animator.addAnimation("walk-rear", rear_walk_animation);
+
 }
 
 
@@ -26,18 +27,12 @@ void Player::init() {
     setTexture(m_context->textures->getTexture("player-main"));
     m_sprite.setScale(player_scale, player_scale);
 
-
-    setGridPos({55, 55});
-
     animator.play("idle-front");
 }
 
 void Player::update(float dt) {
     AnimatedObject::update(dt);
     handleAnimations();
-
-
-
     move(dt);
 }
 
@@ -56,6 +51,7 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     target.draw(rect, states);
 }
 
+// --- Movement ---
 void Player::move(float dt) {
     if (current_path.empty() && !waypoints.empty()) {
         current_path = pathfinding.findPath(m_grid_pos, waypoints.front());
@@ -72,7 +68,7 @@ void Player::move(float dt) {
         current_path.clear();
         if (!waypoints.empty()) waypoints.pop_front();
 
-        m_direction = Direction::Neutral;
+        m_direction = Direction::NEUTRAL;
         return;
     }
 
@@ -86,9 +82,9 @@ void Player::move(float dt) {
     if (distance > 0.1f) {
         if (std::abs(dir.x) > std::abs(dir.y)) {
             // Horizontal
-            m_direction = (dir.x > 0) ? Direction::Right : Direction::Left;
+            m_direction = (dir.x > 0) ? Direction::RIGHT : Direction::LEFT;
         } else {
-            m_direction = (dir.y > 0) ? Direction::Down : Direction::Up;
+            m_direction = (dir.y > 0) ? Direction::DOWN : Direction::UP;
         }
     }
 
@@ -102,28 +98,103 @@ void Player::move(float dt) {
     }
 }
 
-
 void Player::enqueueWaypoint(const sf::Vector2i pos) {
     waypoints.push_back(pos);
 }
 
+// --- Spawn ---
+void Player::respawnPlayer() {
+    setGridPos(spawn_loc);
+    oxygen_level = MAX_OXYGEN;
+    health_level = MAX_HEALTH;
+    player_alive = true;
+    animator.play("idle-front");
+}
+
+
+// --- Stats ---
+float Player::getHealthPercentage() const {
+    if (MAX_HEALTH <= 0.0f) return 0.0f;
+
+    float health = std::max(0.0f, health_level);
+    return (health / MAX_HEALTH);
+}
+
+void Player::setHealth(const float health) {
+    health_level = health;
+
+    if (health_level <= 0.0f) {
+        health_level = 0.0f;
+        player_alive = false;
+    }
+
+    if (health_level > MAX_HEALTH) {
+        health_level = MAX_HEALTH;
+    }
+}
+
+void Player::changeHealth(const float amount) {
+    health_level += amount;
+
+    if (health_level <= 0.0f) {
+        health_level = 0.0f;
+        player_alive = false;
+        std::cout << "Player dead" << std::endl;
+    }
+
+    if (health_level > MAX_HEALTH) {
+        health_level = MAX_HEALTH;
+    }
+}
+
+float Player::getOxygenPercentage() const {
+    if (MAX_OXYGEN <= 0.0f ) return 0.0f;
+
+    float oxygen = std::max(0.0f, oxygen_level);
+    return (oxygen / MAX_OXYGEN);
+}
+
+void Player::setOxygen(const float oxygen) {
+    oxygen_level = oxygen;
+
+    if (oxygen_level <= 0.0f) {
+        oxygen_level = 0.0f;
+    }
+
+    if (oxygen_level > MAX_OXYGEN) {
+        oxygen_level = MAX_OXYGEN;
+    }
+}
+
+void Player::changeOxygen(const float amount) {
+    oxygen_level += amount;
+
+    if (oxygen_level < 0.0f) {
+        oxygen_level = 0.0f;
+    } else if (oxygen_level > MAX_OXYGEN) {
+        oxygen_level = MAX_OXYGEN;
+    }
+}
+
+
+
 
 // --- PRIVATE ---
 void Player::handleAnimations() {
-    if (m_direction == Direction::Neutral) {
+    if (m_direction == Direction::NEUTRAL) {
         // Not Moving
         animator.play("idle-front");
         m_sprite.setScale(player_scale, player_scale);
-    } else if (m_direction == Direction::Right) {
+    } else if (m_direction == Direction::RIGHT) {
         animator.play("walk-side");
         m_sprite.setScale(player_scale, player_scale);
-    } else if (m_direction == Direction::Left) {
+    } else if (m_direction == Direction::LEFT) {
         animator.play("walk-side");
         m_sprite.setScale(-player_scale, player_scale);
-    } else if (m_direction == Direction::Up) {
+    } else if (m_direction == Direction::UP) {
         animator.play("walk-rear");
         m_sprite.setScale(player_scale, player_scale);
-    } else if (m_direction == Direction::Down) {
+    } else if (m_direction == Direction::DOWN) {
         animator.play("walk-front");
         m_sprite.setScale(player_scale, player_scale);
     }

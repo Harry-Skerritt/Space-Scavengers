@@ -4,6 +4,7 @@
 
 #ifndef GAMESTATE_H
 #define GAMESTATE_H
+#pragma once
 
 #include <SFML/Graphics.hpp>
 
@@ -12,6 +13,8 @@
 #include "../../Managers/StateManager/State.h"
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/SaveManager/SaveManager.h"
+#include "../../UI/FeedbackFade/VignetteFade.h"
+#include "../../UI/UIBar/UIBar.h"
 
 #include "../../World/Camera.h"
 #include "../../World/Tilemap/TileMap.h"
@@ -35,27 +38,61 @@ public:
     void handleMouseScrolled(float delta) override;
     void handleResize(float width, float height) override;
 
+private:
+    // Save
     void saveGame();
     void modifySave();
     void loadSavedGame(const std::string& path);
+    void fillSaveData(SaveData& data) const;
+
+    // UI
+    void setupUI();
+    void updateUI(float dt);
+    void updateOxygen(float dt);
+
+    // Player
+    void hurtPlayer(float amount);
+    void handlePlayerDeath();
+
+    // Flags
+    void handleRespawnFlag();
+    void handleSaveFlags();
+
 
 // Vars
 private:
     SharedContext* m_context;
 
-    // Save
+    // --- Save ---
     SaveData m_current_save_data;
     std::string m_current_save_path;
 
     // Player
     Player player;
+    int death_count = 0;
 
-    // World & Tile Map
+    // --- UI ---
+    sf::Sprite pp_vignette;
+
+    // Health
+    UIBar health_bar;
+    VignetteFade player_hurt_effect;
+
+    // Oxygen
+    UIBar oxygen_bar;
+    bool oxygen_low_colour = false;
+    float oxygen_flash_timer = 0.0f;
+    float oxygen_depreciation_rate = 0.6f; // ~ 5 minutes
+    float no_oxygen_harm_amount = 20.0f;
+    float oxygen_timer = 0.0f;
+
+
+    // --- World & Tile Map ---
     TileMap tilemap;
     Tileset main_tileset;
     ProceduralGenerator generator;
 
-    // Camera
+    // --- Camera ---
     Camera m_camera;
     sf::Vector2i last_hovered_tile = {-1, -1};
 

@@ -4,8 +4,8 @@
 
 #include "GameObject.h"
 
-#include "../Game.h"
-#include "../Managers/SharedContext.h"
+#include "../../Game.h"
+#include "../../Managers/SharedContext.h"
 
 GameObject::GameObject(SharedContext* context)
     : m_context(context), m_grid_pos(0, 0), m_world_pos(0.f, 0.f) {}
