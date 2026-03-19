@@ -37,6 +37,8 @@ public:
     float getHealthPercentage() const;
     void setHealth(float health);
     void changeHealth(float amount);
+    bool canPickupHealth() const { return can_pickup_health; }
+
 
     bool isPlayerAlive() const { return player_alive; }
     void setPlayerAlive(const bool alive) { player_alive = alive; }
@@ -45,12 +47,20 @@ public:
     float getOxygenPercentage() const;
     void setOxygen(float oxygen);
     void changeOxygen(float amount);
+    bool canPickupOxygen() const { return can_pickup_oxygen; }
+
+    // Ammo
+    int getAmmo() const { return ammo_level; }
+    void setAmmo(const int ammo) { ammo_level = ammo; }
+    void changeAmmo(float amount);
+    bool canPickupAmmo() const { return can_pickup_ammo; }
 
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
 private:
     void handleAnimations();
+    void checkAllowedPickups();
 // Vars
 private:
     sf::Vector2f player_scale = {1.0f, 1.0f};
@@ -71,11 +81,19 @@ private:
     // --- Stats ---
     const float MAX_OXYGEN = 255;
     float oxygen_level = MAX_OXYGEN;
+    bool can_pickup_oxygen = true;
 
     const float MAX_HEALTH = 255;
     float health_level = MAX_HEALTH;
+    bool can_pickup_health = true;
 
     bool player_alive = true;
+
+    // --- Ammo ---
+    const int STARTING_AMMO = 100;
+    const int MAX_AMMO = 999;
+    int ammo_level = STARTING_AMMO;
+    bool can_pickup_ammo = true;
 
 
     // --- Animations ---

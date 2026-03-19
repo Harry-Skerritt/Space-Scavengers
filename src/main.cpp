@@ -1,6 +1,7 @@
 #include <iostream>
 #include <SFML/Graphics.hpp>
 #include "Game.h"
+#include "UI/UIColourPalette.h"
 
 
 int main()
@@ -74,7 +75,7 @@ int main()
         
 
         //'render' element of the game loop
-        window.clear(sf::Color::Black);
+        window.clear(UIPalette::space_colour);
         game.render();
         window.display();
     }

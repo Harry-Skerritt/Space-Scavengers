@@ -44,8 +44,13 @@ void MedPack::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 void MedPack::onPickup(Player *player) {
     if (!isCollected()) {
         std::cout << "MedPack::onPickup" << std::endl;
-        player->changeHealth(health_amount);
-        collect();
+        if (player->canPickupHealth()) {
+            player->changeHealth(health_amount);
+            collect();
+        } else {
+            // Todo: Add an error here
+        }
     }
+
 
 }
