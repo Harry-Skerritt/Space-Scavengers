@@ -8,6 +8,7 @@
 
 #include <SFML/Graphics.hpp>
 
+#include "../../GameObjects/Bullet/Bullet.h"
 #include "../../GameObjects/Collectables/Base/Collectable.h"
 #include "../../GameObjects/Player/Player.h"
 
@@ -57,6 +58,7 @@ private:
     void hurtPlayer(float amount);
     void handlePlayerDeath();
     sf::Vector2i chooseSafePlayerSpawn();
+    void updateBullets(float dt);
 
     // Flags
     void handleRespawnFlag();
@@ -77,6 +79,7 @@ private:
     // Player
     Player player;
     int death_count = 0;
+    std::vector<Bullet> bullets;
 
     // --- UI ---
     sf::Sprite pp_vignette;

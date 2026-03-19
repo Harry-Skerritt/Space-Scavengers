@@ -17,6 +17,14 @@
 #include "../MainMenuState/MainMenuState.h"
 #include "../PauseMenuState/PauseMenuState.h"
 
+// Todo:
+// - Add Ship Parts
+// - Add win state
+// - Add Shooting
+// - Add Enemies
+// - Add Opening Cut scene / lore
+// - Add noise variation to world
+
 GameState::GameState(SharedContext* context) :
     m_context(context),
     tilemap(context->tilemap_size.x, context->tilemap_size.y),
@@ -96,6 +104,7 @@ void GameState::update(float dt) {
     // --- Player ---
     updateOxygen(dt);
     handlePlayerDeath();
+    updateBullets(dt);
 
     // --- UI ---
     updateUI(dt);
@@ -113,6 +122,11 @@ void GameState::render(sf::RenderWindow &window) {
     // Collectables
     for (const auto& collectable : collectables) {
         window.draw(*collectable);
+    }
+
+    // Bullets
+    for (auto& bullet : bullets) {
+        window.draw(bullet);
     }
 
 
@@ -179,6 +193,7 @@ void GameState::loadSavedGame(const std::string &path) {
     player.setHealth(data.player_health);
     player.setOxygen(data.player_oxygen);
     player.setPlayerAlive(data.player_alive);
+    player.setAmmo(data.player_ammo);
     death_count = data.death_count;
 
     // Items
@@ -232,6 +247,7 @@ void GameState::fillSaveData(SaveData &data) const {
     data.player_health = player.getHealth();
     data.player_oxygen = player.getOxygen();
     data.player_alive = player.isPlayerAlive();
+    data.player_ammo = player.getAmmo();
     data.death_count = death_count;
 
     // Items
@@ -420,6 +436,24 @@ sf::Vector2i GameState::chooseSafePlayerSpawn() {
     return { 0, 0 };
 }
 
+void GameState::updateBullets(float dt) {
+    for (auto& bullet : bullets) {
+        bullet.update(dt);
+
+        sf::Vector2f bullet_world_pos = bullet.getPosition();
+        sf::Vector2i grid_pos = tilemap.worldToGrid(bullet_world_pos);
+
+        if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
+            if (tilemap.getTile(grid_pos.x, grid_pos.y)->is_solid) {
+                bullet.setDead();
+            }
+        }
+    }
+
+    bullets.erase(std::remove_if(bullets.begin(), bullets.end(),
+              [](const Bullet& b) { return b.isDead(); }), bullets.end());
+}
+
 
 // --- Flags ---
 void GameState::handleRespawnFlag() {
@@ -548,7 +582,21 @@ void GameState::handleMouseButtons(const sf::Event& event) {
                     player.enqueueWaypoint(grid_pos);
                 }
             }
+        }
 
+        if (event.mouseButton.button == sf::Mouse::Right) {
+            sf::Vector2f mouse_pos = m_context->window->mapPixelToCoords(
+                sf::Mouse::getPosition(*m_context->window),
+                *m_camera.getCameraView()
+            );
+            if (player.getAmmo() > 0) {
+                auto player_pos = sf::Vector2f(
+                    player.getSpritePos().x,
+                    player.getSpritePos().y - tilemap.getTileSize() / 2.0f
+                );
+                bullets.push_back(Bullet(player_pos, mouse_pos, m_context));
+                player.changeAmmo(-1);
+            }
         }
     }
 

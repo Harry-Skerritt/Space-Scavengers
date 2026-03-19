@@ -90,6 +90,8 @@ set(SOURCE_FILES
         src/GameObjects/Collectables/MedPack/MedPack.cpp
         src/GameObjects/Collectables/AmmoPickup/AmmoPickup.h
         src/GameObjects/Collectables/AmmoPickup/AmmoPickup.cpp
+        src/GameObjects/Bullet/Bullet.h
+        src/GameObjects/Bullet/Bullet.cpp
 
         src/UI/Base/UIElement.h
         src/UI/Base/UIElement.cpp

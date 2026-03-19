@@ -49,6 +49,7 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data) c
     save_data["player"]["health"] = data.player_health;
     save_data["player"]["oxygen"] = data.player_oxygen;
     save_data["player"]["alive"] = data.player_alive;
+    save_data["player"]["ammo"] = data.player_ammo;
     save_data["player"]["death_count"] = data.death_count;
 
     // Items
@@ -117,6 +118,7 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
         save_data.player_health = j["player"]["health"].get<float>();
         save_data.player_oxygen = j["player"]["oxygen"].get<float>();
         save_data.player_alive = j["player"]["alive"].get<bool>();
+        save_data.player_ammo = j["player"]["ammo"].get<int>();
         save_data.death_count = j["player"]["death_count"].get<int>();
 
         // Items
