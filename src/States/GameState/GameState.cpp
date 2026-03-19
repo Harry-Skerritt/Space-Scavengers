@@ -125,6 +125,8 @@ void GameState::render(sf::RenderWindow &window) {
     window.draw(player_hurt_effect);
     window.draw(oxygen_bar);
     window.draw(health_bar);
+    window.draw(ammo_qty);
+    window.draw(ship_part_qty);
 }
 
 // --- Save ---
@@ -263,7 +265,7 @@ void GameState::setupUI() {
     oxygen_bar.setOutlineThickness(4.0f);
     oxygen_bar.setPosition(Tools::getPositionScaling(
         *m_context->window,
-        { 0.0, 570.0f }
+        { 0.0, 550.0f }
     ));
     oxygen_bar.setSize({ 310.0f, 40.0f });
     oxygen_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
@@ -277,19 +279,47 @@ void GameState::setupUI() {
     health_bar.setOutlineThickness(4.0f);
     health_bar.setPosition(Tools::getPositionScaling(
         *m_context->window,
-        { 0.0,  630.0f }
+        { 0.0,  610.0f }
     ));
     health_bar.setSize({ 280.0f, 40.0f });
     health_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
     health_bar.setGradientColour(UIPalette::health_fill_colour);
     health_bar.setFillPercent(player.getHealthPercentage());
     health_bar.setIconTexture(m_context->textures->getTexture("ui-health-icon"));
+
+
+    // Ammo Slot
+    ammo_qty.setPosition(Tools::getPositionScaling(
+        *m_context->window,
+    { 0.0,  660.0f }
+    ));
+    ammo_qty.setFont(m_context->fonts->getFont("dream-mma"));
+    ammo_qty.setTextColour(sf::Color::White);
+    ammo_qty.setIconTexture(m_context->textures->getTexture("collectable-ammo"));
+    ammo_qty.setTextSize(20);
+    ammo_qty.setSize({ 140.0f, 50.0f });
+    ammo_qty.setItemAmount(player.getAmmo());
+
+    // Ship Part
+    ship_part_qty.setPosition(Tools::getPositionScaling(
+        *m_context->window,
+    { 150.0,  660.0f }
+    ));
+    ship_part_qty.setFont(m_context->fonts->getFont("dream-mma"));
+    ship_part_qty.setTextColour(sf::Color::White);
+    ship_part_qty.setIconTexture(m_context->textures->getTexture("collectable-oxygen"));
+    ship_part_qty.setTextSize(20);
+    ship_part_qty.setSize({ 140.0f, 50.0f });
+    ship_part_qty.setItemAmount(0);
 }
 
 void GameState::updateUI(float dt) {
+    // -- Health --
     player_hurt_effect.update(dt);
-    oxygen_bar.setFillPercent(player.getOxygenPercentage());
     health_bar.setFillPercent(player.getHealthPercentage());
+
+    // -- Oxygen --
+    oxygen_bar.setFillPercent(player.getOxygenPercentage());
 
     // Handle O2 flash when low
     if (player.getOxygen() <= 10.0f && player.getOxygen() > 0.0f) {
@@ -310,6 +340,14 @@ void GameState::updateUI(float dt) {
 
     if (player.getOxygen() <= 0.0f) {
         oxygen_bar.setBackgroundColour(sf::Color::Transparent);
+    }
+
+    // -- Ammo --
+    ammo_qty.setItemAmount(player.getAmmo());
+    if (player.getAmmo() <= 10) {
+        ammo_qty.setTextColour(sf::Color::Red);
+    } else {
+        ammo_qty.setTextColour(sf::Color::White);
     }
 }
 

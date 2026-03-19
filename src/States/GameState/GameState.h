@@ -15,6 +15,7 @@
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../UI/FeedbackFade/VignetteFade.h"
+#include "../../UI/ItemSlot/ItemSlot.h"
 #include "../../UI/UIBar/UIBar.h"
 
 #include "../../World/Camera.h"
@@ -90,6 +91,13 @@ private:
     float oxygen_depreciation_rate = 0.6f; // ~ 5 minutes
     float no_oxygen_harm_amount = 20.0f;
     float oxygen_timer = 0.0f;
+
+    // Ammo
+    ItemSlot ammo_qty;
+    bool ammo_low_colour = false;
+
+    // Ship Parts
+    ItemSlot ship_part_qty;
 
 
     // --- World & Tile Map ---
