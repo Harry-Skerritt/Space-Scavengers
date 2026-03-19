@@ -6,15 +6,17 @@
 
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/TextureManager/TextureManager.h"
+#include "../Player/Player.h"
 
 OxygenTank::OxygenTank(SharedContext *context)
     : Collectable(context)
 {
     // --- Setup Textures ---
-    const auto sprite_scale = TileMap::getTileSize() / sprite_size;
     setTexture(m_context->textures->getTexture("collectable-oxygen"));
-    m_sprite.setScale(sprite_scale, sprite_scale);
-    m_sprite.setOrigin(sprite_size / 2.0f, sprite_size);
+
+    const auto sprite_scale_x = TileMap::getTileSize() / sprite_size.x;
+    const auto sprite_scale_y = TileMap::getTileSize() / sprite_size.y;
+    m_sprite.setScale(sprite_scale_x, sprite_scale_y);
 }
 
 
@@ -39,7 +41,12 @@ void OxygenTank::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 }
 
 
-void OxygenTank::onPickup(GameObject *object) {
+void OxygenTank::onPickup(Player *player) {
+    if (!isCollected()) {
+        std::cout << "OxygenTank::onPickup" << std::endl;
+        player->changeOxygen(oxygen_amount);
+        collect();
+    }
 
 }
 

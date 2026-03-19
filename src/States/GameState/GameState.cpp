@@ -82,20 +82,18 @@ void GameState::update(float dt) {
     const auto window = m_context->window;
     m_camera.updateMovement(window);
 
-    // Flags
+    // --- Flags ---
     handleRespawnFlag();
     handleSaveFlags();
 
-    // Collectables
-    for (const auto& collectable : collectables) {
-        collectable->update(dt);
-    }
+    // --- Collectables ---
+    handleCollectables(dt);
 
-    // Player
+    // --- Player ---
     updateOxygen(dt);
     handlePlayerDeath();
 
-    // UI
+    // --- UI ---
     updateUI(dt);
 
 }
@@ -335,6 +333,24 @@ void GameState::handleSaveFlags() {
 }
 
 
+// --- Collectables ---
+void GameState::handleCollectables(float dt) {
+    for (auto& collectable : collectables) {
+        collectable->update(dt);
+
+        // Handle collision with collectable objects
+        if (collectable->getGlobalBounds().contains(player.getSpritePos())) {
+            collectable->onPickup(&player);
+        }
+    }
+
+    // Handle deletion of collected objets
+    std::erase_if(collectables, [](const std::unique_ptr<Collectable>& item) {
+        return item->isCollected();
+    });
+}
+
+
 
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {
@@ -346,15 +362,17 @@ void GameState::handleResize(const float width, const float height) {
 }
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
+    // Pause Menu
     if (key == sf::Keyboard::Escape) {
         m_context->state_manager->pushState(std::make_unique<PauseMenuState>(m_context));
     }
 
-    // Todo: Deprecate?
-    if (key == sf::Keyboard::S) {
-        modifySave();
+    // Debug
+    if (key == sf::Keyboard::F5) {
+        m_context->debug_mode = !m_context->debug_mode;
     }
 
+    // Camera Modes
     if (key == sf::Keyboard::F1) {
         std::cout << "[Camera] Mode Switched to: Static" << std::endl;
         m_camera.setCameraMode(CameraMode::STATIC);

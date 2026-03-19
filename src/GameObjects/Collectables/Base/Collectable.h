@@ -4,7 +4,8 @@
 
 #ifndef COLLECTABLE_H
 #define COLLECTABLE_H
-#include "../../Base/GameObject.h"
+
+#include "../../Player/Player.h"
 
 
 class Collectable : public  GameObject {
@@ -15,11 +16,20 @@ public:
 
     void update(float dt) override;
 
-    virtual void onPickup(GameObject* object) = 0;
+    virtual void onPickup(Player* player) = 0;
+
+    bool isCollected() const { return m_collected; }
+    void collect() { m_collected = true; }
 
 
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+
+// Vars
+private:
+    bool m_collected = false;
+
+
 
 };
 

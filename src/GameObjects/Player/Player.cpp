@@ -21,9 +21,10 @@ Player::Player(SharedContext* context, TileMap* tile_map)
 
 
     // --- Setup Textures ---
-    player_scale = TileMap::getTileSize() / static_cast<float>(sprite_size);
     setTexture(m_context->textures->getTexture("player-main"));
-    m_sprite.setScale(player_scale, player_scale);
+    player_scale.x = TileMap::getTileSize() / sprite_size.x;
+    player_scale.y = TileMap::getTileSize() / sprite_size.x;
+    m_sprite.setScale(player_scale);
 
     animator.play("idle-front");
 
@@ -186,19 +187,19 @@ void Player::handleAnimations() {
     if (m_direction == Direction::NEUTRAL) {
         // Not Moving
         animator.play("idle-front");
-        m_sprite.setScale(player_scale, player_scale);
+        m_sprite.setScale(player_scale.x, player_scale.y);
     } else if (m_direction == Direction::RIGHT) {
         animator.play("walk-side");
-        m_sprite.setScale(player_scale, player_scale);
+        m_sprite.setScale(player_scale.x, player_scale.y);
     } else if (m_direction == Direction::LEFT) {
         animator.play("walk-side");
-        m_sprite.setScale(-player_scale, player_scale);
+        m_sprite.setScale(-player_scale.x, player_scale.y);
     } else if (m_direction == Direction::UP) {
         animator.play("walk-rear");
-        m_sprite.setScale(player_scale, player_scale);
+        m_sprite.setScale(player_scale.x, player_scale.y);
     } else if (m_direction == Direction::DOWN) {
         animator.play("walk-front");
-        m_sprite.setScale(player_scale, player_scale);
+        m_sprite.setScale(player_scale.x, player_scale.y);
     }
 }
 

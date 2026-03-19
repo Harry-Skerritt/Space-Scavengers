@@ -10,6 +10,5 @@ void AnimatedObject::update(float dt) {
     animator.update(dt);
     const sf::IntRect frame = animator.getUVRect();
     m_sprite.setTextureRect(frame);
-    m_sprite.setOrigin(static_cast<float>(frame.width) / 2.0f, static_cast<float>(frame.height));
 }
 

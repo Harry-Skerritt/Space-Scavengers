@@ -59,6 +59,9 @@ private:
     void handleRespawnFlag();
     void handleSaveFlags();
 
+    // Collectables
+    void handleCollectables(float dt);
+
 
 // Vars
 private:

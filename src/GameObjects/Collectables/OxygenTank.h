@@ -14,14 +14,15 @@ public:
 
     void update(float dt) override;
 
-    void onPickup(GameObject *object) override;
+    void onPickup(Player *player) override;
 
 protected:
     void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
 
 // Vars
 private:
-    float sprite_size = 64.0f;
+    float oxygen_amount = 20.0f;
+
 
 
 };
