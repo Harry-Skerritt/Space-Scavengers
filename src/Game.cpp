@@ -129,6 +129,9 @@ void Game::loadTextures() {
 	textures.loadTexture("cursor-not-allowed", "Cursor/disabled.png");
 	textures.loadTexture("cursor-pickaxe", "Cursor/tool_pickaxe.png");
 	textures.loadTexture("cursor-grab", "Cursor/hand_open.png");
+
+	// Load Texture - Collectables
+	textures.loadTexture("collectable-oxygen", "Collectables/oxygen.png");
 }
 
 void Game::loadFonts() {

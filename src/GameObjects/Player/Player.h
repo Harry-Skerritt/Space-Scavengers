@@ -20,7 +20,6 @@ class Player : public AnimatedObject {
 public:
     explicit Player(SharedContext* context, TileMap* tile_map);
 
-    void init() override;
     void update(float dt) override;
 
     // Movement

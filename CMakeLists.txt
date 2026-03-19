@@ -82,6 +82,10 @@ set(SOURCE_FILES
         src/GameObjects/Player/Player.cpp
         src/GameObjects/Cursor/Cursor.h
         src/GameObjects/Cursor/Cursor.cpp
+        src/GameObjects/Collectables/Base/Collectable.h
+        src/GameObjects/Collectables/Base/Collectable.cpp
+        src/GameObjects/Collectables/OxygenTank.h
+        src/GameObjects/Collectables/OxygenTank.cpp
 
         src/UI/Base/UIElement.h
         src/UI/Base/UIElement.cpp

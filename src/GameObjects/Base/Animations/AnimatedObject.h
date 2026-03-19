@@ -16,7 +16,6 @@ class AnimatedObject : public GameObject {
 public:
     explicit AnimatedObject(SharedContext* context);
 
-    void init() override;
     void update(float dt) override;
 
 protected:

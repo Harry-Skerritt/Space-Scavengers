@@ -8,6 +8,7 @@
 
 #include <SFML/Graphics.hpp>
 
+#include "../../GameObjects/Collectables/Base/Collectable.h"
 #include "../../GameObjects/Player/Player.h"
 
 #include "../../Managers/StateManager/State.h"
@@ -95,6 +96,9 @@ private:
     // --- Camera ---
     Camera m_camera;
     sf::Vector2i last_hovered_tile = {-1, -1};
+
+    // --- Collectables ---
+    std::vector<std::unique_ptr<Collectable>> collectables;
 
 
 

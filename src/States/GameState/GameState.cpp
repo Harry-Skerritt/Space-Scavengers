@@ -7,6 +7,7 @@
 #include "../../Game.h"
 #include "../../UI/UIColourPalette.h"
 #include "../../Tools.h"
+#include "../../GameObjects/Collectables/OxygenTank.h"
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
 #include "../../UI/UIBar/UIBar.h"
@@ -30,9 +31,6 @@ GameState::GameState(SharedContext* context) :
 
     SaveManager::getInstance().setSaveDirectory("../Data/Saves/");
 
-    // Player
-    player.init();
-
     // Camera
     m_camera.setCameraMaxZoom(6.0f);
     m_camera.setCameraMinZoom(0.9f);
@@ -40,6 +38,12 @@ GameState::GameState(SharedContext* context) :
 
     // World Gen
     generator.setFillPercent(0.55f);
+
+    // DEBUG
+    auto oxygen_debug = std::make_unique<OxygenTank>(m_context);
+    oxygen_debug->setGridPos({50, 50});
+    collectables.push_back(std::move(oxygen_debug));
+
 
     // Handle Loading a Save
     if (!m_context->file_to_load.empty()) {
@@ -82,6 +86,11 @@ void GameState::update(float dt) {
     handleRespawnFlag();
     handleSaveFlags();
 
+    // Collectables
+    for (const auto& collectable : collectables) {
+        collectable->update(dt);
+    }
+
     // Player
     updateOxygen(dt);
     handlePlayerDeath();
@@ -98,6 +107,11 @@ void GameState::render(sf::RenderWindow &window) {
     tilemap.renderGrid(window, sf::RenderStates::Default);
 
     window.draw(player);
+
+    // Collectables
+    for (const auto& collectable : collectables) {
+        window.draw(*collectable);
+    }
 
 
     // UI

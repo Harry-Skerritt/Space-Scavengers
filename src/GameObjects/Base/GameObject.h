@@ -28,7 +28,6 @@ public:
     explicit GameObject(SharedContext* context);
     ~GameObject() override = default;
 
-    virtual void init();
     virtual void update(float dt);
 
     void setGridPos(const sf::Vector2i& pos);
@@ -55,7 +54,7 @@ protected:
     sf::Vector2f m_world_pos;
 
     sf::Sprite m_sprite;
-    sf::Texture* m_texture;
+    sf::Texture* m_texture = nullptr;
 
     Direction m_direction = Direction::NEUTRAL;
 

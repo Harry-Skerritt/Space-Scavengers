@@ -17,18 +17,18 @@ Player::Player(SharedContext* context, TileMap* tile_map)
     animator.addAnimation("walk-side", side_walk_animation);
     animator.addAnimation("walk-rear", rear_walk_animation);
 
-}
 
 
-void Player::init() {
-    player_scale = TileMap::getTileSize() / static_cast<float>(sprite_size);
 
     // --- Setup Textures ---
+    player_scale = TileMap::getTileSize() / static_cast<float>(sprite_size);
     setTexture(m_context->textures->getTexture("player-main"));
     m_sprite.setScale(player_scale, player_scale);
 
     animator.play("idle-front");
+
 }
+
 
 void Player::update(float dt) {
     AnimatedObject::update(dt);
@@ -41,14 +41,16 @@ void Player::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
 
     // Debug Bounding Box
-    sf::RectangleShape rect;
-    auto bounds = m_sprite.getGlobalBounds();
-    rect.setSize({bounds.width, bounds.height});
-    rect.setPosition({bounds.left, bounds.top});
-    rect.setFillColor(sf::Color::Transparent);
-    rect.setOutlineColor(sf::Color::Red);
-    rect.setOutlineThickness(2.f);
-    target.draw(rect, states);
+    if (m_context->debug_mode) {
+        sf::RectangleShape rect;
+        auto bounds = m_sprite.getGlobalBounds();
+        rect.setSize({bounds.width, bounds.height});
+        rect.setPosition({bounds.left, bounds.top});
+        rect.setFillColor(sf::Color::Transparent);
+        rect.setOutlineColor(sf::Color::Red);
+        rect.setOutlineThickness(2.f);
+        target.draw(rect, states);
+    }
 }
 
 // --- Movement ---
