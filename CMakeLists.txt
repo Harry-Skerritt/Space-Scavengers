@@ -88,6 +88,8 @@ set(SOURCE_FILES
         src/GameObjects/Collectables/OxygenTank/OxygenTank.cpp
         src/GameObjects/Collectables/MedPack/MedPack.h
         src/GameObjects/Collectables/MedPack/MedPack.cpp
+        src/GameObjects/Collectables/AmmoPickup/AmmoPickup.h
+        src/GameObjects/Collectables/AmmoPickup/AmmoPickup.cpp
 
         src/UI/Base/UIElement.h
         src/UI/Base/UIElement.cpp

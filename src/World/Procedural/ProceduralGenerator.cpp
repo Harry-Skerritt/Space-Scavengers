@@ -8,7 +8,10 @@
 #include <random>
 
 #include "Biomes.h"
+#include "../../GameObjects/Collectables/AmmoPickup/AmmoPickup.h"
 #include "../../GameObjects/Collectables/Base/Collectable.h"
+#include "../../GameObjects/Collectables/MedPack/MedPack.h"
+#include "../../GameObjects/Collectables/OxygenTank/OxygenTank.h"
 
 ProceduralGenerator::ProceduralGenerator(TileMap *tilemap)
    : m_tilemap(tilemap)
@@ -161,8 +164,82 @@ bool ProceduralGenerator::isInRadius(const int x, const int y, const int r) cons
    return true;
 }
 
-std::vector<std::unique_ptr<Collectable>> placeCollectables() {
+std::vector<std::unique_ptr<Collectable>> ProceduralGenerator::placeCollectables(SharedContext* context, const std::optional<long> world_seed) {
    // Collectables cannot be placed on solid tiles
    // Collectables can only be placed within certain biomes
+   // Needs to be seed based (although item placement is only done for a new world)
+
+   std::vector<std::unique_ptr<Collectable>> spawned_items;
+
+   if (world_seed.has_value()) {
+      m_current_seed = world_seed.value();
+      std::cout << "[ProcGen] Using provided seed for item placement: " << m_current_seed << std::endl;
+   }
+   std::cout << "[ProcGen] No seed given. Using locally stored seed... " << m_current_seed << std::endl;
+
+   std::mt19937 gen(static_cast<unsigned int>(m_current_seed + m_item_seed_offset));
+   std::uniform_real_distribution<float> dist(0.0f, 1.0f);
+
+   for (int y = 0; y < m_height; y++) {
+      for (int x = 0; x < m_width; x++) {
+
+         // Only place on non-solid tiles
+         if (m_ca_map[x + y * m_width] != 0) continue;
+
+         const Biome* biome = getBiomeAt(x, y);
+         if (biome->allowed_collectables.empty()) continue;
+
+         // Will the tile have an item
+         if (dist(gen) < global_spawn_density) {
+
+            // Determine total weight
+            float total_weight = 0.0f;
+            for (const auto& entry : biome->allowed_collectables) {
+               total_weight += entry.spawn_chance;
+            }
+
+            std::uniform_real_distribution<float> weight_dist(0.0f, total_weight);
+            float roll = weight_dist(gen);
+
+            // Choose item to place from random
+            CollectableTypes chosen_type = {};
+            float cumulative_weight = 0.0f;
+
+            for (const auto& entry : biome->allowed_collectables) {
+               cumulative_weight += entry.spawn_chance;
+               if (roll <= cumulative_weight) {
+                  chosen_type = entry.type;
+                  break;
+               }
+            }
+
+            // Place Item
+            std::unique_ptr<Collectable> item = nullptr;
+
+            if (chosen_type == CollectableTypes::OXYGEN) {
+               item = std::make_unique<OxygenTank>(context);
+            }
+            else if (chosen_type == CollectableTypes::HEALTH) {
+               item = std::make_unique<MedPack>(context);
+            }
+            else if (chosen_type == CollectableTypes::SHIP_PARTS) {
+               // Todo: Add
+               std::cout << "[ProcGen] - Ship Part Generated -" << std::endl;
+            }
+            else if (chosen_type == CollectableTypes::AMMO) {
+               item = std::make_unique<AmmoPickup>(context);
+            }
+
+            if (item) {
+               item->setGridPos({x, y});
+               spawned_items.push_back(std::move(item));
+               break;
+            }
+         }
+      }
+   }
+
+   std::cout << "[ProcGen] Placed " << spawned_items.size() << " items" << std::endl;
+   return spawned_items;
 }
 

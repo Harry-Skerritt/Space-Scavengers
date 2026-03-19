@@ -134,6 +134,7 @@ void Game::loadTextures() {
 	// Load Texture - Collectables
 	textures.loadTexture("collectable-oxygen", "Collectables/oxygen.png");
 	textures.loadTexture("collectable-medpack", "Collectables/medpack.png");
+	textures.loadTexture("collectable-ammo", "Collectables/ammo.png");
 }
 
 void Game::loadFonts() {

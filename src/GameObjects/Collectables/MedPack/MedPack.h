@@ -4,6 +4,8 @@
 
 #ifndef MEDPACK_H
 #define MEDPACK_H
+#pragma once
+
 #include "../Base/Collectable.h"
 
 

@@ -63,11 +63,14 @@ GameState::GameState(SharedContext* context) :
         // World Generator
         generator.generateMap();
 
+        // Item placement
+        collectables = generator.placeCollectables(m_context);
+
         // Camera
         m_camera.setCameraMode(CameraMode::FOLLOWING);
 
         // Player
-        player.setPlayerSpawn({ 55, 55 });
+        player.setPlayerSpawn(chooseSafePlayerSpawn());
         player.respawnPlayer();
 
         // UI
@@ -341,6 +344,35 @@ void GameState::hurtPlayer(float amount) {
     player.changeHealth(amount);
     player_hurt_effect.startFeedback();
 }
+
+sf::Vector2i GameState::chooseSafePlayerSpawn() {
+    sf::Vector2i tilemap_size = m_context->tilemap_size;
+    sf::Vector2i world_centre = {tilemap_size.x / 2, tilemap_size.y / 2};
+
+    // Spawn in the centre if that's possible
+    if (Tile* t = tilemap.getTile(world_centre.x, world_centre.y); t && !t->is_solid) {
+        return world_centre;
+    }
+
+    // Find the closest to the centre that is spawnable
+    for (int radius = 1; radius < std::max(tilemap_size.x, tilemap_size.y); ++radius) {
+        for (int x = world_centre.x - radius; x <= world_centre.x + radius; ++x) {
+            for (int y = world_centre.y - radius; y <= world_centre.y + radius; ++y) {
+
+                if (x == world_centre.x - radius || x == world_centre.x + radius ||
+                    y == world_centre.y - radius || y == world_centre.y + radius) {
+                    if (Tile* t = tilemap.getTile(x, y); t && !t->is_solid) {
+                        return { x, y };
+                    }
+                }
+            }
+        }
+    }
+
+    // Fallback
+    return { 0, 0 };
+}
+
 
 // --- Flags ---
 void GameState::handleRespawnFlag() {

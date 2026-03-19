@@ -4,8 +4,9 @@
 
 #ifndef OXYGENTANK_H
 #define OXYGENTANK_H
-#include "../Base/Collectable.h"
+#pragma once
 
+#include "../Base/Collectable.h"
 
 class OxygenTank : public Collectable {
 // Funcs

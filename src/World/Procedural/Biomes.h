@@ -11,7 +11,20 @@
 
 #include "../Tilemap/Tiles.h"
 
+// --- Collectable Spawning ---
+enum class CollectableTypes {
+    OXYGEN,
+    HEALTH,
+    SHIP_PARTS,
+    AMMO,
+};
 
+struct CollectableSpawn {
+    CollectableTypes type;
+    float spawn_chance;
+};
+
+// --- Biomes ---
 enum class BiomeType {
     LANDING_ZONE,
     INNER_MOON,
@@ -20,13 +33,7 @@ enum class BiomeType {
     OUTER_SPACE,
 };
 
-enum class CollectableTypes {
-    OXYGEN,
-    HEALTH,
-    SHIP_PARTS,
-    AMMO,
-    NONE,
-};
+
 
 struct Biome {
     std::string biome_name;
@@ -40,8 +47,9 @@ struct Biome {
     std::vector<SimpleTile> main_tile_variants;
     std::vector<SimpleTile> secondary_tile_variants;
 
-    std::vector<CollectableTypes> allowed_collectables;
+    std::vector<CollectableSpawn> allowed_collectables;
     bool can_enemies_spawn;
+    float enemy_spawn_chance;
 };
 
 // 0, 25
@@ -61,8 +69,9 @@ inline Biome landing_biome = {
     },
     {},
     {},
-    { CollectableTypes::NONE },
+    {},
     false,
+    0.0f,
 };
 
 // 109, 126
@@ -82,8 +91,12 @@ inline Biome inner_moon_biome = {
     },
     {},
     {},
-    { CollectableTypes::OXYGEN, CollectableTypes::SHIP_PARTS },
+    {
+        { CollectableTypes::OXYGEN, 1.0f},
+        { CollectableTypes::SHIP_PARTS, 0.2f }
+    },
     true,
+    0.15f,
 };
 
 // 62, 65
@@ -102,9 +115,15 @@ inline Biome outer_moon_biome = {
         true,
     },
     {},
-{},
-    { CollectableTypes::OXYGEN, CollectableTypes::HEALTH, CollectableTypes::SHIP_PARTS, CollectableTypes::AMMO },
+    {},
+    {
+        { CollectableTypes::OXYGEN, 0.8f },
+        { CollectableTypes::HEALTH, 0.4f },
+        { CollectableTypes::SHIP_PARTS, 0.3f},
+        { CollectableTypes::AMMO, 0.5f}
+    },
     true,
+    0.25f,
 };
 
 
@@ -125,8 +144,14 @@ inline Biome moon_crust_biome = {
     },
     {},
     {},
-{ CollectableTypes::OXYGEN, CollectableTypes::HEALTH, CollectableTypes::SHIP_PARTS, CollectableTypes::AMMO },
-true,
+    {
+        { CollectableTypes::OXYGEN, 0.2f },
+        { CollectableTypes::HEALTH, 0.6f },
+        { CollectableTypes::SHIP_PARTS, 1.0f },
+        { CollectableTypes::AMMO, 1.2f }
+    },
+    true,
+    0.1f,
 };
 
 // 62 65
@@ -146,8 +171,9 @@ inline Biome outer_space_biome = {
     },
 {},
 {},
-{ CollectableTypes::NONE },
+{},
     false,
+    0.0f,
 };
 
 

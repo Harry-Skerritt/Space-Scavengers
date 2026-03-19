@@ -54,6 +54,7 @@ private:
     // Player
     void hurtPlayer(float amount);
     void handlePlayerDeath();
+    sf::Vector2i chooseSafePlayerSpawn();
 
     // Flags
     void handleRespawnFlag();

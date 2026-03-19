@@ -4,6 +4,7 @@
 
 #ifndef COLLECTABLE_H
 #define COLLECTABLE_H
+#pragma once
 
 #include "../../Player/Player.h"
 
