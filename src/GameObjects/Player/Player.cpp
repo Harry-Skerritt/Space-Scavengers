@@ -6,6 +6,8 @@
 
 #include <cmath>
 
+#include "../Collectables/MedPack/MedPack.h"
+
 Player::Player(SharedContext* context, TileMap* tile_map)
     : AnimatedObject(context), tile_map(tile_map), pathfinding(tile_map)
 {
@@ -34,6 +36,7 @@ Player::Player(SharedContext* context, TileMap* tile_map)
 void Player::update(float dt) {
     AnimatedObject::update(dt);
     handleAnimations();
+    checkAllowedPickups();
     move(dt);
 }
 
@@ -179,7 +182,16 @@ void Player::changeOxygen(const float amount) {
     }
 }
 
+// --- Ammo ---
+void Player::changeAmmo(float amount) {
+    ammo_level += amount;
 
+    if (ammo_level < 0.0f) {
+        ammo_level = 0.0f;
+    } else if (ammo_level > MAX_AMMO) {
+        ammo_level = MAX_AMMO;
+    }
+}
 
 
 // --- PRIVATE ---
@@ -202,5 +214,27 @@ void Player::handleAnimations() {
         m_sprite.setScale(player_scale.x, player_scale.y);
     }
 }
+
+void Player::checkAllowedPickups() {
+    // Ammo
+    can_pickup_ammo = true;
+    if (ammo_level >= MAX_AMMO) {
+        can_pickup_ammo = false;
+    }
+
+
+    // Health
+    can_pickup_health = true;
+    if (health_level >= MAX_HEALTH) {
+        can_pickup_health = false;
+    }
+
+    // Oxygen
+    can_pickup_oxygen = true;
+    if (oxygen_level >= MAX_OXYGEN) {
+        can_pickup_oxygen = false;
+    }
+}
+
 
 

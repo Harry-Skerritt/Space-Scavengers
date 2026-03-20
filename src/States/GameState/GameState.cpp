@@ -17,16 +17,21 @@
 #include "../MainMenuState/MainMenuState.h"
 #include "../PauseMenuState/PauseMenuState.h"
 
+// Todo:
+// - Add Ship Parts
+// - Add win state
+// - Add Shooting
+// - Add Enemies
+// - Add Opening Cut scene / lore
+// - Add noise variation to world
+
 GameState::GameState(SharedContext* context) :
     m_context(context),
     tilemap(context->tilemap_size.x, context->tilemap_size.y),
     player(context, &tilemap),
-    generator(&tilemap)
+    generator(&tilemap),
+    notification_feed(m_context->fonts->getFont("space-ranger"))
 {
-    /*
-    main_tileset.setTexture(
-        m_context->textures->getTexture("main-tileset"),{ 16, 16 });
-        */
 
     main_tileset.setTexture(
         m_context->textures->getTexture("temp-moon-tileset"),{ 64, 64 });
@@ -99,6 +104,7 @@ void GameState::update(float dt) {
     // --- Player ---
     updateOxygen(dt);
     handlePlayerDeath();
+    updateBullets(dt);
 
     // --- UI ---
     updateUI(dt);
@@ -118,6 +124,11 @@ void GameState::render(sf::RenderWindow &window) {
         window.draw(*collectable);
     }
 
+    // Bullets
+    for (auto& bullet : bullets) {
+        window.draw(bullet);
+    }
+
 
     // UI
     window.setView(m_context->window->getDefaultView());
@@ -125,6 +136,9 @@ void GameState::render(sf::RenderWindow &window) {
     window.draw(player_hurt_effect);
     window.draw(oxygen_bar);
     window.draw(health_bar);
+    window.draw(ammo_qty);
+    window.draw(ship_part_qty);
+    window.draw(notification_feed);
 }
 
 // --- Save ---
@@ -179,6 +193,7 @@ void GameState::loadSavedGame(const std::string &path) {
     player.setHealth(data.player_health);
     player.setOxygen(data.player_oxygen);
     player.setPlayerAlive(data.player_alive);
+    player.setAmmo(data.player_ammo);
     death_count = data.death_count;
 
     // Items
@@ -232,6 +247,7 @@ void GameState::fillSaveData(SaveData &data) const {
     data.player_health = player.getHealth();
     data.player_oxygen = player.getOxygen();
     data.player_alive = player.isPlayerAlive();
+    data.player_ammo = player.getAmmo();
     data.death_count = death_count;
 
     // Items
@@ -263,7 +279,7 @@ void GameState::setupUI() {
     oxygen_bar.setOutlineThickness(4.0f);
     oxygen_bar.setPosition(Tools::getPositionScaling(
         *m_context->window,
-        { 0.0, 570.0f }
+        { 0.0, 550.0f }
     ));
     oxygen_bar.setSize({ 310.0f, 40.0f });
     oxygen_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
@@ -277,19 +293,47 @@ void GameState::setupUI() {
     health_bar.setOutlineThickness(4.0f);
     health_bar.setPosition(Tools::getPositionScaling(
         *m_context->window,
-        { 0.0,  630.0f }
+        { 0.0,  610.0f }
     ));
     health_bar.setSize({ 280.0f, 40.0f });
     health_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
     health_bar.setGradientColour(UIPalette::health_fill_colour);
     health_bar.setFillPercent(player.getHealthPercentage());
     health_bar.setIconTexture(m_context->textures->getTexture("ui-health-icon"));
+
+
+    // Ammo Slot
+    ammo_qty.setPosition(Tools::getPositionScaling(
+        *m_context->window,
+    { 0.0,  660.0f }
+    ));
+    ammo_qty.setFont(m_context->fonts->getFont("dream-mma"));
+    ammo_qty.setTextColour(sf::Color::White);
+    ammo_qty.setIconTexture(m_context->textures->getTexture("collectable-ammo"));
+    ammo_qty.setTextSize(20);
+    ammo_qty.setSize({ 140.0f, 50.0f });
+    ammo_qty.setItemAmount(player.getAmmo());
+
+    // Ship Part
+    ship_part_qty.setPosition(Tools::getPositionScaling(
+        *m_context->window,
+    { 150.0,  660.0f }
+    ));
+    ship_part_qty.setFont(m_context->fonts->getFont("dream-mma"));
+    ship_part_qty.setTextColour(sf::Color::White);
+    ship_part_qty.setIconTexture(m_context->textures->getTexture("collectable-oxygen"));
+    ship_part_qty.setTextSize(20);
+    ship_part_qty.setSize({ 140.0f, 50.0f });
+    ship_part_qty.setItemAmount(0);
 }
 
 void GameState::updateUI(float dt) {
+    // -- Health --
     player_hurt_effect.update(dt);
-    oxygen_bar.setFillPercent(player.getOxygenPercentage());
     health_bar.setFillPercent(player.getHealthPercentage());
+
+    // -- Oxygen --
+    oxygen_bar.setFillPercent(player.getOxygenPercentage());
 
     // Handle O2 flash when low
     if (player.getOxygen() <= 10.0f && player.getOxygen() > 0.0f) {
@@ -311,6 +355,17 @@ void GameState::updateUI(float dt) {
     if (player.getOxygen() <= 0.0f) {
         oxygen_bar.setBackgroundColour(sf::Color::Transparent);
     }
+
+    // -- Ammo --
+    ammo_qty.setItemAmount(player.getAmmo());
+    if (player.getAmmo() <= 10) {
+        ammo_qty.setTextColour(sf::Color::Red);
+    } else {
+        ammo_qty.setTextColour(sf::Color::White);
+    }
+
+    // --- Notifications ---
+    notification_feed.update(dt);
 }
 
 
@@ -381,6 +436,24 @@ sf::Vector2i GameState::chooseSafePlayerSpawn() {
     return { 0, 0 };
 }
 
+void GameState::updateBullets(float dt) {
+    for (auto& bullet : bullets) {
+        bullet.update(dt);
+
+        sf::Vector2f bullet_world_pos = bullet.getPosition();
+        sf::Vector2i grid_pos = tilemap.worldToGrid(bullet_world_pos);
+
+        if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
+            if (tilemap.getTile(grid_pos.x, grid_pos.y)->is_solid) {
+                bullet.setDead();
+            }
+        }
+    }
+
+    bullets.erase(std::remove_if(bullets.begin(), bullets.end(),
+              [](const Bullet& b) { return b.isDead(); }), bullets.end());
+}
+
 
 // --- Flags ---
 void GameState::handleRespawnFlag() {
@@ -419,6 +492,23 @@ void GameState::handleCollectables(float dt) {
         // Handle collision with collectable objects
         if (collectable->getGlobalBounds().contains(player.getSpritePos())) {
             collectable->onPickup(&player);
+
+            auto collectable_type = collectable->getType();
+            std::string msg;
+
+            std::cout << collectable_type << std::endl;
+
+            if (collectable_type == "oxygen_tank")
+                msg = "+20 Oxygen";
+
+            if (collectable_type == "health_pack")
+                msg = "+20 Health";
+
+            if (collectable_type == "ammo_pickup")
+                msg = "+10 Ammo";
+
+
+            notification_feed.addNotification( msg);
         }
     }
 
@@ -448,21 +538,26 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
     // Debug
     if (key == sf::Keyboard::F5) {
         m_context->debug_mode = !m_context->debug_mode;
+        std::string msg = "Debug Mode: " + std::string(m_context->debug_mode ? "Enabled" : "Disabled");
+        notification_feed.addNotification(msg);
     }
 
     // Camera Modes
     if (key == sf::Keyboard::F1) {
         std::cout << "[Camera] Mode Switched to: Static" << std::endl;
+        notification_feed.addNotification("Camera Mode [Static]");
         m_camera.setCameraMode(CameraMode::STATIC);
     }
 
     if (key == sf::Keyboard::F2) {
         std::cout << "[Camera] Mode Switched to: Panning" << std::endl;
+        notification_feed.addNotification("Camera Mode [Panning]");
         m_camera.setCameraMode(CameraMode::PANNING);
     }
 
     if (key == sf::Keyboard::F3) {
         std::cout << "[Camera] Mode Switched to: Following" << std::endl;
+        notification_feed.addNotification("Camera Mode [Following]");
         m_camera.setCameraMode(CameraMode::FOLLOWING);
     }
 }
@@ -487,7 +582,21 @@ void GameState::handleMouseButtons(const sf::Event& event) {
                     player.enqueueWaypoint(grid_pos);
                 }
             }
+        }
 
+        if (event.mouseButton.button == sf::Mouse::Right) {
+            sf::Vector2f mouse_pos = m_context->window->mapPixelToCoords(
+                sf::Mouse::getPosition(*m_context->window),
+                *m_camera.getCameraView()
+            );
+            if (player.getAmmo() > 0) {
+                auto player_pos = sf::Vector2f(
+                    player.getSpritePos().x,
+                    player.getSpritePos().y - tilemap.getTileSize() / 2.0f
+                );
+                bullets.push_back(Bullet(player_pos, mouse_pos, m_context));
+                player.changeAmmo(-1);
+            }
         }
     }
 

@@ -32,6 +32,10 @@ namespace UIPalette {
 
     inline sf::Color health_outline_colour = sf::Color(145, 61, 61);
     inline sf::Color health_fill_colour = sf::Color(255, 9, 9);
+
+
+    // Not Strictly UI
+    inline sf::Color space_colour = sf::Color(33, 36, 54);
 }
 
 #endif //UICOLOURPALETTE_H

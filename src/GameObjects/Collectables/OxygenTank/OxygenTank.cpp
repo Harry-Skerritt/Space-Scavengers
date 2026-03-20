@@ -44,8 +44,12 @@ void OxygenTank::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 void OxygenTank::onPickup(Player *player) {
     if (!isCollected()) {
         std::cout << "OxygenTank::onPickup" << std::endl;
-        player->changeOxygen(oxygen_amount);
-        collect();
+        if (player->canPickupOxygen()) {
+            player->changeOxygen(oxygen_amount);
+            collect();
+        } else {
+            // Todo: Add an error here
+        }
     }
 
 }

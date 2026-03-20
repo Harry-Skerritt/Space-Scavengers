@@ -13,7 +13,7 @@ class UIBar : public UIElement {
 // Funcs
 public:
 
-    explicit  UIBar(sf::Vector2f size = { 300.0f, 30.0f });
+    explicit UIBar(sf::Vector2f size = { 300.0f, 30.0f });
 
     sf::FloatRect getGlobalBounds() const override;
 
