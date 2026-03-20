@@ -23,6 +23,7 @@
 // - Add Shooting
 // - Add Enemies
 // - Add Opening Cut scene / lore
+// - Allow pathfinding to not be used on [Shift]
 // - Add noise variation to world
 
 GameState::GameState(SharedContext* context) :
