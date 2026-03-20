@@ -53,8 +53,9 @@ GameState::GameState(SharedContext* context) :
     // World Gen
     generator.setFillPercent(0.55f);
 
-    // DEBUG
-
+    // Enemy Pool
+    EnemyManager::getInstance().initialisePool();
+   
     // Handle Loading a Save
     if (!m_context->file_to_load.empty()) {
         // IS loading a save

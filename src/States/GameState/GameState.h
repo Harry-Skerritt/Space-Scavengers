@@ -15,6 +15,8 @@
 #include "../../Managers/StateManager/State.h"
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/SaveManager/SaveManager.h"
+#include "../../Managers/EnemyManager/EnemyManager.h"
+
 #include "../../UI/FeedbackFade/VignetteFade.h"
 #include "../../UI/ItemSlot/ItemSlot.h"
 #include "../../UI/NotificationFeed/NotificationFeed.h"
