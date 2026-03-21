@@ -7,18 +7,34 @@
 #include <iostream>
 #include <string>
 
+#include "../../GameObjects/Enemies/AlienEnemy.h"
+#include "../../GameObjects/Enemies/Base/EnemyObject.h"
+
 EnemyManager::EnemyManager() {
 	setPoolSize(m_enemy_pool_size);
 }
 
+void EnemyManager::update(float dt) const {
+	for (const auto& enemy : m_enemy_pool) {
+		enemy.object->update(dt);
+	}
+}
+
+void EnemyManager::render(sf::RenderWindow *window) const {
+	for (const auto& enemy : m_enemy_pool) {
+		window->draw(*enemy.object);
+	}
+}
+
+
 
 // Enemy Pool
-void EnemyManager::setPoolSize(int size) {
+void EnemyManager::setPoolSize(const int size) {
 	m_enemy_pool_size = size;
 	m_enemy_pool.reserve(m_enemy_pool_size);
 }
 
-void EnemyManager::initialisePool() {
+void EnemyManager::initialisePool(SharedContext* context, TileMap* tile_map) {
 	if (m_enemy_pool_size <= 0) {
 		std::cerr << "[EnemyManager] Pool Size is 0 - skipping pool creation" << std::endl;
 	}
@@ -29,9 +45,10 @@ void EnemyManager::initialisePool() {
 		enemy_data.enemy_id = i;
 		enemy_data.type = EnemyType::UNKNOWN;
 
-		// Todo: Add this once EnemyObject is a thing
-		//EnemyObject obj = std::make_unique<EnemyObject>();
-		//enemy_data.object = std::move(obj);
+		auto obj = std::make_unique<EnemyObject>(context, tile_map);
+		obj->setEnemyID(i);
+
+		enemy_data.object = std::move(obj);
 
 		m_enemy_pool.emplace_back(std::move(enemy_data));
 	}
@@ -46,24 +63,40 @@ std::vector<EnemyData>& EnemyManager::getPool() {
 
 
 // Enemies
-bool EnemyManager::summonEnemy(EnemyType type, sf::Vector2i pos) {
+bool EnemyManager::summonEnemy(const EnemyType type, const sf::Vector2i grid_pos, Player* player_target, SharedContext* context, TileMap* tile_map) {
 	if (m_next_free_id <= m_enemy_pool_size) {
 		auto& enemy = m_enemy_pool.at(m_next_free_id);
-		enemy.pos = pos;
+		enemy.pos = grid_pos;
 		enemy.type = type;
+
+		if (type == EnemyType::ALIEN) {
+			enemy.object = std::make_unique<AlienEnemy>(context, tile_map);
+		}
+
+		enemy.object->setGridPos(grid_pos);
+		enemy.object->setMovementTarget(player_target);
+
+		std::cout << "[EnemyManager] Enemy successfully summoned with ID: " << enemy.enemy_id << std::endl;
+
 		
 		m_next_free_id = getNextFreeID();
+		if (m_next_free_id == -1) {
+			std::cerr << "[EnemyManager] Could not summon enemy: No ID's left" << std::endl;
+			return false;
+		}
+
 		return true;
 	}
 
 	return false;
 }
 
-void EnemyManager::destroyEnemy(int id) {
+void EnemyManager::destroyEnemy(const int id) {
 	for (auto& enemy : m_enemy_pool) {
 		if (enemy.enemy_id == id) {
 			enemy.type = EnemyType::UNKNOWN;
 			enemy.pos = { -1000, -1000 };
+			enemy.object->setMovementTarget(nullptr);
 
 			m_next_free_id = id;
 		}
@@ -73,10 +106,11 @@ void EnemyManager::destroyEnemy(int id) {
 
 
 // --- Private ---
-int EnemyManager::getNextFreeID() {
-	for (auto& const enemy : m_enemy_pool) {
+int EnemyManager::getNextFreeID() const {
+	for (const auto& enemy : m_enemy_pool) {
 		if (enemy.type == EnemyType::UNKNOWN) {
 			return enemy.enemy_id;
 		}
 	}
+	return -1;
 }

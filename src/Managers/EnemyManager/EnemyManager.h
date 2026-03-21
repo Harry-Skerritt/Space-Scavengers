@@ -8,6 +8,7 @@
 
 #include "../../GameObjects/Base/GameObject.h"
 #include "EnemyData.h"
+#include "../../GameObjects/Player/Player.h"
 
 class EnemyManager {
 // Funcs
@@ -21,20 +22,23 @@ public:
 		return instance;
 	}
 
+	void update(float dt) const;
+	void render(sf::RenderWindow* window) const;
+
 
 	// Enemy Pool
 	void setPoolSize(int size);
-	void initialisePool();
+	void initialisePool(SharedContext* context, TileMap* tile_map);
 	std::vector<EnemyData>& getPool();
-	int nextID() { return m_next_free_id; }
+	[[nodiscard]] int nextID() const { return m_next_free_id; }
 
 	// Actual Enemies
-	bool summonEnemy(EnemyType type, sf::Vector2i grid_pos);
+	bool summonEnemy(EnemyType type, sf::Vector2i grid_pos, Player* player_target, SharedContext* context, TileMap* tile_map);
 	void destroyEnemy(int id);
 
 
 private:
-	int getNextFreeID();
+	int getNextFreeID() const;
 
 
 // Vars

@@ -126,6 +126,9 @@ void Game::loadTextures() {
 	textures.loadTexture("player-dead", "Player/player-dead.png");
 	textures.loadTexture("bullet", "Player/bullet.png");
 
+	// Load Textures - Enemies
+	textures.loadTexture("enemy-alien", "Enemies/alien-enemy.png");
+
 	// Load Texture - Cursor
 	textures.loadTexture("cursor-point", "Cursor/pointer_scifi_b.png");
 	textures.loadTexture("cursor-not-allowed", "Cursor/disabled.png");

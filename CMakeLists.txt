@@ -93,6 +93,10 @@ set(SOURCE_FILES
         src/GameObjects/Collectables/AmmoPickup/AmmoPickup.cpp
         src/GameObjects/Bullet/Bullet.h
         src/GameObjects/Bullet/Bullet.cpp
+        src/GameObjects/Enemies/Base/EnemyObject.h
+        src/GameObjects/Enemies/Base/EnemyObject.cpp
+        src/GameObjects/Enemies/AlienEnemy.h
+        src/GameObjects/Enemies/AlienEnemy.cpp
 
         src/UI/UIColourPalette.h
         src/UI/Base/UIElement.h

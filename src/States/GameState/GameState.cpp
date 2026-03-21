@@ -54,7 +54,7 @@ GameState::GameState(SharedContext* context) :
     generator.setFillPercent(0.55f);
 
     // Enemy Pool
-    EnemyManager::getInstance().initialisePool();
+    EnemyManager::getInstance().initialisePool(context, &tilemap);
    
     // Handle Loading a Save
     if (!m_context->file_to_load.empty()) {
@@ -96,6 +96,9 @@ void GameState::update(float dt) {
     const auto window = m_context->window;
     m_camera.updateMovement(window);
 
+    // --- Enemies ---
+    EnemyManager::getInstance().update(dt);
+
     // --- Flags ---
     handleRespawnFlag();
     handleSaveFlags();
@@ -130,6 +133,9 @@ void GameState::render(sf::RenderWindow &window) {
     for (auto& bullet : bullets) {
         window.draw(bullet);
     }
+
+    // Enemies
+    EnemyManager::getInstance().render(&window);
 
 
     // UI
@@ -535,6 +541,11 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
     // Pause Menu
     if (key == sf::Keyboard::Escape) {
         m_context->state_manager->pushState(std::make_unique<PauseMenuState>(m_context));
+    }
+
+    if (key == sf::Keyboard::S) {
+        auto pos = player.getGridPos() + sf::Vector2i(2, 2);
+        EnemyManager::getInstance().summonEnemy(EnemyType::ALIEN, pos, &player, m_context, &tilemap);
     }
 
     // Debug
