@@ -33,6 +33,7 @@ struct SharedContext {
     Player* player = nullptr;
     bool player_hit_by_bullet = false;
     bool player_hit_by_martian = false;
+    int total_ship_parts = 10;
 
     // Tile Map
     sf::Vector2i tilemap_size;

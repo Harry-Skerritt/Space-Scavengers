@@ -70,6 +70,7 @@ GameState::GameState(SharedContext* context) :
         // Item placement
         m_context->collectable_manager->setPoolSize(COLLECTABLE_POOL_SIZE);
         m_context->collectable_manager->initialisePool(m_context);
+        m_context->total_ship_parts = NEEDED_SHIP_PARTS;
 
         generator.placeCollectables(m_context);
         generator.placeEnemySpawners(m_context);
@@ -213,6 +214,10 @@ void GameState::loadSavedGame(const std::string &path) {
     death_count = data.death_count;
     m_context->player = &player;
 
+    // Ship Parts
+    m_context->total_ship_parts = data.total_ship_parts;
+    player.setShipParts(data.collected_ship_parts);
+
     // Items
     m_context->collectable_manager->loadFromSave(data, m_context);
 
@@ -246,6 +251,10 @@ void GameState::fillSaveData(SaveData &data) const {
     data.player_alive = player.isPlayerAlive();
     data.player_ammo = player.getAmmo();
     data.death_count = death_count;
+
+    // Ship Parts
+    data.total_ship_parts = m_context->total_ship_parts;
+    data.collected_ship_parts = player.getShipParts();
 
     // Items
     m_context->collectable_manager->fillSaveData(data);
@@ -319,7 +328,7 @@ void GameState::setupUI() {
     ship_part_qty.setIconTexture(m_context->textures->getTexture("collectable-oxygen"));
     ship_part_qty.setTextSize(20);
     ship_part_qty.setSize({ 140.0f * ui_scale, 50.0f * ui_scale });
-    ship_part_qty.setItemAmount(0);
+    ship_part_qty.setItemAmount(player.getShipParts());
 }
 
 void GameState::updateUI(float dt) {
@@ -358,6 +367,9 @@ void GameState::updateUI(float dt) {
     } else {
         ammo_qty.setTextColour(sf::Color::White);
     }
+
+    // --- Ship Parts ---
+    ship_part_qty.setItemAmount(player.getShipParts());
 
     // --- Notifications ---
     notification_feed.update(dt);
@@ -538,8 +550,6 @@ void GameState::handleCollectables(float dt) {
 void GameState::handleResize(const float width, const float height) {
     m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
     m_camera.setCameraZoom(1.0f);
-
-    std::cout << "Resize: " << width << ", " << height << std::endl;
 
     sf::FloatRect default_view(0, 0, width, height);
     m_context->window->setView(sf::View(default_view));

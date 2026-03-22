@@ -55,6 +55,7 @@ private:
 
     // Items
     float global_item_spawn_density = 0.02f;
+    int ship_part_qty = 0;
 
     // Spawners
     float global_spawner_spawn_density = 0.01f;

@@ -52,6 +52,10 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data) c
     save_data["player"]["ammo"] = data.player_ammo;
     save_data["player"]["death_count"] = data.death_count;
 
+    // Ship Parts
+    save_data["ship_parts"]["total"] = data.total_ship_parts;
+    save_data["ship_parts"]["collected"] = data.collected_ship_parts;
+
     // Items
     save_data["items"]["pool_size"] = data.item_pool_size;
     save_data["items"]["count"] = data.items.size();
@@ -164,6 +168,10 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
         save_data.player_alive = j["player"]["alive"].get<bool>();
         save_data.player_ammo = j["player"]["ammo"].get<int>();
         save_data.death_count = j["player"]["death_count"].get<int>();
+
+        // Ship Parts
+        save_data.total_ship_parts = j["ship_parts"]["total"].get<int>();
+        save_data.collected_ship_parts = j["ship_parts"]["collected"].get<int>();
 
         // Items
         if (j.contains("items") && j["items"].is_object()) {

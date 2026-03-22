@@ -94,6 +94,7 @@ private:
 
     // Collectables
     const int COLLECTABLE_POOL_SIZE = 128;
+    const int NEEDED_SHIP_PARTS = 10;
 
     // --- UI ---
     sf::Sprite pp_vignette;

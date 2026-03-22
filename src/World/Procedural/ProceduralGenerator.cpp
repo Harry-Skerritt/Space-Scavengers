@@ -217,7 +217,13 @@ void ProceduralGenerator::placeCollectables(SharedContext* context, const std::o
                context->collectable_manager->summonCollectable(CollectableTypes::HEALTH, {x, y}, context);
             }
             else if (chosen_type == CollectableTypes::SHIP_PARTS) {
+               // Only spawn pre-determined amount
+               if (ship_part_qty >= context->total_ship_parts) {
+                  continue;
+               }
+
                context->collectable_manager->summonCollectable(CollectableTypes::SHIP_PARTS, {x, y}, context);
+               ship_part_qty++;
             }
             else if (chosen_type == CollectableTypes::AMMO) {
                context->collectable_manager->summonCollectable(CollectableTypes::AMMO, {x, y}, context);

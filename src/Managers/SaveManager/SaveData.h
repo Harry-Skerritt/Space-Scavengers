@@ -65,6 +65,10 @@ struct SaveData {
     bool player_alive = false;
     int death_count = 0;
 
+    // Ship Parts
+    int total_ship_parts = 0;
+    int collected_ship_parts = 0;
+
     // Items
     int item_pool_size = 0;
     int item_count = 0 ;
