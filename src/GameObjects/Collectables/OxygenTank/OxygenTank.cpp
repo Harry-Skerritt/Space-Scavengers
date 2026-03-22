@@ -34,7 +34,7 @@ void OxygenTank::draw(sf::RenderTarget &target, sf::RenderStates states) const {
         rect.setSize({bounds.width, bounds.height});
         rect.setPosition({bounds.left, bounds.top});
         rect.setFillColor(sf::Color::Transparent);
-        rect.setOutlineColor(sf::Color::Magenta);
+        rect.setOutlineColor(sf::Color::Cyan);
         rect.setOutlineThickness(2.f);
         target.draw(rect, states);
     }
@@ -43,12 +43,9 @@ void OxygenTank::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
 void OxygenTank::onPickup(Player *player) {
     if (!isCollected()) {
-        std::cout << "OxygenTank::onPickup" << std::endl;
         if (player->canPickupOxygen()) {
             player->changeOxygen(oxygen_amount);
             collect();
-        } else {
-            // Todo: Add an error here
         }
     }
 

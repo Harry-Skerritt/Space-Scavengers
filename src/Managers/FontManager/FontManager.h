@@ -19,8 +19,6 @@ public:
     sf::Font* getFont(const std::string& name) const;
 
 // Vars
-public:
-
 private:
     std::map<std::string, std::unique_ptr<sf::Font>> m_fonts;
 

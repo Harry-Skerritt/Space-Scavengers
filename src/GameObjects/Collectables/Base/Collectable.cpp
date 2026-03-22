@@ -17,3 +17,8 @@ void Collectable::draw(sf::RenderTarget &target, sf::RenderStates states) const 
     GameObject::draw(target, states);
 }
 
+void Collectable::onPickup(Player *player) {
+
+}
+
+

@@ -8,9 +8,8 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "../../World/Tilemap/TileMap.h"
-
 struct SharedContext; // Forward dec
+class TileMap;        // Forward Dec
 
 enum class Direction {
     UP,

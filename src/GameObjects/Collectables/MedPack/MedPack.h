@@ -18,8 +18,6 @@ public:
 
     void onPickup(Player *player) override;
 
-    std::string getType() override { return "health_pack"; }
-
 protected:
     void draw(sf::RenderTarget &target, sf::RenderStates states) const override;
 

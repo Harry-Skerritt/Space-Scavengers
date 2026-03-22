@@ -12,7 +12,19 @@
 #include <SFML/Graphics.hpp>
 
 #include "Tiles.h"
+#include "../../Managers/SharedContext.h"
 #include "../Tileset/Tileset.h"
+
+class SharedContext; // Forward Dec
+
+enum class OccupancyType {
+    PLAYER,
+    ENEMY,
+    COLLECTABLE,
+    SOLID_TILE,
+    UNOCCUPIED,
+    OUT_OF_BOUNDS
+};
 
 class TileMap {
 // Funcs
@@ -48,6 +60,13 @@ public:
     [[nodiscard]] int getHeight() const { return m_height; }
     [[nodiscard]]  std::vector<Tile> getGrid() const { return m_grid; }
 
+    // Occupancy Map
+    void initOccupancyMap();
+    void updateOccupancyMap(const SharedContext* context);
+    OccupancyType isTileOccupied(sf::Vector2i pos) const;
+    int countEnemiesInRadius(sf::Vector2i centre, int radius) const;
+    void debugPrintOccupancy() const;
+
 
 
 // Vars
@@ -64,6 +83,8 @@ private:
 
     sf::VertexArray m_background_verts;
     sf::VertexArray m_foreground_verts;
+
+    std::vector<OccupancyType> m_occupancy_map;
 
 
 };

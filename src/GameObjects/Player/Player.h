@@ -52,8 +52,13 @@ public:
     // Ammo
     int getAmmo() const { return ammo_level; }
     void setAmmo(const int ammo) { ammo_level = ammo; }
-    void changeAmmo(float amount);
+    void changeAmmo(int amount);
     bool canPickupAmmo() const { return can_pickup_ammo; }
+
+    // Ship Parts
+    int getShipParts() const { return collected_ship_parts; }
+    void setShipParts(const int amount) { collected_ship_parts = amount; }
+    void changeShipParts(const int amount);
 
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
@@ -94,6 +99,9 @@ private:
     const int MAX_AMMO = 999;
     int ammo_level = STARTING_AMMO;
     bool can_pickup_ammo = true;
+
+    // --- Ship Parts ---
+    int collected_ship_parts = 0;
 
 
     // --- Animations ---

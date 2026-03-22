@@ -7,14 +7,11 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-
 #include "../Base/GameObject.h"
 
 enum class CursorState {
     POINT,
     NOT_ALLOWED,
-    PICKAXE,
-    GRAB,
 };
 
 struct CursorConfig {

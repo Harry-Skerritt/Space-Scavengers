@@ -25,7 +25,8 @@ public:
 
     [[nodiscard]] long getWorldSeed() const { return m_current_seed; }
 
-    std::vector<std::unique_ptr<Collectable>> placeCollectables(SharedContext* context, const std::optional<long> world_seed = std::nullopt);
+    void placeCollectables(SharedContext* context, std::optional<long> world_seed = std::nullopt);
+    void placeEnemySpawners(SharedContext* context, const std::optional<long> world_seed = std::nullopt);
 
 private:
     // Cellular Automata
@@ -50,9 +51,14 @@ private:
     // World Seed
     long m_current_seed;
     long m_item_seed_offset = 999;
+    long m_spawner_seed_offset = 500;
 
     // Items
-    float global_spawn_density = 0.02f;
+    float global_item_spawn_density = 0.02f;
+    int ship_part_qty = 0;
+
+    // Spawners
+    float global_spawner_spawn_density = 0.01f;
 };
 
 

@@ -25,18 +25,19 @@ bool Game::init()
 	std::cout << "### GAME LOADED ###\n" << std::endl;
 
 
-
 	// Create Context
 	shared_context.window = &window;
 	shared_context.textures = &textures;
 	shared_context.fonts = &fonts;
 	shared_context.shaders = &shaders;
+	shared_context.enemy_manager = &enemies;
+	shared_context.collectable_manager = &collectables;
+
 	shared_context.tilemap_size = {WORLD_SIZE, WORLD_SIZE};
 	shared_context.state_manager = &state_manager;
 
 	// Go To Menu
 	state_manager.pushState(std::make_unique<MainMenuState>(&shared_context));
-	//state_manager.pushState(std::make_unique<GameOverState>(&shared_context));
 
 	// Create Cursor
 	custom_cursor.init();
@@ -107,7 +108,7 @@ void Game::handleMouseScrolled(float delta) const {
 // Loaders
 void Game::loadTextures() {
 	// Load Textures - Titles
-	textures.loadTexture("title-background", "title-blur.png");
+	textures.loadTexture("title-background", "Titles/title-blur.png");
 
 	// Load Textures - UI
 	textures.loadTexture("ui-bar-gradient", "UI/bar-gradient.png");
@@ -117,25 +118,28 @@ void Game::loadTextures() {
 	textures.loadTexture("ui-vignette", "UI/vignette.png");
 
 	// Load Textures - World
-	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
 	textures.loadTexture("temp-moon-tileset", "World/temp_moon_tileset.png");
 
 	// Load Textures - Player
 	textures.loadTexture("player-main", "Player/player_main-blue.png");
 	textures.loadTexture("player-shadow", "Player/static_shadow.png");
 	textures.loadTexture("player-dead", "Player/player-dead.png");
+	textures.loadTexture("player-win", "Player/player-win.png");
 	textures.loadTexture("bullet", "Player/bullet.png");
+
+	// Load Textures - Enemies
+	textures.loadTexture("enemy-alien", "Enemies/alien-enemy.png");
+	textures.loadTexture("enemy-martian", "Enemies/martian-enemy.png");
 
 	// Load Texture - Cursor
 	textures.loadTexture("cursor-point", "Cursor/pointer_scifi_b.png");
 	textures.loadTexture("cursor-not-allowed", "Cursor/disabled.png");
-	textures.loadTexture("cursor-pickaxe", "Cursor/tool_pickaxe.png");
-	textures.loadTexture("cursor-grab", "Cursor/hand_open.png");
 
 	// Load Texture - Collectables
 	textures.loadTexture("collectable-oxygen", "Collectables/oxygen.png");
 	textures.loadTexture("collectable-medpack", "Collectables/medpack.png");
 	textures.loadTexture("collectable-ammo", "Collectables/ammo.png");
+	textures.loadTexture("collectable-ship-parts", "Collectables/ship_parts.png");
 }
 
 void Game::loadFonts() {

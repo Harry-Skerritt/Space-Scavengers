@@ -34,7 +34,7 @@ void MedPack::draw(sf::RenderTarget &target, sf::RenderStates states) const {
         rect.setSize({bounds.width, bounds.height});
         rect.setPosition({bounds.left, bounds.top});
         rect.setFillColor(sf::Color::Transparent);
-        rect.setOutlineColor(sf::Color::Yellow);
+        rect.setOutlineColor(sf::Color::Red);
         rect.setOutlineThickness(2.f);
         target.draw(rect, states);
     }
@@ -43,12 +43,9 @@ void MedPack::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
 void MedPack::onPickup(Player *player) {
     if (!isCollected()) {
-        std::cout << "MedPack::onPickup" << std::endl;
         if (player->canPickupHealth()) {
             player->changeHealth(health_amount);
             collect();
-        } else {
-            // Todo: Add an error here
         }
     }
 

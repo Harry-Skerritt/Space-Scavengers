@@ -10,15 +10,9 @@
 #include <string>
 
 #include "../Tilemap/Tiles.h"
+#include "../../Managers/CollectableManager/CollectableData.h"
 
 // --- Collectable Spawning ---
-enum class CollectableTypes {
-    OXYGEN,
-    HEALTH,
-    SHIP_PARTS,
-    AMMO,
-};
-
 struct CollectableSpawn {
     CollectableTypes type;
     float spawn_chance;
@@ -80,14 +74,14 @@ inline Biome inner_moon_biome = {
     BiomeType::INNER_MOON,
     40,
     {
-    2,
-    -1,
-    false
+        2,
+        -1,
+        false
     },
     {
-    3,
-    -1,
-    true
+        3,
+        -1,
+        true
     },
     {},
     {},
@@ -95,7 +89,7 @@ inline Biome inner_moon_biome = {
         { CollectableTypes::OXYGEN, 1.0f},
         { CollectableTypes::SHIP_PARTS, 0.2f }
     },
-    true,
+    false,
     0.15f,
 };
 
@@ -133,14 +127,14 @@ inline Biome moon_crust_biome = {
     BiomeType::MOON_CRUST,
     70,
     {
-    6,
-    -1,
-    false
+        6,
+        -1,
+        false
     },
     {
-    6,
-    -1,
-    true,
+        6,
+        -1,
+        false,
     },
     {},
     {},
@@ -164,14 +158,14 @@ inline Biome outer_space_biome = {
         -1,
         true
         },
-{
-    7,
-    -1,
-    true,
-    },
-{},
-{},
-{},
+    {
+        7,
+        -1,
+        true,
+        },
+    {},
+    {},
+    {},
     false,
     0.0f,
 };

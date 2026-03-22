@@ -52,12 +52,18 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data) c
     save_data["player"]["ammo"] = data.player_ammo;
     save_data["player"]["death_count"] = data.death_count;
 
+    // Ship Parts
+    save_data["ship_parts"]["total"] = data.total_ship_parts;
+    save_data["ship_parts"]["collected"] = data.collected_ship_parts;
+
     // Items
+    save_data["items"]["pool_size"] = data.item_pool_size;
     save_data["items"]["count"] = data.items.size();
     nlohmann::json item_array = nlohmann::json::array();
 
     for (const auto& item : data.items) {
         nlohmann::json item_json;
+        item_json["id"] = item.id;
         item_json["type"] = item.item_type;
         item_json["x"] = item.grid_x;
         item_json["y"] = item.grid_y;
@@ -65,8 +71,50 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data) c
     }
     save_data["items"]["data"] = item_array;
 
+    // Enemies
+    save_data["enemies"]["pool_size"] = data.enemy_pool_size;
+    save_data["enemies"]["count"] = data.enemies.size();
+    nlohmann::json enemies_array = nlohmann::json::array();
 
-    std::string file_path = m_save_dir + filename;
+    for (const auto& enemy : data.enemies) {
+        nlohmann::json enemy_json;
+        enemy_json["id"] = enemy.id;
+        enemy_json["type"] = enemy.enemy_type;
+        enemy_json["x"] = enemy.grid_x;
+        enemy_json["y"] = enemy.grid_y;
+
+        enemies_array.push_back(enemy_json);
+    }
+    save_data["enemies"]["data"] = enemies_array;
+
+
+    // Spawners
+    save_data["spawners"]["count"] = data.spawners.size();
+    nlohmann::json spawners_array = nlohmann::json::array();
+    for (const auto& spawner : data.spawners) {
+        nlohmann::json spawner_json;
+        spawner_json["id"] = spawner.id;
+        spawner_json["type"] = spawner.enemy_type;
+        spawner_json["active"] = spawner.is_active;
+        spawner_json["x"] = spawner.grid_x;
+        spawner_json["y"] = spawner.grid_y;
+
+        spawners_array.push_back(spawner_json);
+    }
+    save_data["spawners"]["data"] = spawners_array;
+
+
+    // Save
+    std::string file_path;
+    std::filesystem::path p(filename);
+    if (p.is_absolute()) {
+        // Full path
+        file_path = filename;
+    } else {
+        // File name
+        file_path = m_save_dir + filename;
+    }
+
     std::ofstream file(file_path);
     if (file.is_open()) {
         file << save_data.dump(4);
@@ -121,9 +169,15 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
         save_data.player_ammo = j["player"]["ammo"].get<int>();
         save_data.death_count = j["player"]["death_count"].get<int>();
 
+        // Ship Parts
+        save_data.total_ship_parts = j["ship_parts"]["total"].get<int>();
+        save_data.collected_ship_parts = j["ship_parts"]["collected"].get<int>();
+
         // Items
         if (j.contains("items") && j["items"].is_object()) {
             save_data.item_count = j["items"].value("count", 0);
+            save_data.item_pool_size = j["items"].value("pool_size", 0);
+
 
             if (j["items"].contains("data") && j["items"]["data"].is_array()) {
                 auto& item_array = j["items"]["data"];
@@ -131,6 +185,7 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
                 save_data.items.reserve(item_array.size());
                 for (const auto& item_json : j["items"]["data"]) {
                     ItemSaveData item_data;
+                    item_data.id = item_json.value("id", 0);
                     item_data.item_type = item_json.value("type", "Unknown");
                     item_data.grid_x = item_json.value("x", 0);
                     item_data.grid_y = item_json.value("y", 0);
@@ -140,7 +195,57 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
             }
         } else {
             save_data.item_count = 0;
+            save_data.item_pool_size = 128;
             save_data.items.clear();
+        }
+
+        // Enemies
+        if (j.contains("enemies") && j["enemies"].is_object()) {
+            save_data.enemy_count = j["enemies"].value("count", 0);
+            save_data.enemy_pool_size = j["enemies"].value("pool_size", 0);
+
+            if (j["enemies"].contains("data") && j["enemies"]["data"].is_array()) {
+                auto& enemies_array = j["enemies"]["data"];
+
+                save_data.enemies.reserve(enemies_array.size());
+                for (const auto& enemy_json : j["enemies"]["data"]) {
+                    EnemySaveData enemy_data;
+                    enemy_data.id = enemy_json.value("id", 0);
+                    enemy_data.enemy_type = enemy_json.value("type", "Unknown");
+                    enemy_data.grid_x = enemy_json.value("x", 0);
+                    enemy_data.grid_y = enemy_json.value("y", 0);
+
+                    save_data.enemies.push_back(enemy_data);
+                }
+            }
+        } else {
+            save_data.enemy_count = 0;
+            save_data.enemy_pool_size = 128; // Create a new pool
+            save_data.enemies.clear();
+        }
+
+        // Spawners
+        if (j.contains("spawners") && j["spawners"].is_object()) {
+            save_data.spawner_count = j["spawners"].value("count", 0);
+
+            if (j["spawners"].contains("data") && j["spawners"]["data"].is_array()) {
+                auto& spawners_array = j["spawners"]["data"];
+
+                save_data.spawners.reserve(spawners_array.size());
+                for (const auto& spawner_json : spawners_array) {
+                    SpawnerSaveData spawn_data;
+                    spawn_data.id = spawner_json.value("id", 0);
+                    spawn_data.enemy_type = spawner_json.value("type", "Unknown");
+                    spawn_data.is_active = spawner_json.value("is_active", false);
+                    spawn_data.grid_x = spawner_json.value("x", 0);
+                    spawn_data.grid_y = spawner_json.value("y", 0);
+
+                    save_data.spawners.push_back(spawn_data);
+                }
+            }
+        } else {
+            save_data.spawner_count = 0;
+            save_data.spawners.clear();
         }
 
         return save_data;

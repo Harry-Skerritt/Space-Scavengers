@@ -7,23 +7,25 @@
 #include "../../Game.h"
 #include "../../UI/UIColourPalette.h"
 #include "../../Tools.h"
-#include "../../GameObjects/Collectables/AmmoPickup/AmmoPickup.h"
-#include "../../GameObjects/Collectables/MedPack/MedPack.h"
-#include "../../GameObjects/Collectables/OxygenTank/OxygenTank.h"
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
 #include "../../UI/UIBar/UIBar.h"
 #include "../GameOverState/GameOverState.h"
+#include "../GameWinState/GameWinState.h"
 #include "../MainMenuState/MainMenuState.h"
 #include "../PauseMenuState/PauseMenuState.h"
 
 // Todo:
-// - Add Ship Parts
-// - Add win state
-// - Add Shooting
-// - Add Enemies
+
 // - Add Opening Cut scene / lore
+// - Allow pathfinding to not be used on [Shift]
 // - Add noise variation to world
+// - Add Sounds
+
+// - Add Ship Parts - Done
+// - Add Shooting - Done
+// - Add Enemies - Done
+// - Add win state - Done
 
 GameState::GameState(SharedContext* context) :
     m_context(context),
@@ -32,7 +34,6 @@ GameState::GameState(SharedContext* context) :
     generator(&tilemap),
     notification_feed(m_context->fonts->getFont("space-ranger"))
 {
-
     main_tileset.setTexture(
         m_context->textures->getTexture("temp-moon-tileset"),{ 64, 64 });
 
@@ -52,7 +53,6 @@ GameState::GameState(SharedContext* context) :
     // World Gen
     generator.setFillPercent(0.55f);
 
-    // DEBUG
 
     // Handle Loading a Save
     if (!m_context->file_to_load.empty()) {
@@ -61,16 +61,22 @@ GameState::GameState(SharedContext* context) :
 
         if (!player.isPlayerAlive()) {
             // Player Dead
-            // Todo: Show death / lose screen
+            m_context->state_manager->pushState(std::make_unique<GameOverState>(m_context));
         }
     } else {
         // IS NOT loading a save
-
         // World Generator
-        generator.generateMap();
+        generator.generateMap(m_world_interation_count);
+        tilemap.initOccupancyMap();
+        m_context->tilemap = &tilemap;
 
         // Item placement
-        collectables = generator.placeCollectables(m_context);
+        m_context->collectable_manager->setPoolSize(COLLECTABLE_POOL_SIZE);
+        m_context->collectable_manager->initialisePool(m_context);
+        m_context->total_ship_parts = NEEDED_SHIP_PARTS;
+
+        generator.placeCollectables(m_context);
+        generator.placeEnemySpawners(m_context);
 
         // Camera
         m_camera.setCameraMode(CameraMode::FOLLOWING);
@@ -78,25 +84,41 @@ GameState::GameState(SharedContext* context) :
         // Player
         player.setPlayerSpawn(chooseSafePlayerSpawn());
         player.respawnPlayer();
+        m_context->player = &player;
+
+        // Enemy Pool
+        m_context->enemy_manager->setPoolSize(ENEMY_POOL_SIZE);
+        m_context->enemy_manager->initialisePool(context, &tilemap);
 
         // UI
         setupUI();
 
         // Create Initial Save
-        saveGame(); // Todo: Reinstate
+        saveGame();
     }
 }
 
 void GameState::update(float dt) {
-    player.update(dt);
+    // --- World ---
+    tilemap.updateOccupancyMap(m_context);
 
-    // Camera
-    const auto window = m_context->window;
-    m_camera.updateMovement(window);
+    // --- Player ---
+    player.update(dt);
+    if (player.getShipParts() == m_context->total_ship_parts) {
+        m_context->state_manager->pushState(std::make_unique<GameWinState>(m_context));
+    }
+
+    // --- Camera ---
+    m_camera.updateMovement(m_context->window);
+
+    // --- Enemies ---
+    m_context->enemy_manager->update(dt);
+    m_context->enemy_manager->updateSpawners(m_context, dt);
 
     // --- Flags ---
     handleRespawnFlag();
     handleSaveFlags();
+    handlePlayerHurtFlags();
 
     // --- Collectables ---
     handleCollectables(dt);
@@ -108,7 +130,6 @@ void GameState::update(float dt) {
 
     // --- UI ---
     updateUI(dt);
-
 }
 
 void GameState::render(sf::RenderWindow &window) {
@@ -120,18 +141,19 @@ void GameState::render(sf::RenderWindow &window) {
     window.draw(player);
 
     // Collectables
-    for (const auto& collectable : collectables) {
-        window.draw(*collectable);
-    }
+    m_context->collectable_manager->render(&window);
 
     // Bullets
     for (auto& bullet : bullets) {
         window.draw(bullet);
     }
 
+    // Enemies
+    m_context->enemy_manager->render(&window);
 
     // UI
-    window.setView(m_context->window->getDefaultView());
+    sf::View ui_view(sf::FloatRect(0, 0, window.getSize().x, window.getSize().y));
+    window.setView(ui_view);
     window.draw(pp_vignette);
     window.draw(player_hurt_effect);
     window.draw(oxygen_bar);
@@ -176,11 +198,12 @@ void GameState::loadSavedGame(const std::string &path) {
 
     auto data = loaded_data.value();
 
-
     // World
     m_context->tilemap_size = { data.tile_map_x, data.tile_map_y };
     tilemap.setWorldSize(m_context->tilemap_size);
-    generator.generateMap(std::nullopt, data.world_seed);
+    generator.generateMap(m_world_interation_count, data.world_seed);
+    tilemap.initOccupancyMap();
+    m_context->tilemap = &tilemap;
     m_context->debug_mode = data.debug_mode;
 
     // Camera
@@ -195,35 +218,20 @@ void GameState::loadSavedGame(const std::string &path) {
     player.setPlayerAlive(data.player_alive);
     player.setAmmo(data.player_ammo);
     death_count = data.death_count;
+    m_context->player = &player;
+
+    // Ship Parts
+    m_context->total_ship_parts = data.total_ship_parts;
+    player.setShipParts(data.collected_ship_parts);
 
     // Items
-    collectables.clear();
-    collectables.reserve(data.item_count);
-    std::cout << "[GameState] Loading " << data.items.size() << " items from save." << std::endl;
-    for (const auto& item_data : data.items) {
-        if (item_data.item_type == "oxygen_tank") {
-            std::cout << "[GameState] Spawning Oxygen Tank at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
-            auto tank = std::make_unique<OxygenTank>(m_context);
-            tank->setGridPos({item_data.grid_x, item_data.grid_y});
-            collectables.push_back(std::move(tank));
-        }
-        else if (item_data.item_type == "health_pack") {
-            std::cout << "[GameState] Spawning Health Pack at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
-            auto pack = std::make_unique<MedPack>(m_context);
-            pack->setGridPos({item_data.grid_x, item_data.grid_y});
-            collectables.push_back(std::move(pack));
-        }
-        else if (item_data.item_type == "ammo_pickup") {
-            std::cout << "[GameState] Spawning Ammo at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
-            auto pack = std::make_unique<AmmoPickup>(m_context);
-            pack->setGridPos({item_data.grid_x, item_data.grid_y});
-            collectables.push_back(std::move(pack));
-        }
-        else {
-            std::cerr << "[GameState] Unknown item type in save: " << item_data.item_type << std::endl;
-        }
-        // Other types
-    }
+    m_context->collectable_manager->loadFromSave(data, m_context);
+
+    // Enemies
+    m_context->enemy_manager->loadEnemiesFromSave(data, m_context);
+
+    // Spawners
+    m_context->enemy_manager->loadSpawnerFromSave(data, m_context);
 
     setupUI(); // Ensure it has saved values
 }
@@ -250,26 +258,35 @@ void GameState::fillSaveData(SaveData &data) const {
     data.player_ammo = player.getAmmo();
     data.death_count = death_count;
 
+    // Ship Parts
+    data.total_ship_parts = m_context->total_ship_parts;
+    data.collected_ship_parts = player.getShipParts();
+
     // Items
-    data.items.clear();
-    data.item_count = collectables.size();
+    m_context->collectable_manager->fillSaveData(data);
 
-    for (const auto& item : collectables) {
-        ItemSaveData item_data;
-        item_data.item_type = item->getType();
-        item_data.grid_x = item->getGridPos().x;
-        item_data.grid_y = item->getGridPos().y;
+    // Enemies
+    m_context->enemy_manager->fillEnemySaveData(data);
 
-        data.items.push_back(item_data);
-    }
+    // Spawners
+    m_context->enemy_manager->fillSpawnerSaveData(data);
 }
 
 
 // --- UI ---
 void GameState::setupUI() {
+    auto window = m_context->window;
+    if (!window) return;
+
+    sf::Vector2f window_size = static_cast<sf::Vector2f>(window->getSize());
+    float ui_scale = window_size.y / 720.0f;
 
     // Vignettes
     pp_vignette.setTexture(*m_context->textures->getTexture("ui-vignette"));
+    pp_vignette.setScale(
+        static_cast<float>(window_size.x) / pp_vignette.getLocalBounds().width,
+        static_cast<float>(window_size.y) / pp_vignette.getLocalBounds().height
+    );
 
     player_hurt_effect.setTexture(m_context->textures->getTexture("ui-hurt-vignette"));
     player_hurt_effect.setFadeTimes(0.1f, 0.1f, 0.01f);
@@ -278,53 +295,46 @@ void GameState::setupUI() {
     oxygen_bar.setOutlineColour(UIPalette::oxygen_outline_colour);
     oxygen_bar.setOutlineThickness(4.0f);
     oxygen_bar.setPosition(Tools::getPositionScaling(
-        *m_context->window,
-        { 0.0, 550.0f }
+        *window,{ 0.0, 550.0f }
     ));
-    oxygen_bar.setSize({ 310.0f, 40.0f });
+    oxygen_bar.setSize({ 310.0f * ui_scale, 40.0f * ui_scale });
     oxygen_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
     oxygen_bar.setGradientColour(UIPalette::oxygen_fill_colour);
     oxygen_bar.setIconTexture(m_context->textures->getTexture("ui-oxygen-icon"));
-
-
 
     // Health Bar
     health_bar.setOutlineColour(UIPalette::health_outline_colour);
     health_bar.setOutlineThickness(4.0f);
     health_bar.setPosition(Tools::getPositionScaling(
-        *m_context->window,
-        { 0.0,  610.0f }
+        *window,{ 0.0,  610.0f }
     ));
-    health_bar.setSize({ 280.0f, 40.0f });
+    health_bar.setSize({ 280.0f * ui_scale, 40.0f * ui_scale });
     health_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
     health_bar.setGradientColour(UIPalette::health_fill_colour);
     health_bar.setFillPercent(player.getHealthPercentage());
     health_bar.setIconTexture(m_context->textures->getTexture("ui-health-icon"));
 
-
     // Ammo Slot
     ammo_qty.setPosition(Tools::getPositionScaling(
-        *m_context->window,
-    { 0.0,  660.0f }
+        *window,{ 0.0,  660.0f }
     ));
     ammo_qty.setFont(m_context->fonts->getFont("dream-mma"));
     ammo_qty.setTextColour(sf::Color::White);
     ammo_qty.setIconTexture(m_context->textures->getTexture("collectable-ammo"));
     ammo_qty.setTextSize(20);
-    ammo_qty.setSize({ 140.0f, 50.0f });
+    ammo_qty.setSize({ 140.0f * ui_scale, 50.0f * ui_scale });
     ammo_qty.setItemAmount(player.getAmmo());
 
     // Ship Part
     ship_part_qty.setPosition(Tools::getPositionScaling(
-        *m_context->window,
-    { 150.0,  660.0f }
+        *window,{ 150.0,  660.0f }
     ));
     ship_part_qty.setFont(m_context->fonts->getFont("dream-mma"));
     ship_part_qty.setTextColour(sf::Color::White);
-    ship_part_qty.setIconTexture(m_context->textures->getTexture("collectable-oxygen"));
+    ship_part_qty.setIconTexture(m_context->textures->getTexture("collectable-ship-parts"));
     ship_part_qty.setTextSize(20);
-    ship_part_qty.setSize({ 140.0f, 50.0f });
-    ship_part_qty.setItemAmount(0);
+    ship_part_qty.setSize({ 140.0f * ui_scale, 50.0f * ui_scale });
+    ship_part_qty.setItemAmount(player.getShipParts());
 }
 
 void GameState::updateUI(float dt) {
@@ -364,6 +374,9 @@ void GameState::updateUI(float dt) {
         ammo_qty.setTextColour(sf::Color::White);
     }
 
+    // --- Ship Parts ---
+    ship_part_qty.setItemAmount(player.getShipParts());
+
     // --- Notifications ---
     notification_feed.update(dt);
 }
@@ -393,7 +406,6 @@ void GameState::handlePlayerDeath() {
         if (player.getOxygen() <= 0.0f) {
             m_context->death_message = "You ran out of oxygen!";
         } else {
-            // Todo: Handle other death messages if i add the possiblity
             m_context->death_message = "You were killed!";
         }
 
@@ -403,7 +415,6 @@ void GameState::handlePlayerDeath() {
 }
 
 void GameState::hurtPlayer(float amount) {
-    std::cout << "[GameState] Hurt Player: " << amount << std::endl;
     player.changeHealth(amount);
     player_hurt_effect.startFeedback();
 }
@@ -448,12 +459,27 @@ void GameState::updateBullets(float dt) {
                 bullet.setDead();
             }
         }
+
+        auto& enemy_pool = m_context->enemy_manager->getPool();
+        for (auto& enemy : enemy_pool) {
+            if (enemy.type == EnemyType::UNKNOWN) continue;
+
+            if (bullet.getGlobalBounds().intersects(enemy.object->getGlobalBounds())) {
+                enemy.object->enemyHit(-bullet_damage);
+                bullet.setDead();
+
+                if (enemy.object->getHealth() <= 0.0f) {
+                    m_context->enemy_manager->destroyEnemy(enemy.enemy_id);
+                    notification_feed.addNotification("Enemy Killed");
+                }
+                break;
+            }
+        }
     }
 
-    bullets.erase(std::remove_if(bullets.begin(), bullets.end(),
-              [](const Bullet& b) { return b.isDead(); }), bullets.end());
+    std::erase_if(bullets,
+                  [](const Bullet& b) { return b.isDead(); });
 }
-
 
 // --- Flags ---
 void GameState::handleRespawnFlag() {
@@ -479,24 +505,35 @@ void GameState::handleSaveFlags() {
     if (m_context->save_and_quit_requested) {
         modifySave();
         m_context->save_and_quit_requested = false;
+        m_context->file_to_load = "";
         m_context->state_manager->changeState(std::make_unique<MainMenuState>(m_context));
     }
 }
 
+void GameState::handlePlayerHurtFlags() {
+    if (m_context->player_hit_by_bullet) {
+        hurtPlayer(-enemy_bullet_damage);
+        m_context->player_hit_by_bullet = false;
+    }
+
+    if (m_context->player_hit_by_martian) {
+        hurtPlayer(-enemy_hit_damage);
+        m_context->player_hit_by_martian = false;
+    }
+}
 
 // --- Collectables ---
 void GameState::handleCollectables(float dt) {
+    auto& collectables = m_context->collectable_manager->getPool();
+    m_context->collectable_manager->update(dt);
     for (auto& collectable : collectables) {
-        collectable->update(dt);
 
         // Handle collision with collectable objects
-        if (collectable->getGlobalBounds().contains(player.getSpritePos())) {
-            collectable->onPickup(&player);
+        if (collectable.object->getGlobalBounds().contains(player.getSpritePos())) {
+            collectable.object->onPickup(&player);
 
-            auto collectable_type = collectable->getType();
+            auto collectable_type = Tools::collectableTypeToString(collectable.type);
             std::string msg;
-
-            std::cout << collectable_type << std::endl;
 
             if (collectable_type == "oxygen_tank")
                 msg = "+20 Oxygen";
@@ -509,16 +546,10 @@ void GameState::handleCollectables(float dt) {
 
 
             notification_feed.addNotification( msg);
+            m_context->collectable_manager->destroyCollectable(collectable.collectable_id);
         }
     }
-
-    // Handle deletion of collected objets
-    std::erase_if(collectables, [](const std::unique_ptr<Collectable>& item) {
-        return item->isCollected();
-    });
 }
-
-
 
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {
@@ -527,6 +558,8 @@ void GameState::handleResize(const float width, const float height) {
 
     sf::FloatRect default_view(0, 0, width, height);
     m_context->window->setView(sf::View(default_view));
+
+    setupUI();
 }
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
@@ -576,8 +609,11 @@ void GameState::handleMouseButtons(const sf::Event& event) {
             const sf::Vector2f world_pos = m_context->window->mapPixelToCoords({event.mouseButton.x, event.mouseButton.y} , *m_camera.getCameraView());
             sf::Vector2i grid_pos = tilemap.worldToGrid(world_pos);
             if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
-                if (!tilemap.getTile(grid_pos.x, grid_pos.y)->is_solid) {
-                    // Not Solid
+
+                // Todo: Maybe move this to the player move code
+                auto tile_occupied = tilemap.isTileOccupied({grid_pos.x, grid_pos.y});
+                if (tile_occupied != OccupancyType::SOLID_TILE || tile_occupied != OccupancyType::COLLECTABLE) {
+                    // Not Solid or a collectable
                     std::cout << "[GameState] Mouse left clicked at: X: " << grid_pos.x << " Y: " << grid_pos.y << std::endl;
                     player.enqueueWaypoint(grid_pos);
                 }

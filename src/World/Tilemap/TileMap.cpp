@@ -6,6 +6,11 @@
 
 #include <iostream>
 
+#include "../../GameObjects/Player/Player.h"
+#include "../../Managers/EnemyManager/EnemyManager.h"
+#include "../../Managers/SharedContext.h"
+#include "../../Managers/CollectableManager/CollectableManager.h"
+
 TileMap::TileMap(const int width, const int height) : m_width(width), m_height(height) {
     m_grid.resize(width * height);
 
@@ -217,6 +222,92 @@ void TileMap::renderGrid(sf::RenderTarget& target, sf::RenderStates states) cons
     }
 }
 
+// --- Occupancy Map ---
+void TileMap::initOccupancyMap() {
+    // Make the map with every tile not occupied
+    m_occupancy_map.assign(m_width * m_height, OccupancyType::UNOCCUPIED);
+}
+
+void TileMap::updateOccupancyMap(const SharedContext* context) {
+    std::fill(m_occupancy_map.begin(), m_occupancy_map.end(), OccupancyType::UNOCCUPIED);
+
+    auto markOccupied = [&](const sf::Vector2i pos, OccupancyType occupied) {
+        if (pos.x >= 0 && pos.x < m_width && pos.y >= 0 && pos.y < m_height) {
+            m_occupancy_map[pos.x + pos.y * m_width] = occupied;
+        }
+    };
+
+    // Mark Player as occupied
+    markOccupied(context->player->getGridPos(), OccupancyType::PLAYER);
+
+    // Mark Enemies as occupied
+    for (const auto& enemy : context->enemy_manager->getPool()) {
+        if (enemy.object && enemy.type != EnemyType::UNKNOWN) {
+            markOccupied(enemy.object->getGridPos(), OccupancyType::ENEMY);
+            markOccupied(enemy.object->getNextGridPos(), OccupancyType::ENEMY);
+        }
+    }
+
+    // Mark Collectables as occupied
+    for (const auto& item : context->collectable_manager->getPool()) {
+        if (item.object && item.type != CollectableTypes::UNKNOWN) {
+            markOccupied(item.object->getGridPos(), OccupancyType::COLLECTABLE);
+        }
+    }
+
+    // Mark solid tiles as occupied
+    for (const auto& tile : m_grid) {
+        if (tile.is_solid) {
+            markOccupied({tile.x, tile.y}, OccupancyType::SOLID_TILE);
+        }
+    }
+}
+
+void TileMap::debugPrintOccupancy() const {
+    std::cout << "\n--- Occupancy Map Debug ---\n";
+    for (int y = 0; y < m_height; y++) {
+        for (int x = 0; x < m_width; x++) {
+            OccupancyType type = m_occupancy_map[x + y * m_width];
+
+            char symbol = '.';
+            if (type == OccupancyType::PLAYER)       symbol = 'P';
+            else if (type == OccupancyType::ENEMY)    symbol = 'E';
+            else if (type == OccupancyType::SOLID_TILE) symbol = '#';
+            else if (type == OccupancyType::COLLECTABLE) symbol = 'C';
+
+            std::cout << symbol << " ";
+        }
+        std::cout << "\n";
+    }
+}
+
+OccupancyType TileMap::isTileOccupied(const sf::Vector2i pos) const {
+    if (pos.x < 0 || pos.x >= m_width || pos.y < 0 || pos.y >= m_height) {
+        return OccupancyType::OUT_OF_BOUNDS;
+    }
+
+    return m_occupancy_map[pos.x + (pos.y * m_width)];
+}
+
+int TileMap::countEnemiesInRadius(const sf::Vector2i centre, const int radius) const {
+    int enemy_count = 0;
+    for (int y = -radius; y <= radius; y++) {
+        for (int x = -radius; x <= radius; x++) {
+            if (std::abs(x) + std::abs(y) <= radius) {
+                sf::Vector2i target(centre.x + x, centre.y + y);
+
+                if (inBounds(target.x, target.y)) {
+                    if (isTileOccupied(target) == OccupancyType::ENEMY) {
+                        enemy_count++;
+                    }
+                }
+            }
+        }
+    }
+
+    return enemy_count;
+}
+
 
 // --- Static ---
 sf::Vector2i TileMap::mapWorldToGrid(const sf::Vector2f world_pos, const sf::Vector2i map_size) {
@@ -241,5 +332,7 @@ sf::Vector2f TileMap::mapGridToWorld(const sf::Vector2i grid_pos, const sf::Vect
 
     return { world_x, world_y };
 }
+
+
 
 

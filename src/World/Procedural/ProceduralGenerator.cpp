@@ -12,6 +12,9 @@
 #include "../../GameObjects/Collectables/Base/Collectable.h"
 #include "../../GameObjects/Collectables/MedPack/MedPack.h"
 #include "../../GameObjects/Collectables/OxygenTank/OxygenTank.h"
+#include "../../Managers/CollectableManager/CollectableManager.h"
+#include "../../Managers/EnemyManager/EnemyData.h"
+#include "../../Managers/EnemyManager/EnemyManager.h"
 
 ProceduralGenerator::ProceduralGenerator(TileMap *tilemap)
    : m_tilemap(tilemap)
@@ -63,7 +66,7 @@ void ProceduralGenerator::generateCA(const int iterations, const std::optional<l
    if (!m_tilemap) return;
 
    static std::random_device rd;
-   static std::mt19937 gen;
+   std::mt19937 gen;
 
    if (world_seed.has_value()) {
       m_current_seed = world_seed.value();
@@ -164,39 +167,77 @@ bool ProceduralGenerator::isInRadius(const int x, const int y, const int r) cons
    return true;
 }
 
-std::vector<std::unique_ptr<Collectable>> ProceduralGenerator::placeCollectables(SharedContext* context, const std::optional<long> world_seed) {
-   // Collectables cannot be placed on solid tiles
-   // Collectables can only be placed within certain biomes
-   // Needs to be seed based (although item placement is only done for a new world)
-
-   std::vector<std::unique_ptr<Collectable>> spawned_items;
-
+void ProceduralGenerator::placeCollectables(SharedContext* context, const std::optional<long> world_seed) {
    if (world_seed.has_value()) {
       m_current_seed = world_seed.value();
       std::cout << "[ProcGen] Using provided seed for item placement: " << m_current_seed << std::endl;
+   } else {
+      std::cout << "[ProcGen] No seed given. Using locally stored seed... " << m_current_seed << std::endl;
    }
-   std::cout << "[ProcGen] No seed given. Using locally stored seed... " << m_current_seed << std::endl;
 
    std::mt19937 gen(static_cast<unsigned int>(m_current_seed + m_item_seed_offset));
    std::uniform_real_distribution<float> dist(0.0f, 1.0f);
 
+   // Handle ensuring there is exactly x ship parts
+   ship_part_qty = 0;
+
+   std::vector<sf::Vector2i> valid_tiles;
+   for (int y = 0; y < m_height; y++) {
+      for (int x = 0; x < m_width; x++) {
+         Tile* tile = context->tilemap->getTile(x, y);
+
+         if (tile && !tile->is_solid) {
+
+            const Biome* biome = getBiomeAt(x, y);
+            bool can_place = false;
+
+            for (const auto& entry : biome->allowed_collectables) {
+               if (entry.type == CollectableTypes::SHIP_PARTS) {
+                  can_place = true;
+                  break;
+               }
+            }
+
+            if (can_place) {
+               valid_tiles.push_back({x, y});
+            }
+         }
+      }
+   }
+
+   std::shuffle(valid_tiles.begin(), valid_tiles.end(), gen);
+   for (int i = 0; i < context->total_ship_parts && i < valid_tiles.size(); i++) {
+      context->collectable_manager->summonCollectable(CollectableTypes::SHIP_PARTS, valid_tiles[i], context);
+      ship_part_qty++;
+   }
+
+   std::cout << "[ProcGen] Successfully placed " << ship_part_qty << " ship parts." << std::endl;
+
+
+   // Place other items
    for (int y = 0; y < m_height; y++) {
       for (int x = 0; x < m_width; x++) {
 
          // Only place on non-solid tiles
-         if (m_ca_map[x + y * m_width] != 0) continue;
+         if (Tile* tile = m_tilemap->getTile(x, y); !tile || tile->is_solid) continue;
+
+         // Check tile isn't occupied
+         if (m_tilemap->isTileOccupied({x, y}) != OccupancyType::UNOCCUPIED) continue;
 
          const Biome* biome = getBiomeAt(x, y);
          if (biome->allowed_collectables.empty()) continue;
 
          // Will the tile have an item
-         if (dist(gen) < global_spawn_density) {
+         if (dist(gen) < global_item_spawn_density) {
 
             // Determine total weight
             float total_weight = 0.0f;
             for (const auto& entry : biome->allowed_collectables) {
+               if (entry.type == CollectableTypes::SHIP_PARTS) continue;
                total_weight += entry.spawn_chance;
             }
+
+            if (total_weight <= 0.0f) continue;
 
             std::uniform_real_distribution<float> weight_dist(0.0f, total_weight);
             float roll = weight_dist(gen);
@@ -213,33 +254,77 @@ std::vector<std::unique_ptr<Collectable>> ProceduralGenerator::placeCollectables
                }
             }
 
-            // Place Item
-            std::unique_ptr<Collectable> item = nullptr;
-
             if (chosen_type == CollectableTypes::OXYGEN) {
-               item = std::make_unique<OxygenTank>(context);
+               context->collectable_manager->summonCollectable(CollectableTypes::OXYGEN, {x, y}, context);
             }
             else if (chosen_type == CollectableTypes::HEALTH) {
-               item = std::make_unique<MedPack>(context);
-            }
-            else if (chosen_type == CollectableTypes::SHIP_PARTS) {
-               // Todo: Add
-               std::cout << "[ProcGen] - Ship Part Generated -" << std::endl;
+               context->collectable_manager->summonCollectable(CollectableTypes::HEALTH, {x, y}, context);
             }
             else if (chosen_type == CollectableTypes::AMMO) {
-               item = std::make_unique<AmmoPickup>(context);
-            }
-
-            if (item) {
-               item->setGridPos({x, y});
-               spawned_items.push_back(std::move(item));
-               break;
+               context->collectable_manager->summonCollectable(CollectableTypes::AMMO, {x, y}, context);
             }
          }
       }
    }
-
-   std::cout << "[ProcGen] Placed " << spawned_items.size() << " items" << std::endl;
-   return spawned_items;
 }
+
+void ProceduralGenerator::placeEnemySpawners(SharedContext *context, const std::optional<long> world_seed) {
+   if (world_seed.has_value()) {
+      m_current_seed = world_seed.value();
+      std::cout << "[ProcGen] Using provided seed for spawner placement: " << m_current_seed << std::endl;
+   } else {
+      std::cout << "[ProcGen] No seed given. Using locally stored seed... " << m_current_seed << std::endl;
+   }
+
+   std::mt19937 gen(static_cast<unsigned int>(m_current_seed + m_spawner_seed_offset));
+   std::uniform_real_distribution<float> dist(0.0f, 1.0f);
+
+   for (int y = 0; y < m_height; y++) {
+      for (int x = 0; x < m_width; x++) {
+         // Only place on non-solid tiles
+         if (Tile* tile = context->tilemap->getTile(x, y); !tile || tile->is_solid) continue;
+
+         const Biome* biome = getBiomeAt(x, y);
+         if (!biome->can_enemies_spawn) continue;
+
+         // Will this tile be a spawner?
+         if (dist(gen) < global_spawner_spawn_density) {
+
+            // Determine total weight
+            float total_weight = 1.0f; // 50 / 50 - Martian / Alien
+
+            std::uniform_real_distribution<float> weight_dist(0.0f, total_weight);
+            float roll = weight_dist(gen);
+
+            // Choose spawner type
+            EnemySpawner spawner = {};
+
+            if (roll < 0.5f) {
+               // Alien
+               spawner.type = EnemyType::ALIEN;
+               spawner.spawn_chance = 0.15f;
+               spawner.spawner_radius = 6;
+               spawner.max_enemies_surrounding = 6;
+            }
+            else {
+               // Martian
+               spawner.type =  EnemyType::MARTIAN;
+               spawner.spawn_chance = 0.2f;
+               spawner.spawner_radius = 6;
+               spawner.max_enemies_surrounding = 6;
+            }
+
+
+            spawner.pos = { x, y };
+            spawner.spawner_active = true;
+
+            context->enemy_manager->addSpawner(spawner);
+
+            if (context->debug_mode)
+               context->tilemap->setTile(x, y, { 7, -1, false });
+         }
+      }
+   }
+}
+
 

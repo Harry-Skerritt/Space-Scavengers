@@ -15,6 +15,8 @@
 #include "../../Managers/StateManager/State.h"
 #include "../../Managers/SharedContext.h"
 #include "../../Managers/SaveManager/SaveManager.h"
+#include "../../Managers/EnemyManager/EnemyManager.h"
+
 #include "../../UI/FeedbackFade/VignetteFade.h"
 #include "../../UI/ItemSlot/ItemSlot.h"
 #include "../../UI/NotificationFeed/NotificationFeed.h"
@@ -63,6 +65,7 @@ private:
     // Flags
     void handleRespawnFlag();
     void handleSaveFlags();
+    void handlePlayerHurtFlags();
 
     // Collectables
     void handleCollectables(float dt);
@@ -71,6 +74,7 @@ private:
 // Vars
 private:
     SharedContext* m_context;
+    int m_world_interation_count = 15;
 
     // --- Save ---
     SaveData m_current_save_data;
@@ -78,8 +82,19 @@ private:
 
     // Player
     Player player;
+    int enemy_bullet_damage = 15;
+    int enemy_hit_damage = 5;
     int death_count = 0;
+
     std::vector<Bullet> bullets;
+    int bullet_damage = 25;
+
+    // Enemies
+    const int ENEMY_POOL_SIZE = 128;
+
+    // Collectables
+    const int COLLECTABLE_POOL_SIZE = 128;
+    const int NEEDED_SHIP_PARTS = 10;
 
     // --- UI ---
     sf::Sprite pp_vignette;
@@ -115,12 +130,6 @@ private:
     // --- Camera ---
     Camera m_camera;
     sf::Vector2i last_hovered_tile = {-1, -1};
-
-    // --- Collectables ---
-    std::vector<std::unique_ptr<Collectable>> collectables;
-
-
-
 };
 
 

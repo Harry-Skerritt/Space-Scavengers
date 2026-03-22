@@ -38,5 +38,15 @@ void Bullet::update(float dt) {
 
 void Bullet::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     GameObject::draw(target, states);
+
+    if (m_context->debug_mode) {
+        sf::RectangleShape rect;
+        rect.setFillColor(sf::Color::Transparent);
+        rect.setPosition(getGlobalBounds().getPosition());
+        rect.setSize(getGlobalBounds().getSize());
+        rect.setOutlineColor(sf::Color::Black);
+        rect.setOutlineThickness(2.0f);
+        target.draw(rect, states);
+    }
 }
 

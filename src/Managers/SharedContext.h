@@ -14,8 +14,11 @@
 #include "../GameObjects/Cursor/Cursor.h"
 
 
-enum class CursorState; // Forward Dec
-class TextureManager;   // Forward Dec
+enum class CursorState;     // Forward Dec
+class TextureManager;       // Forward Dec
+class EnemyManager;         // Forward Dec
+class CollectableManager;   // Forward Dec
+class Player;               // Forward Dec
 
 struct SharedContext {
     // Managers
@@ -23,9 +26,20 @@ struct SharedContext {
     FontManager* fonts = nullptr;
     ShaderManager* shaders = nullptr;
     StateManager* state_manager = nullptr;
+    EnemyManager* enemy_manager = nullptr;
+    CollectableManager* collectable_manager = nullptr;
+
+    // Player
+    Player* player = nullptr;
+    bool player_hit_by_bullet = false;
+    bool player_hit_by_martian = false;
+    int total_ship_parts = 10;
+
+    // Tile Map
+    sf::Vector2i tilemap_size;
+    TileMap* tilemap = nullptr;
 
     // Other Data
-    sf::Vector2i tilemap_size;
     sf::RenderWindow* window = nullptr;
     CursorState cursor_state = static_cast<CursorState>(0);
     bool debug_mode = false;
