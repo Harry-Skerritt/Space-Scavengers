@@ -23,5 +23,15 @@ struct EnemyData {
 	sf::Vector2i pos = sf::Vector2i(0, 0);
 };
 
+struct EnemySpawner {
+	int spawner_id = 0;
+	EnemyType type = EnemyType::UNKNOWN;
+	sf::Vector2i pos = sf::Vector2i(0, 0);
+	bool spawner_active = false;
+	int spawner_radius = 0;
+	int max_enemies_surrounding = 0;
+	float spawn_chance = 0.0f;
+};
+
 
 #endif // ENEMY_DATA_H

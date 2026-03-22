@@ -84,6 +84,19 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data) c
     save_data["enemies"]["data"] = enemies_array;
 
 
+    // Spawners
+    save_data["spawners"]["count"] = data.spawners.size();
+    nlohmann::json spawners_array = nlohmann::json::array();
+    for (const auto& spawner : data.spawners) {
+        nlohmann::json spawner_json;
+        spawner_json["id"] = spawner.id;
+        spawner_json["type"] = spawner.enemy_type;
+        spawner_json["active"] = spawner.is_active;
+        spawner_json["x"] = spawner.grid_x;
+        spawner_json["y"] = spawner.grid_y;
+    }
+    save_data["spawners"]["data"] = spawners_array;
+
 
     // Save
     std::string file_path;
@@ -199,6 +212,30 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
             save_data.enemy_count = 0;
             save_data.enemy_pool_size = 128; // Create a new pool
             save_data.enemies.clear();
+        }
+
+        // Spawners
+        if (j.contains("spawners") && j["spawners"].is_object()) {
+            save_data.spawner_count = j["spawners"].value("count", 0);
+
+            if (j["spawners"].contains("data") && j["spawners"]["data"].is_array()) {
+                auto& spawners_array = j["spawners"]["data"];
+
+                save_data.spawners.reserve(spawners_array.size());
+                for (const auto& spawner_json : spawners_array) {
+                    SpawnerSaveData spawn_data;
+                    spawn_data.id = spawner_json.value("id", 0);
+                    spawn_data.enemy_type = spawner_json.value("type", "Unknown");
+                    spawn_data.is_active = spawner_json.value("is_active", false);
+                    spawn_data.grid_x = spawner_json.value("x", 0);
+                    spawn_data.grid_y = spawner_json.value("y", 0);
+
+                    save_data.spawners.push_back(spawn_data);
+                }
+            }
+        } else {
+            save_data.spawner_count = 0;
+            save_data.spawners.clear();
         }
 
         return save_data;

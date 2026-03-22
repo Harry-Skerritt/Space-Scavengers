@@ -26,6 +26,7 @@ public:
     [[nodiscard]] long getWorldSeed() const { return m_current_seed; }
 
     void placeCollectables(SharedContext* context, std::optional<long> world_seed = std::nullopt);
+    void placeEnemySpawners();
 
 private:
     // Cellular Automata

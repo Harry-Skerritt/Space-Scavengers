@@ -23,6 +23,15 @@ struct EnemySaveData {
     int grid_y;
 };
 
+struct SpawnerSaveData {
+    int id;
+    std::string enemy_type;
+    bool is_active;
+    int grid_x;
+    int grid_y;
+
+};
+
 struct LoadData {
     int slot_no = 0;
     std::string creation_date = "";
@@ -65,6 +74,10 @@ struct SaveData {
     int enemy_pool_size = 0;
     int enemy_count = 0;
     std::vector<EnemySaveData> enemies = {};
+
+    // Enemy Spawners
+    int spawner_count = 0;
+    std::vector<SpawnerSaveData> spawners = {};
 };
 
 #endif //SAVEDATA_H

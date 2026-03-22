@@ -112,6 +112,20 @@ void EnemyManager::destroyEnemy(const int id) {
 	}
 }
 
+// Spawners
+void EnemyManager::addSpawner(EnemySpawner spawner) {
+	spawner.spawner_id = m_next_spawner_id;
+	m_enemy_spawners.push_back(spawner);
+	m_next_spawner_id++;
+}
+
+void EnemyManager::updateSpawners(float dt) {
+	for (auto& spawner : m_enemy_spawners) {
+
+	}
+}
+
+
 
 // --- Private ---
 int EnemyManager::getNextFreeID() const {

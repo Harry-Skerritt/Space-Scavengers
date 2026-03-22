@@ -110,6 +110,7 @@ void GameState::update(float dt) {
 
     // --- Enemies ---
     m_context->enemy_manager->update(dt);
+    m_context->enemy_manager->updateSpawners(dt);
 
     // --- Flags ---
     handleRespawnFlag();
@@ -186,8 +187,6 @@ void GameState::modifySave() {
         saveGame();
         return;
     }
-
-    std::cout << "CSP: " << m_current_save_path << std::endl;
 
     fillSaveData(m_current_save_data);
 
@@ -286,6 +285,50 @@ void GameState::loadSavedGame(const std::string &path) {
         }
     }
 
+    // Spawners
+    m_context->enemy_manager->clearSpawners();
+    auto spawners = m_context->enemy_manager->getSpawners();
+    spawners.reserve(data.spawners.size());
+    std::cout << "[GameState] Loading " << data.spawners.size() << " spawners from save." << std::endl;
+
+    for (const auto& spawner : data.spawners) {
+        if (spawner.enemy_type == "Alien") {
+            std::cout << "[GameState] Adding Alien spawner at " << spawner.grid_x << ", " << spawner.grid_y << std::endl;
+
+            EnemySpawner enemy_spawner;
+            enemy_spawner.spawner_id = spawner.id;
+            enemy_spawner.type = EnemyType::ALIEN;
+            enemy_spawner.spawner_active = spawner.is_active;
+            enemy_spawner.pos = { spawner.grid_x, spawner.grid_y };
+
+            // Todo: Confirm these values
+            enemy_spawner.spawn_chance = 0.2f;
+            enemy_spawner.spawner_radius = 6;
+            enemy_spawner.max_enemies_surrounding = 8;
+
+            m_context->enemy_manager->addSpawner(enemy_spawner);
+        }
+        else if (spawner.enemy_type == "Martian") {
+            std::cout << "[GameState] Adding Martian spawner at " << spawner.grid_x << ", " << spawner.grid_y << std::endl;
+
+            EnemySpawner enemy_spawner;
+            enemy_spawner.spawner_id = spawner.id;
+            enemy_spawner.type = EnemyType::MARTIAN;
+            enemy_spawner.spawner_active = spawner.is_active;
+            enemy_spawner.pos = { spawner.grid_x, spawner.grid_y };
+
+            // Todo: Confirm these values
+            enemy_spawner.spawn_chance = 0.3f;
+            enemy_spawner.spawner_radius = 6;
+            enemy_spawner.max_enemies_surrounding = 8;
+
+            m_context->enemy_manager->addSpawner(enemy_spawner);
+        }
+        else {
+            std::cerr << "[GameState] Unknown spawner type in save: " << spawner.enemy_type << std::endl;
+        }
+    }
+
 
     setupUI(); // Ensure it has saved values
 }
@@ -347,6 +390,24 @@ void GameState::fillSaveData(SaveData &data) const {
         }
     }
     data.enemy_count = static_cast<int>(data.enemies.size());
+
+    // Spawners
+    data.spawners.clear();
+    const auto& spawners = m_context->enemy_manager->getSpawners();
+
+    for (const auto& spawner : spawners) {
+        if (spawner.type != EnemyType::UNKNOWN) {
+            SpawnerSaveData spawner_data;
+            spawner_data.id = spawner.spawner_id;
+            spawner_data.enemy_type = Tools::enemyTypeToString(spawner.type);
+            spawner_data.is_active = spawner.spawner_active;
+            spawner_data.grid_x = spawner.pos.x;
+            spawner_data.grid_y = spawner.pos.y;
+
+            data.spawners.push_back(spawner_data);
+        }
+    }
+    data.spawner_count = static_cast<int>(data.spawners.size());
 }
 
 
@@ -478,7 +539,6 @@ void GameState::handlePlayerDeath() {
         if (player.getOxygen() <= 0.0f) {
             m_context->death_message = "You ran out of oxygen!";
         } else {
-            // Todo: Handle other death messages if i add the possiblity
             m_context->death_message = "You were killed!";
         }
 
@@ -488,7 +548,6 @@ void GameState::handlePlayerDeath() {
 }
 
 void GameState::hurtPlayer(float amount) {
-    std::cout << "[GameState] Hurt Player: " << amount << std::endl;
     player.changeHealth(amount);
     player_hurt_effect.startFeedback();
 }
@@ -612,8 +671,6 @@ void GameState::handleCollectables(float dt) {
 
             auto collectable_type = Tools::collectableTypeToString(collectable.type);
             std::string msg;
-
-            std::cout << collectable_type << std::endl;
 
             if (collectable_type == "oxygen_tank")
                 msg = "+20 Oxygen";

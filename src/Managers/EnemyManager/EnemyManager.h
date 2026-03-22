@@ -30,17 +30,26 @@ public:
 	bool summonEnemy(EnemyType type, sf::Vector2i grid_pos, Player* player_target, SharedContext* context, TileMap* tile_map);
 	void destroyEnemy(int id);
 
+	// Spawners
+	void addSpawner(EnemySpawner spawner);
+	std::vector<EnemySpawner>& getSpawners() { return m_enemy_spawners; }
+	void updateSpawners(float dt);
+	void clearSpawners() { m_enemy_spawners.clear(); }
+
 private:
 	int getNextFreeID() const;
 
 
 // Vars
 private:
+	// Enemy Pool
 	int m_enemy_pool_size = 0;
 	int m_next_free_id = 0;
-
 	std::vector<EnemyData> m_enemy_pool;
 
+	// Enemy Spawners
+	std::vector<EnemySpawner> m_enemy_spawners;
+	int m_next_spawner_id = 0;
 
 };
 
