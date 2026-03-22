@@ -61,6 +61,8 @@ set(SOURCE_FILES
         src/Managers/CollectableManager/CollectableManager.h
         src/Managers/CollectableManager/CollectableManager.cpp
         src/Managers/CollectableManager/CollectableData.h
+        src/Managers/AudioManager/AudioManager.h
+        src/Managers/AudioManager/AudioManager.cpp
         src/Managers/SharedContext.h
 
         src/States/GameState/GameState.h
