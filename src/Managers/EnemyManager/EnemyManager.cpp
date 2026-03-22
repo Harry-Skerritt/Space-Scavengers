@@ -91,14 +91,16 @@ bool EnemyManager::summonEnemy(const EnemyType type, const sf::Vector2i grid_pos
 			enemy.object->setEnemyID(curr_id);
 		}
 
-		std::cout << "[EnemyManager] Enemy successfully summoned with ID: " << enemy.enemy_id << " and type: " << Tools::enemyTypeToString(enemy.type) << std::endl;
+		if (context->debug_mode)
+			std::cout << "[EnemyManager] Enemy successfully summoned with ID: " << enemy.enemy_id << " and type: " << Tools::enemyTypeToString(enemy.type) << std::endl;
 
 		
 		m_next_free_id = getNextFreeID();
 		return true;
 	}
 
-	std::cerr << "[EnemyManager] Could not summon enemy: No ID's left" << std::endl;
+	if (context->debug_mode)
+		std::cerr << "[EnemyManager] Could not summon enemy: No ID's left" << std::endl;
 	return false;
 }
 
@@ -152,7 +154,9 @@ void EnemyManager::updateSpawners(SharedContext* context, float dt) {
 					!context->tilemap->getTile(spawn_x, spawn_y)->is_solid) {
 
 					summonEnemy(spawner.type, {spawn_x, spawn_y}, context->player, context, context->tilemap);
-					std::cout << "[Spawner] Summoned " << Tools::enemyTypeToString(spawner.type) << " at " << spawn_x << "," << spawn_y << std::endl;
+
+					if (context->debug_mode)
+						std::cout << "[Spawner] Summoned " << Tools::enemyTypeToString(spawner.type) << " at " << spawn_x << "," << spawn_y << std::endl;
 				 }
 			}
 		}

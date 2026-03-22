@@ -158,7 +158,9 @@ void GameState::render(sf::RenderWindow &window) {
 
 
     // UI
-    window.setView(m_context->window->getDefaultView());
+    sf::View ui_view(sf::FloatRect(0, 0, window.getSize().x, window.getSize().y));
+    window.setView(ui_view);
+
     window.draw(pp_vignette);
     window.draw(player_hurt_effect);
     window.draw(oxygen_bar);
@@ -301,7 +303,6 @@ void GameState::loadSavedGame(const std::string &path) {
             enemy_spawner.spawner_active = spawner.is_active;
             enemy_spawner.pos = { spawner.grid_x, spawner.grid_y };
 
-            // Todo: Confirm these values
             enemy_spawner.spawn_chance = 0.15f;
             enemy_spawner.spawner_radius = 6;
             enemy_spawner.max_enemies_surrounding = 6;
@@ -318,7 +319,6 @@ void GameState::loadSavedGame(const std::string &path) {
             enemy_spawner.spawner_active = spawner.is_active;
             enemy_spawner.pos = { spawner.grid_x, spawner.grid_y };
 
-            // Todo: Confirm these values
             enemy_spawner.spawn_chance = 0.2f;
             enemy_spawner.spawner_radius = 6;
             enemy_spawner.max_enemies_surrounding = 6;
@@ -415,9 +415,18 @@ void GameState::fillSaveData(SaveData &data) const {
 
 // --- UI ---
 void GameState::setupUI() {
+    auto window = m_context->window;
+    if (!window) return;
+
+    sf::Vector2f window_size = static_cast<sf::Vector2f>(window->getSize());
+    float ui_scale = window_size.y / 720.0f;
 
     // Vignettes
     pp_vignette.setTexture(*m_context->textures->getTexture("ui-vignette"));
+    pp_vignette.setScale(
+        static_cast<float>(window_size.x) / pp_vignette.getLocalBounds().width,
+        static_cast<float>(window_size.y) / pp_vignette.getLocalBounds().height
+    );
 
     player_hurt_effect.setTexture(m_context->textures->getTexture("ui-hurt-vignette"));
     player_hurt_effect.setFadeTimes(0.1f, 0.1f, 0.01f);
@@ -426,10 +435,10 @@ void GameState::setupUI() {
     oxygen_bar.setOutlineColour(UIPalette::oxygen_outline_colour);
     oxygen_bar.setOutlineThickness(4.0f);
     oxygen_bar.setPosition(Tools::getPositionScaling(
-        *m_context->window,
+        *window,
         { 0.0, 550.0f }
     ));
-    oxygen_bar.setSize({ 310.0f, 40.0f });
+    oxygen_bar.setSize({ 310.0f * ui_scale, 40.0f * ui_scale });
     oxygen_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
     oxygen_bar.setGradientColour(UIPalette::oxygen_fill_colour);
     oxygen_bar.setIconTexture(m_context->textures->getTexture("ui-oxygen-icon"));
@@ -440,10 +449,10 @@ void GameState::setupUI() {
     health_bar.setOutlineColour(UIPalette::health_outline_colour);
     health_bar.setOutlineThickness(4.0f);
     health_bar.setPosition(Tools::getPositionScaling(
-        *m_context->window,
+        *window,
         { 0.0,  610.0f }
     ));
-    health_bar.setSize({ 280.0f, 40.0f });
+    health_bar.setSize({ 280.0f * ui_scale, 40.0f * ui_scale });
     health_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
     health_bar.setGradientColour(UIPalette::health_fill_colour);
     health_bar.setFillPercent(player.getHealthPercentage());
@@ -452,26 +461,26 @@ void GameState::setupUI() {
 
     // Ammo Slot
     ammo_qty.setPosition(Tools::getPositionScaling(
-        *m_context->window,
-    { 0.0,  660.0f }
+        *window,
+        { 0.0,  660.0f }
     ));
     ammo_qty.setFont(m_context->fonts->getFont("dream-mma"));
     ammo_qty.setTextColour(sf::Color::White);
     ammo_qty.setIconTexture(m_context->textures->getTexture("collectable-ammo"));
     ammo_qty.setTextSize(20);
-    ammo_qty.setSize({ 140.0f, 50.0f });
+    ammo_qty.setSize({ 140.0f * ui_scale, 50.0f * ui_scale });
     ammo_qty.setItemAmount(player.getAmmo());
 
     // Ship Part
     ship_part_qty.setPosition(Tools::getPositionScaling(
-        *m_context->window,
-    { 150.0,  660.0f }
+        *window,
+        { 150.0,  660.0f }
     ));
     ship_part_qty.setFont(m_context->fonts->getFont("dream-mma"));
     ship_part_qty.setTextColour(sf::Color::White);
     ship_part_qty.setIconTexture(m_context->textures->getTexture("collectable-oxygen"));
     ship_part_qty.setTextSize(20);
-    ship_part_qty.setSize({ 140.0f, 50.0f });
+    ship_part_qty.setSize({ 140.0f * ui_scale, 50.0f * ui_scale });
     ship_part_qty.setItemAmount(0);
 }
 
@@ -697,24 +706,18 @@ void GameState::handleResize(const float width, const float height) {
     m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
     m_camera.setCameraZoom(1.0f);
 
+    std::cout << "Resize: " << width << ", " << height << std::endl;
+
     sf::FloatRect default_view(0, 0, width, height);
     m_context->window->setView(sf::View(default_view));
+
+    setupUI();
 }
 
 void GameState::handleKey(sf::Keyboard::Key key, float dt) {
     // Pause Menu
     if (key == sf::Keyboard::Escape) {
         m_context->state_manager->pushState(std::make_unique<PauseMenuState>(m_context));
-    }
-
-    if (key == sf::Keyboard::S) {
-        auto pos = player.getGridPos() + sf::Vector2i(20, 20);
-        m_context->enemy_manager->summonEnemy(EnemyType::ALIEN, pos, &player, m_context, &tilemap);
-    }
-
-    if (key == sf::Keyboard::M) {
-        auto pos = player.getGridPos() + sf::Vector2i(20, 20);
-        m_context->enemy_manager->summonEnemy(EnemyType::MARTIAN, pos, &player, m_context, &tilemap);
     }
 
     // Debug

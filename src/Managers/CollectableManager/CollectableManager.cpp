@@ -95,13 +95,16 @@ bool CollectableManager::summonCollectable(CollectableTypes type, sf::Vector2i g
             item.object->setGridPos(grid_pos);
         }
 
-        std::cout << "[CollectableManager] Item successfully summoned with ID: " << item.collectable_id << " and type: " << Tools::collectableTypeToString(item.type) << std::endl;
+        if (context->debug_mode)
+            std::cout << "[CollectableManager] Item successfully summoned with ID: " << item.collectable_id << " and type: " << Tools::collectableTypeToString(item.type) << std::endl;
 
         m_next_free_id = getNextFreeID();
         return true;
     }
 
-    std::cerr << "[CollectableManager] Could not summon item: No ID's left" << std::endl;
+    if (context->debug_mode)
+        std::cerr << "[CollectableManager] Could not summon item: No ID's left" << std::endl;
+
     return false;
 }
 
