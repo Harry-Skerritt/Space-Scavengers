@@ -89,7 +89,7 @@ inline Biome inner_moon_biome = {
         { CollectableTypes::OXYGEN, 1.0f},
         { CollectableTypes::SHIP_PARTS, 0.2f }
     },
-    true,
+    false,
     0.15f,
 };
 

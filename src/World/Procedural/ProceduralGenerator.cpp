@@ -13,6 +13,8 @@
 #include "../../GameObjects/Collectables/MedPack/MedPack.h"
 #include "../../GameObjects/Collectables/OxygenTank/OxygenTank.h"
 #include "../../Managers/CollectableManager/CollectableManager.h"
+#include "../../Managers/EnemyManager/EnemyData.h"
+#include "../../Managers/EnemyManager/EnemyManager.h"
 
 ProceduralGenerator::ProceduralGenerator(TileMap *tilemap)
    : m_tilemap(tilemap)
@@ -64,7 +66,7 @@ void ProceduralGenerator::generateCA(const int iterations, const std::optional<l
    if (!m_tilemap) return;
 
    static std::random_device rd;
-   static std::mt19937 gen;
+   std::mt19937 gen;
 
    if (world_seed.has_value()) {
       m_current_seed = world_seed.value();
@@ -166,7 +168,6 @@ bool ProceduralGenerator::isInRadius(const int x, const int y, const int r) cons
 }
 
 void ProceduralGenerator::placeCollectables(SharedContext* context, const std::optional<long> world_seed) {
-
    if (world_seed.has_value()) {
       m_current_seed = world_seed.value();
       std::cout << "[ProcGen] Using provided seed for item placement: " << m_current_seed << std::endl;
@@ -180,13 +181,13 @@ void ProceduralGenerator::placeCollectables(SharedContext* context, const std::o
       for (int x = 0; x < m_width; x++) {
 
          // Only place on non-solid tiles
-         if (m_ca_map[x + y * m_width] != 0) continue;
+         if (Tile* tile = context->tilemap->getTile(x, y); !tile || tile->is_solid) continue;
 
          const Biome* biome = getBiomeAt(x, y);
          if (biome->allowed_collectables.empty()) continue;
 
          // Will the tile have an item
-         if (dist(gen) < global_spawn_density) {
+         if (dist(gen) < global_item_spawn_density) {
 
             // Determine total weight
             float total_weight = 0.0f;
@@ -211,22 +212,76 @@ void ProceduralGenerator::placeCollectables(SharedContext* context, const std::o
 
             if (chosen_type == CollectableTypes::OXYGEN) {
                context->collectable_manager->summonCollectable(CollectableTypes::OXYGEN, {x, y}, context);
-               break;
             }
             else if (chosen_type == CollectableTypes::HEALTH) {
                context->collectable_manager->summonCollectable(CollectableTypes::HEALTH, {x, y}, context);
-               break;
             }
             else if (chosen_type == CollectableTypes::SHIP_PARTS) {
                context->collectable_manager->summonCollectable(CollectableTypes::SHIP_PARTS, {x, y}, context);
-               break;
             }
             else if (chosen_type == CollectableTypes::AMMO) {
                context->collectable_manager->summonCollectable(CollectableTypes::AMMO, {x, y}, context);
-               break;
             }
          }
       }
    }
 }
+
+void ProceduralGenerator::placeEnemySpawners(SharedContext *context, const std::optional<long> world_seed) {
+   if (world_seed.has_value()) {
+      m_current_seed = world_seed.value();
+      std::cout << "[ProcGen] Using provided seed for spawner placement: " << m_current_seed << std::endl;
+   }
+   std::cout << "[ProcGen] No seed given. Using locally stored seed... " << m_current_seed << std::endl;
+
+   std::mt19937 gen(static_cast<unsigned int>(m_current_seed + m_spawner_seed_offset));
+   std::uniform_real_distribution<float> dist(0.0f, 1.0f);
+
+   for (int y = 0; y < m_height; y++) {
+      for (int x = 0; x < m_width; x++) {
+         // Only place on non-solid tiles
+         if (Tile* tile = context->tilemap->getTile(x, y); !tile || tile->is_solid) continue;
+
+         const Biome* biome = getBiomeAt(x, y);
+         if (!biome->can_enemies_spawn) continue;
+
+         // Will this tile be a spawner?
+         if (dist(gen) < global_spawner_spawn_density) {
+
+            // Determine total weight
+            float total_weight = 1.0f; // 50 / 50 - Martian / Alien
+
+            std::uniform_real_distribution<float> weight_dist(0.0f, total_weight);
+            float roll = weight_dist(gen);
+
+            // Choose spawner type
+            EnemySpawner spawner = {};
+
+            if (roll < 0.5f) {
+               // Alien
+               spawner.type = EnemyType::ALIEN;
+               spawner.spawn_chance = 0.2f;
+               spawner.spawner_radius = 6;
+               spawner.max_enemies_surrounding = 8;
+            }
+            else {
+               // Martian
+               spawner.type =  EnemyType::MARTIAN;
+               spawner.spawn_chance = 0.3f;
+               spawner.spawner_radius = 6;
+               spawner.max_enemies_surrounding = 8;
+            }
+
+
+            spawner.pos = { x, y };
+            spawner.spawner_active = true;
+
+            context->enemy_manager->addSpawner(spawner);
+
+            context->tilemap->setTile(x, y, { 7, -1, false });
+         }
+      }
+   }
+}
+
 

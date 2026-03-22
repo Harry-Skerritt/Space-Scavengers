@@ -74,6 +74,7 @@ private:
 // Vars
 private:
     SharedContext* m_context;
+    int m_world_interation_count = 15;
 
     // --- Save ---
     SaveData m_current_save_data;

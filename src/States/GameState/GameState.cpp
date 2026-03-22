@@ -65,9 +65,8 @@ GameState::GameState(SharedContext* context) :
         // IS NOT loading a save
 
 
-
         // World Generator
-        generator.generateMap();
+        generator.generateMap(m_world_interation_count);
         tilemap.initOccupancyMap();
         m_context->tilemap = &tilemap;
 
@@ -76,6 +75,7 @@ GameState::GameState(SharedContext* context) :
         m_context->collectable_manager->initialisePool(m_context);
 
         generator.placeCollectables(m_context);
+        generator.placeEnemySpawners(m_context);
 
         // Camera
         m_camera.setCameraMode(CameraMode::FOLLOWING);
@@ -207,7 +207,7 @@ void GameState::loadSavedGame(const std::string &path) {
     // World
     m_context->tilemap_size = { data.tile_map_x, data.tile_map_y };
     tilemap.setWorldSize(m_context->tilemap_size);
-    generator.generateMap(std::nullopt, data.world_seed);
+    generator.generateMap(m_world_interation_count, data.world_seed);
     tilemap.initOccupancyMap();
     m_context->tilemap = &tilemap;
     m_context->debug_mode = data.debug_mode;
@@ -306,6 +306,7 @@ void GameState::loadSavedGame(const std::string &path) {
             enemy_spawner.spawner_radius = 6;
             enemy_spawner.max_enemies_surrounding = 8;
 
+            m_context->tilemap->setTile(spawner.grid_x, spawner.grid_y, { 7, -1, false });
             m_context->enemy_manager->addSpawner(enemy_spawner);
         }
         else if (spawner.enemy_type == "Martian") {
@@ -322,6 +323,7 @@ void GameState::loadSavedGame(const std::string &path) {
             enemy_spawner.spawner_radius = 6;
             enemy_spawner.max_enemies_surrounding = 8;
 
+            m_context->tilemap->setTile(spawner.grid_x, spawner.grid_y, { 7, -1, false });
             m_context->enemy_manager->addSpawner(enemy_spawner);
         }
         else {

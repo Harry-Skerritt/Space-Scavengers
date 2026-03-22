@@ -94,6 +94,8 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data) c
         spawner_json["active"] = spawner.is_active;
         spawner_json["x"] = spawner.grid_x;
         spawner_json["y"] = spawner.grid_y;
+
+        spawners_array.push_back(spawner_json);
     }
     save_data["spawners"]["data"] = spawners_array;
 

@@ -114,9 +114,15 @@ void EnemyManager::destroyEnemy(const int id) {
 
 // Spawners
 void EnemyManager::addSpawner(EnemySpawner spawner) {
-	spawner.spawner_id = m_next_spawner_id;
+	if (spawner.spawner_id < 0) {
+		spawner.spawner_id = m_next_spawner_id++;
+	}else {
+		if (spawner.spawner_id >= m_next_spawner_id) {
+			m_next_spawner_id = spawner.spawner_id + 1;
+		}
+	}
+
 	m_enemy_spawners.push_back(spawner);
-	m_next_spawner_id++;
 }
 
 void EnemyManager::updateSpawners(float dt) {
