@@ -44,9 +44,24 @@ void AudioManager::playSound(const std::string &sound_name) {
     try {
         auto& sound_buff = *m_sounds.at(sound_name);
         m_active_sounds.emplace_back(sound_buff);
+        m_active_sounds.back().setVolume(m_sound_volume);
         m_active_sounds.back().play();
     } catch (const std::out_of_range &e) {
         std::cerr << "[AudioManager] Sound \"" << sound_name << " \" does not exist. E: " << e.what() << std::endl;
+    }
+}
+
+void AudioManager::setSoundVolume(const float volume) {
+    m_sound_volume = volume;
+
+    if (m_sound_volume < 0.0f) {
+        m_sound_volume = 0.0f;
+    } else if (m_sound_volume > 255.0f) {
+        m_sound_volume = 255.0f;
+    }
+
+    for (auto& sound : m_active_sounds) {
+        sound.setVolume(volume);
     }
 }
 
@@ -80,23 +95,34 @@ void AudioManager::playMusic(const std::string &music_name, bool loop) {
     }
 
     try {
-        auto music = m_music.at(music_name).get();
-        music->setLoop(loop);
-        music->play();
+        if (m_active_music != nullptr) stopMusic();
+
+        m_active_music = m_music.at(music_name).get();
+        m_active_music->setLoop(loop);
+        m_active_music->setVolume(m_music_volume);
+        m_active_music->play();
     } catch (const std::out_of_range &e) {
         std::cerr << "[AudioManager] Music \"" << music_name << " \" does not exist. E: " << e.what() << std::endl;
     }
 }
 
-void AudioManager::stopMusic(const std::string &music_name) {
-    if (music_name.empty()) {
-        throw std::invalid_argument("[AudioManager] Music name cannot be empty");
+void AudioManager::stopMusic() {
+    if (m_active_music != nullptr) {
+        m_active_music->stop();
+        m_active_music = nullptr;
+    } else {
+        std::cerr << "[AudioManager] Cannot stop music: No music is playing" << std::endl;
+    }
+}
+
+void AudioManager::setMusicVolume(const float volume) {
+    m_music_volume = volume;
+
+    if (m_music_volume < 0.0f) {
+        m_music_volume = 0.0f;
+    } else if (m_music_volume > 255.0f) {
+        m_music_volume = 255.0f;
     }
 
-    try {
-        auto music = m_music.at(music_name).get();
-        music->stop();
-    } catch (const std::out_of_range &e) {
-        std::cerr << "[AudioManager] Music \"" << music_name << " \" does not exist. E: " << e.what() << std::endl;
-    }
+    m_active_music->setVolume(volume);
 }

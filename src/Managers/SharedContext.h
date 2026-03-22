@@ -12,6 +12,7 @@
 #include "ShaderManager/ShaderManager.h"
 #include "StateManager/StateManager.h"
 #include "../GameObjects/Cursor/Cursor.h"
+#include "AudioManager/AudioManager.h"
 
 
 enum class CursorState;     // Forward Dec
@@ -28,6 +29,7 @@ struct SharedContext {
     StateManager* state_manager = nullptr;
     EnemyManager* enemy_manager = nullptr;
     CollectableManager* collectable_manager = nullptr;
+    AudioManager* audio_manager = nullptr;
 
     // Player
     Player* player = nullptr;
