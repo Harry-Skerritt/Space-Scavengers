@@ -608,8 +608,6 @@ void GameState::handleMouseButtons(const sf::Event& event) {
             const sf::Vector2f world_pos = m_context->window->mapPixelToCoords({event.mouseButton.x, event.mouseButton.y} , *m_camera.getCameraView());
             sf::Vector2i grid_pos = tilemap.worldToGrid(world_pos);
             if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
-
-                // Todo: Maybe move this to the player move code
                 auto tile_occupied = tilemap.isTileOccupied({grid_pos.x, grid_pos.y});
                 if (tile_occupied != OccupancyType::SOLID_TILE || tile_occupied != OccupancyType::COLLECTABLE) {
                     // Not Solid or a collectable
