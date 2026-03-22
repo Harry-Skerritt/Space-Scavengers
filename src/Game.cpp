@@ -124,6 +124,7 @@ void Game::loadTextures() {
 	textures.loadTexture("player-main", "Player/player_main-blue.png");
 	textures.loadTexture("player-shadow", "Player/static_shadow.png");
 	textures.loadTexture("player-dead", "Player/player-dead.png");
+	textures.loadTexture("player-win", "Player/player-win.png");
 	textures.loadTexture("bullet", "Player/bullet.png");
 
 	// Load Textures - Enemies

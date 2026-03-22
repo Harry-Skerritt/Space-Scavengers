@@ -11,18 +11,21 @@
 #include "../../Managers/TextureManager/TextureManager.h"
 #include "../../UI/UIBar/UIBar.h"
 #include "../GameOverState/GameOverState.h"
+#include "../GameWinState/GameWinState.h"
 #include "../MainMenuState/MainMenuState.h"
 #include "../PauseMenuState/PauseMenuState.h"
 
 // Todo:
-// - Add Ship Parts
-// - Add win state
+
 // - Add Opening Cut scene / lore
 // - Allow pathfinding to not be used on [Shift]
 // - Add noise variation to world
+// - Add Sounds
 
+// - Add Ship Parts - Done
 // - Add Shooting - Done
 // - Add Enemies - Done
+// - Add win state - Done
 
 GameState::GameState(SharedContext* context) :
     m_context(context),
@@ -58,7 +61,7 @@ GameState::GameState(SharedContext* context) :
 
         if (!player.isPlayerAlive()) {
             // Player Dead
-            // Todo: Show death / lose screen
+            m_context->state_manager->pushState(std::make_unique<GameOverState>(m_context));
         }
     } else {
         // IS NOT loading a save
@@ -101,6 +104,9 @@ void GameState::update(float dt) {
 
     // --- Player ---
     player.update(dt);
+    if (player.getShipParts() == m_context->total_ship_parts) {
+        m_context->state_manager->pushState(std::make_unique<GameWinState>(m_context));
+    }
 
     // --- Camera ---
     m_camera.updateMovement(m_context->window);

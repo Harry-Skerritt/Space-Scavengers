@@ -171,17 +171,58 @@ void ProceduralGenerator::placeCollectables(SharedContext* context, const std::o
    if (world_seed.has_value()) {
       m_current_seed = world_seed.value();
       std::cout << "[ProcGen] Using provided seed for item placement: " << m_current_seed << std::endl;
+   } else {
+      std::cout << "[ProcGen] No seed given. Using locally stored seed... " << m_current_seed << std::endl;
    }
-   std::cout << "[ProcGen] No seed given. Using locally stored seed... " << m_current_seed << std::endl;
 
    std::mt19937 gen(static_cast<unsigned int>(m_current_seed + m_item_seed_offset));
    std::uniform_real_distribution<float> dist(0.0f, 1.0f);
 
+   // Handle ensuring there is exactly x ship parts
+   ship_part_qty = 0;
+
+   std::vector<sf::Vector2i> valid_tiles;
+   for (int y = 0; y < m_height; y++) {
+      for (int x = 0; x < m_width; x++) {
+         Tile* tile = context->tilemap->getTile(x, y);
+
+         if (tile && !tile->is_solid) {
+
+            const Biome* biome = getBiomeAt(x, y);
+            bool can_place = false;
+
+            for (const auto& entry : biome->allowed_collectables) {
+               if (entry.type == CollectableTypes::SHIP_PARTS) {
+                  can_place = true;
+                  break;
+               }
+            }
+
+            if (can_place) {
+               valid_tiles.push_back({x, y});
+            }
+         }
+      }
+   }
+
+   std::shuffle(valid_tiles.begin(), valid_tiles.end(), gen);
+   for (int i = 0; i < context->total_ship_parts && i < valid_tiles.size(); i++) {
+      context->collectable_manager->summonCollectable(CollectableTypes::SHIP_PARTS, valid_tiles[i], context);
+      ship_part_qty++;
+   }
+
+   std::cout << "[ProcGen] Successfully placed " << ship_part_qty << " ship parts." << std::endl;
+
+
+   // Place other items
    for (int y = 0; y < m_height; y++) {
       for (int x = 0; x < m_width; x++) {
 
          // Only place on non-solid tiles
-         if (Tile* tile = context->tilemap->getTile(x, y); !tile || tile->is_solid) continue;
+         if (Tile* tile = m_tilemap->getTile(x, y); !tile || tile->is_solid) continue;
+
+         // Check tile isn't occupied
+         if (m_tilemap->isTileOccupied({x, y}) != OccupancyType::UNOCCUPIED) continue;
 
          const Biome* biome = getBiomeAt(x, y);
          if (biome->allowed_collectables.empty()) continue;
@@ -192,8 +233,11 @@ void ProceduralGenerator::placeCollectables(SharedContext* context, const std::o
             // Determine total weight
             float total_weight = 0.0f;
             for (const auto& entry : biome->allowed_collectables) {
+               if (entry.type == CollectableTypes::SHIP_PARTS) continue;
                total_weight += entry.spawn_chance;
             }
+
+            if (total_weight <= 0.0f) continue;
 
             std::uniform_real_distribution<float> weight_dist(0.0f, total_weight);
             float roll = weight_dist(gen);
@@ -216,15 +260,6 @@ void ProceduralGenerator::placeCollectables(SharedContext* context, const std::o
             else if (chosen_type == CollectableTypes::HEALTH) {
                context->collectable_manager->summonCollectable(CollectableTypes::HEALTH, {x, y}, context);
             }
-            else if (chosen_type == CollectableTypes::SHIP_PARTS) {
-               // Only spawn pre-determined amount
-               if (ship_part_qty >= context->total_ship_parts) {
-                  continue;
-               }
-
-               context->collectable_manager->summonCollectable(CollectableTypes::SHIP_PARTS, {x, y}, context);
-               ship_part_qty++;
-            }
             else if (chosen_type == CollectableTypes::AMMO) {
                context->collectable_manager->summonCollectable(CollectableTypes::AMMO, {x, y}, context);
             }
@@ -237,8 +272,9 @@ void ProceduralGenerator::placeEnemySpawners(SharedContext *context, const std::
    if (world_seed.has_value()) {
       m_current_seed = world_seed.value();
       std::cout << "[ProcGen] Using provided seed for spawner placement: " << m_current_seed << std::endl;
+   } else {
+      std::cout << "[ProcGen] No seed given. Using locally stored seed... " << m_current_seed << std::endl;
    }
-   std::cout << "[ProcGen] No seed given. Using locally stored seed... " << m_current_seed << std::endl;
 
    std::mt19937 gen(static_cast<unsigned int>(m_current_seed + m_spawner_seed_offset));
    std::uniform_real_distribution<float> dist(0.0f, 1.0f);
