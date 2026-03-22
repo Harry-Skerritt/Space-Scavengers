@@ -73,6 +73,8 @@ set(SOURCE_FILES
         src/States/PauseMenuState/PauseMenuState.cpp
         src/States/GameOverState/GameOverState.h
         src/States/GameOverState/GameOverState.cpp
+        src/States/GameWinState/GameWinState.h
+        src/States/GameWinState/GameWinState.cpp
 
         src/GameObjects/Base/GameObject.h
         src/GameObjects/Base/GameObject.cpp
