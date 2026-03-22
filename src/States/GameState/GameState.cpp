@@ -17,11 +17,12 @@
 // Todo:
 // - Add Ship Parts
 // - Add win state
-// - Add Shooting
-// - Add Enemies
 // - Add Opening Cut scene / lore
 // - Allow pathfinding to not be used on [Shift]
 // - Add noise variation to world
+
+// - Add Shooting - Done
+// - Add Enemies - Done
 
 GameState::GameState(SharedContext* context) :
     m_context(context),
@@ -272,7 +273,15 @@ void GameState::loadSavedGame(const std::string &path) {
                 EnemyType::ALIEN,
                 { enemy_data.grid_x, enemy_data.grid_y },
                 &player, m_context, &tilemap);
-        } else {
+        }
+        else if (enemy_data.enemy_type == "Martian") {
+            std::cout << "[GameState] Spawning Martian at " << enemy_data.grid_x << ", " << enemy_data.grid_y << std::endl;
+            m_context->enemy_manager->summonEnemy(
+                EnemyType::MARTIAN,
+                { enemy_data.grid_x, enemy_data.grid_y },
+                &player, m_context, &tilemap);
+        }
+        else {
             std::cerr << "[GameState] Unknown item type in save: " << enemy_data.enemy_type << std::endl;
         }
     }
@@ -302,9 +311,6 @@ void GameState::fillSaveData(SaveData &data) const {
     data.player_alive = player.isPlayerAlive();
     data.player_ammo = player.getAmmo();
     data.death_count = death_count;
-
-    std::cout << "Player Spawn: " << player.getPlayerSpawn().x << ", " << player.getPlayerSpawn().y << std::endl;
-    std::cout << "Player Pos: "  << player.getGridPos().x << ", " << player.getGridPos().y << std::endl;
 
     // Items
     data.items.clear();
@@ -585,6 +591,11 @@ void GameState::handlePlayerHurtFlags() {
         hurtPlayer(-enemy_bullet_damage);
         m_context->player_hit_by_bullet = false;
     }
+
+    if (m_context->player_hit_by_martian) {
+        hurtPlayer(-enemy_hit_damage);
+        m_context->player_hit_by_martian = false;
+    }
 }
 
 
@@ -637,13 +648,14 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
         m_context->state_manager->pushState(std::make_unique<PauseMenuState>(m_context));
     }
 
-    if (key == sf::Keyboard::O) {
-        tilemap.debugPrintOccupancy();
-    }
-
     if (key == sf::Keyboard::S) {
         auto pos = player.getGridPos() + sf::Vector2i(20, 20);
         m_context->enemy_manager->summonEnemy(EnemyType::ALIEN, pos, &player, m_context, &tilemap);
+    }
+
+    if (key == sf::Keyboard::M) {
+        auto pos = player.getGridPos() + sf::Vector2i(20, 20);
+        m_context->enemy_manager->summonEnemy(EnemyType::MARTIAN, pos, &player, m_context, &tilemap);
     }
 
     // Debug

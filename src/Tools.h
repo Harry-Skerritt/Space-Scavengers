@@ -41,6 +41,9 @@ namespace Tools {
             case (EnemyType::ALIEN):
                 return "Alien";
 
+            case (EnemyType::MARTIAN):
+                return "Martian";
+
             case(EnemyType::UNKNOWN):
                 return "Unknown";
 

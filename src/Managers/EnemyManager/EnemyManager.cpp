@@ -8,8 +8,9 @@
 #include <string>
 
 #include "../../Tools.h"
-#include "../../GameObjects/Enemies/AlienEnemy.h"
+#include "../../GameObjects/Enemies/AlienEnemy/AlienEnemy.h"
 #include "../../GameObjects/Enemies/Base/EnemyObject.h"
+#include "../../GameObjects/Enemies/MartianEnemy/MartianEnemy.h"
 
 void EnemyManager::update(float dt) const {
 	for (const auto& enemy : m_enemy_pool) {
@@ -74,6 +75,9 @@ bool EnemyManager::summonEnemy(const EnemyType type, const sf::Vector2i grid_pos
 
 		if (type == EnemyType::ALIEN) {
 			enemy.object = std::make_unique<AlienEnemy>(context, tile_map);
+		}
+		else if (type == EnemyType::MARTIAN) {
+			enemy.object = std::make_unique<MartianEnemy>(context, tile_map);
 		}
 		else {
 			std::cerr << "[EnemyManager] Unknown Enemy type" << std::endl;

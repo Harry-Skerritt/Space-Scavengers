@@ -13,6 +13,7 @@
 enum class EnemyType {
 	UNKNOWN = 0,
 	ALIEN,
+	MARTIAN,
 };
 
 struct EnemyData {

@@ -98,8 +98,10 @@ set(SOURCE_FILES
         src/GameObjects/Bullet/Bullet.cpp
         src/GameObjects/Enemies/Base/EnemyObject.h
         src/GameObjects/Enemies/Base/EnemyObject.cpp
-        src/GameObjects/Enemies/AlienEnemy.h
-        src/GameObjects/Enemies/AlienEnemy.cpp
+        src/GameObjects/Enemies/AlienEnemy/AlienEnemy.h
+        src/GameObjects/Enemies/AlienEnemy/AlienEnemy.cpp
+        src/GameObjects/Enemies/MartianEnemy/MartianEnemy.h
+        src/GameObjects/Enemies/MartianEnemy/MartianEnemy.cpp
 
         src/UI/UIColourPalette.h
         src/UI/Base/UIElement.h

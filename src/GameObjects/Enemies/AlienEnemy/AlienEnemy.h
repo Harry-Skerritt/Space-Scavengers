@@ -6,8 +6,8 @@
 #define ALIENENEMY_H
 #pragma once
 
-#include "Base/EnemyObject.h"
-#include "../../GameObjects/Bullet/Bullet.h"
+#include "../Base/EnemyObject.h"
+#include "../../Bullet/Bullet.h"
 
 class AlienEnemy : public EnemyObject {
 // Funcs

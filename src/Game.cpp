@@ -38,7 +38,6 @@ bool Game::init()
 
 	// Go To Menu
 	state_manager.pushState(std::make_unique<MainMenuState>(&shared_context));
-	//state_manager.pushState(std::make_unique<GameOverState>(&shared_context));
 
 	// Create Cursor
 	custom_cursor.init();
@@ -130,6 +129,7 @@ void Game::loadTextures() {
 
 	// Load Textures - Enemies
 	textures.loadTexture("enemy-alien", "Enemies/alien-enemy.png");
+	textures.loadTexture("enemy-martian", "Enemies/martian-enemy.png");
 
 	// Load Texture - Cursor
 	textures.loadTexture("cursor-point", "Cursor/pointer_scifi_b.png");
