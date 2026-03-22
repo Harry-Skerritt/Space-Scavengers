@@ -21,6 +21,8 @@ public:
     // Movement
     void move(float dt);
     void setMovementTarget(GameObject* target) { movement_target = target; }
+    void setAttackRange(const float range) { m_attack_range = range; }
+    sf::Vector2i getNextGridPos() const { return m_next_grid_pos; }
 
     // Stats
     float getHealth() const { return health_level; }
@@ -28,6 +30,9 @@ public:
 
     bool isAlive() const { return enemy_alive; }
     void setAlive(const bool alive) { enemy_alive = alive; }
+
+
+    virtual void attack();
 
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
@@ -48,6 +53,8 @@ private:
     TileMap* tile_map;
     GameObject* movement_target;
 
+    sf::Vector2i m_next_grid_pos;
+
     Pathfinding pathfinding;
     int current_target_index = 0;
     std::vector<Tile*> current_path;
@@ -58,6 +65,8 @@ private:
     float health_level = MAX_HEALTH;
 
     bool enemy_alive = true;
+
+    float m_attack_range = 2.0f;
 
 
     // --- Animations ---

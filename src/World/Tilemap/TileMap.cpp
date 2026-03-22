@@ -244,6 +244,7 @@ void TileMap::updateOccupancyMap(const SharedContext* context) {
     for (const auto& enemy : context->enemy_manager->getPool()) {
         if (enemy.object && enemy.type != EnemyType::UNKNOWN) {
             markOccupied(enemy.object->getGridPos(), OccupancyType::ENEMY);
+            markOccupied(enemy.object->getNextGridPos(), OccupancyType::ENEMY);
         }
     }
 
