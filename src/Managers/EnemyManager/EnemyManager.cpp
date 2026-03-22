@@ -23,7 +23,7 @@ void EnemyManager::update(float dt) const {
 
 void EnemyManager::render(sf::RenderWindow *window) const {
 	for (const auto& enemy : m_enemy_pool) {
-		if (enemy.type != EnemyType::UNKNOWN) {
+		if (enemy.type != EnemyType::UNKNOWN && enemy.object != nullptr) {
 			window->draw(*enemy.object);
 		}
 	}
@@ -48,11 +48,9 @@ void EnemyManager::initialisePool(SharedContext* context, TileMap* tile_map) {
 
 		enemy_data.enemy_id = i;
 		enemy_data.type = EnemyType::UNKNOWN;
-
-		auto obj = std::make_unique<EnemyObject>(context, tile_map);
-		obj->setEnemyID(i);
-
-		enemy_data.object = std::move(obj);
+		enemy_data.object = std::make_unique<EnemyObject>(context, tile_map);
+		enemy_data.object->setGridPos({-1000, -1000});
+		enemy_data.object->setEnemyID(i);
 
 		m_enemy_pool.emplace_back(std::move(enemy_data));
 	}
@@ -68,39 +66,41 @@ std::vector<EnemyData>& EnemyManager::getPool() {
 
 // Enemies
 bool EnemyManager::summonEnemy(const EnemyType type, const sf::Vector2i grid_pos, Player* player_target, SharedContext* context, TileMap* tile_map) {
-	if (m_next_free_id != -1) {
-		auto& enemy = m_enemy_pool.at(m_next_free_id);
-		int curr_id = enemy.enemy_id;
+	if (m_next_free_id == -1) {
+		if (context->debug_mode)
+			std::cerr << "[EnemyManager] Could not summon enemy: No ID's left" << std::endl;
+		return false;
+	}
+
+	auto& enemy = m_enemy_pool.at(m_next_free_id);
+
+	std::unique_ptr<EnemyObject> new_enemy = nullptr;
+	if (type == EnemyType::ALIEN) {
+		new_enemy = std::make_unique<AlienEnemy>(context, tile_map);
+	}
+	else if (type == EnemyType::MARTIAN) {
+		new_enemy = std::make_unique<MartianEnemy>(context, tile_map);
+	}
+	else {
+		std::cerr << "[EnemyManager] Unknown Enemy type" << std::endl;
+	}
+
+	if (new_enemy)
+	{
+		new_enemy->setGridPos(grid_pos);
+		new_enemy->setEnemySpawn(grid_pos);
+		new_enemy->setMovementTarget(player_target);
+		new_enemy->setEnemyID(enemy.enemy_id);
+
+		enemy.object = std::move(new_enemy);
 		enemy.pos = grid_pos;
+
 		enemy.type = type;
 
-		if (type == EnemyType::ALIEN) {
-			enemy.object = std::make_unique<AlienEnemy>(context, tile_map);
-		}
-		else if (type == EnemyType::MARTIAN) {
-			enemy.object = std::make_unique<MartianEnemy>(context, tile_map);
-		}
-		else {
-			std::cerr << "[EnemyManager] Unknown Enemy type" << std::endl;
-		}
-
-		if (enemy.object) {
-			enemy.object->setGridPos(grid_pos);
-			enemy.object->setEnemySpawn(grid_pos);
-			enemy.object->setMovementTarget(player_target);
-			enemy.object->setEnemyID(curr_id);
-		}
-
-		if (context->debug_mode)
-			std::cout << "[EnemyManager] Enemy successfully summoned with ID: " << enemy.enemy_id << " and type: " << Tools::enemyTypeToString(enemy.type) << std::endl;
-
-		
 		m_next_free_id = getNextFreeID();
 		return true;
 	}
 
-	if (context->debug_mode)
-		std::cerr << "[EnemyManager] Could not summon enemy: No ID's left" << std::endl;
 	return false;
 }
 
@@ -185,19 +185,20 @@ void EnemyManager::addSpawner(EnemySpawner spawner) {
 }
 
 void EnemyManager::updateSpawners(SharedContext* context, float dt) {
-	std::mt19937 gen(std::random_device{}());
+	static std::mt19937 gen(std::random_device{}());
 
 	for (auto& spawner : m_enemy_spawners) {
 		spawner.spawn_timer -= dt;
+
+		if (spawner.spawn_timer > 0.0f) continue;
+		spawner.spawn_timer = 10.0f;
 
 		// Check if the spawner can spawn
 		const int enemies_surrounding = context->tilemap->countEnemiesInRadius(spawner.pos, spawner.spawner_radius);
 		spawner.spawner_active = (enemies_surrounding < spawner.max_enemies_surrounding);
 
 		// Actually Spawn
-		if (spawner.spawner_active && spawner.spawn_timer <= 0.0f) {
-			spawner.spawn_timer = 10.0f;
-
+		if (spawner.spawner_active) {
 			float roll = static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
 			if (roll <= spawner.spawn_chance) {
 				std::uniform_int_distribution<int> x_dist(-spawner.spawner_radius, spawner.spawner_radius);

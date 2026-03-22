@@ -11,6 +11,7 @@ MartianEnemy::MartianEnemy(SharedContext *context, TileMap *tile_map)
 {
     // --- Setup Textures ---
     setTexture(m_context->textures->getTexture("enemy-martian"));
+    m_sprite.setTextureRect(sf::IntRect(0, 0, sprite_size.x, sprite_size.y));
     player_scale.x = TileMap::getTileSize() / sprite_size.x;
     player_scale.y = TileMap::getTileSize() / sprite_size.x;
     m_sprite.setScale(player_scale);
