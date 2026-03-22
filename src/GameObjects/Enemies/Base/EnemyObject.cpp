@@ -47,18 +47,24 @@ void EnemyObject::move(float dt) {
 
     auto target_grid_pos = movement_target->getGridPos();
 
+    // As close as possible to target
+    float grid_dist = std::abs(m_grid_pos.x - target_grid_pos.x) + std::abs(m_grid_pos.y - target_grid_pos.y);
+    if (grid_dist <= 1.0f) {
+        current_path.clear();
+        m_direction = Direction::NEUTRAL;
+        return;
+    }
+
     // Check if loc is unreachable
     if (current_path.empty()) {
         current_path = pathfinding.findPath(m_grid_pos, target_grid_pos);
         current_target_index = 0;
-
         if (current_path.empty()) return;
     }
 
     // Check if arrived
     if (current_target_index >= current_path.size()) {
         // Finished moving
-        std::cout << "[Enemy " << enemy_id << "] Arrived at destination." << std::endl;
         current_path.clear();
         m_direction = Direction::NEUTRAL;
         return;
@@ -66,6 +72,14 @@ void EnemyObject::move(float dt) {
 
     // Occupancy Check
     const auto current_node = current_path.at(current_target_index);
+    sf::Vector2i next_tile(current_node->x, current_node->y);
+
+    if (next_tile != m_grid_pos && m_context->tilemap->isTileOccupied(next_tile) != OccupancyType::UNOCCUPIED) {
+        m_direction = Direction::NEUTRAL;
+        current_path.clear();
+        return;
+    }
+
     const sf::Vector2f target_pos = TileMap::mapGridToWorld(
         {current_node->x, current_node->y}, m_context->tilemap_size);
 

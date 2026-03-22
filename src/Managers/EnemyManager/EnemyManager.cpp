@@ -95,9 +95,6 @@ void EnemyManager::destroyEnemy(const int id) {
 }
 
 
-
-
-
 // --- Private ---
 int EnemyManager::getNextFreeID() const {
 	for (const auto& enemy : m_enemy_pool) {

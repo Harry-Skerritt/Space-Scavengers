@@ -30,8 +30,11 @@ struct SharedContext {
     // Player
     Player* player = nullptr;
 
-    // Other Data
+    // Tile Map
     sf::Vector2i tilemap_size;
+    TileMap* tilemap = nullptr;
+
+    // Other Data
     sf::RenderWindow* window = nullptr;
     CursorState cursor_state = static_cast<CursorState>(0);
     bool debug_mode = false;

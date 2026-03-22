@@ -69,6 +69,7 @@ GameState::GameState(SharedContext* context) :
         // World Generator
         generator.generateMap();
         tilemap.initOccupancyMap();
+        m_context->tilemap = &tilemap;
 
         // Item placement
         collectables = generator.placeCollectables(m_context);
@@ -198,6 +199,7 @@ void GameState::loadSavedGame(const std::string &path) {
     tilemap.setWorldSize(m_context->tilemap_size);
     generator.generateMap(std::nullopt, data.world_seed);
     tilemap.initOccupancyMap();
+    m_context->tilemap = &tilemap;
     m_context->debug_mode = data.debug_mode;
 
     // Camera
