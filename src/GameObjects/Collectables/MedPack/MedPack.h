@@ -23,7 +23,7 @@ protected:
 
     // Vars
 private:
-    float health_amount = 20.0f;
+    float health_amount = 50.0f;
 };
 
 
