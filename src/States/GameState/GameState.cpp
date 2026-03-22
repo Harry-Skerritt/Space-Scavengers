@@ -597,6 +597,10 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
         m_context->state_manager->pushState(std::make_unique<PauseMenuState>(m_context));
     }
 
+    if (key == sf::Keyboard::O) {
+        tilemap.debugPrintOccupancy();
+    }
+
     if (key == sf::Keyboard::S) {
         auto pos = player.getGridPos() + sf::Vector2i(2, 2);
         m_context->enemy_manager->summonEnemy(EnemyType::ALIEN, pos, &player, m_context, &tilemap);

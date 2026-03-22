@@ -9,6 +9,7 @@
 #include "../../GameObjects/Player/Player.h"
 #include "../../Managers/EnemyManager/EnemyManager.h"
 #include "../../Managers/SharedContext.h"
+#include "../../Managers/CollectableManager/CollectableManager.h"
 
 TileMap::TileMap(const int width, const int height) : m_width(width), m_height(height) {
     m_grid.resize(width * height);
@@ -236,17 +237,22 @@ void TileMap::updateOccupancyMap(const SharedContext* context) {
         }
     };
 
-    // Mark player as occupied
+    // Mark Player as occupied
     markOccupied(context->player->getGridPos(), OccupancyType::PLAYER);
 
-    // Mark enemies as occupied
+    // Mark Enemies as occupied
     for (const auto& enemy : context->enemy_manager->getPool()) {
         if (enemy.object && enemy.type != EnemyType::UNKNOWN) {
             markOccupied(enemy.object->getGridPos(), OccupancyType::ENEMY);
         }
     }
 
-    // Todo: Add collectables as occupied
+    // Mark Collectables as occupied
+    for (const auto& item : context->collectable_manager->getPool()) {
+        if (item.object && item.type != CollectableTypes::UNKNOWN) {
+            markOccupied(item.object->getGridPos(), OccupancyType::COLLECTABLE);
+        }
+    }
 
     // Mark solid tiles as occupied
     for (const auto& tile : m_grid) {
@@ -256,6 +262,23 @@ void TileMap::updateOccupancyMap(const SharedContext* context) {
     }
 }
 
+void TileMap::debugPrintOccupancy() const {
+    std::cout << "\n--- Occupancy Map Debug ---\n";
+    for (int y = 0; y < m_height; y++) {
+        for (int x = 0; x < m_width; x++) {
+            OccupancyType type = m_occupancy_map[x + y * m_width];
+
+            char symbol = '.';
+            if (type == OccupancyType::PLAYER)       symbol = 'P';
+            else if (type == OccupancyType::ENEMY)    symbol = 'E';
+            else if (type == OccupancyType::SOLID_TILE) symbol = '#';
+            else if (type == OccupancyType::COLLECTABLE) symbol = 'C';
+
+            std::cout << symbol << " ";
+        }
+        std::cout << "\n";
+    }
+}
 
 OccupancyType TileMap::isTileOccupied(const sf::Vector2i pos) const {
     if (pos.x < 0 || pos.x >= m_width || pos.y < 0 || pos.y >= m_height) {

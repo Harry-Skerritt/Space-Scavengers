@@ -27,18 +27,6 @@ void EnemyObject::update(float dt) {
 
 void EnemyObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
     GameObject::draw(target, states);
-
-    // Debug Bounding Box
-    if (m_context->debug_mode) {
-        sf::RectangleShape rect;
-        auto bounds = m_sprite.getGlobalBounds();
-        rect.setSize({bounds.width, bounds.height});
-        rect.setPosition({bounds.left, bounds.top});
-        rect.setFillColor(sf::Color::Transparent);
-        rect.setOutlineColor(sf::Color::Red);
-        rect.setOutlineThickness(2.f);
-        target.draw(rect, states);
-    }
 }
 
 // --- Movement ---

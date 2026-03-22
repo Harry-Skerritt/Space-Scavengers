@@ -64,6 +64,7 @@ public:
     void initOccupancyMap();
     void updateOccupancyMap(const SharedContext* context);
     OccupancyType isTileOccupied(sf::Vector2i pos) const;
+    void debugPrintOccupancy() const;
 
 
 

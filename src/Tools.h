@@ -52,7 +52,7 @@ namespace Tools {
     inline std::string collectableTypeToString(const CollectableTypes type) {
         switch (type) {
             case (CollectableTypes::AMMO):
-                return "ammo-pickup";
+                return "ammo_pickup";
 
             case(CollectableTypes::HEALTH):
                 return "health_pack";
