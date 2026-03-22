@@ -86,6 +86,9 @@ private:
     // Enemies
     const int ENEMY_POOL_SIZE = 128;
 
+    // Collectables
+    const int COLLECTABLE_POOL_SIZE = 128;
+
     // --- UI ---
     sf::Sprite pp_vignette;
 
@@ -120,12 +123,6 @@ private:
     // --- Camera ---
     Camera m_camera;
     sf::Vector2i last_hovered_tile = {-1, -1};
-
-    // --- Collectables ---
-    std::vector<std::unique_ptr<Collectable>> collectables;
-
-
-
 };
 
 

@@ -7,9 +7,6 @@
 #include "../../Game.h"
 #include "../../UI/UIColourPalette.h"
 #include "../../Tools.h"
-#include "../../GameObjects/Collectables/AmmoPickup/AmmoPickup.h"
-#include "../../GameObjects/Collectables/MedPack/MedPack.h"
-#include "../../GameObjects/Collectables/OxygenTank/OxygenTank.h"
 #include "../../Managers/SaveManager/SaveManager.h"
 #include "../../Managers/TextureManager/TextureManager.h"
 #include "../../UI/UIBar/UIBar.h"
@@ -66,13 +63,18 @@ GameState::GameState(SharedContext* context) :
     } else {
         // IS NOT loading a save
 
+
+
         // World Generator
         generator.generateMap();
         tilemap.initOccupancyMap();
         m_context->tilemap = &tilemap;
 
         // Item placement
-        collectables = generator.placeCollectables(m_context);
+        m_context->collectable_manager->setPoolSize(COLLECTABLE_POOL_SIZE);
+        m_context->collectable_manager->initialisePool(m_context);
+
+        generator.placeCollectables(m_context);
 
         // Camera
         m_camera.setCameraMode(CameraMode::FOLLOWING);
@@ -134,10 +136,7 @@ void GameState::render(sf::RenderWindow &window) {
     window.draw(player);
 
     // Collectables
-    for (const auto& collectable : collectables) {
-        window.draw(*collectable);
-    }
-
+    m_context->collectable_manager->render(&window);
     // Bullets
     for (auto& bullet : bullets) {
         window.draw(bullet);
@@ -217,32 +216,36 @@ void GameState::loadSavedGame(const std::string &path) {
     m_context->player = &player;
 
     // Items
-    collectables.clear();
-    collectables.reserve(data.item_count);
+    m_context->collectable_manager->clearPool();
+    m_context->collectable_manager->setPoolSize(COLLECTABLE_POOL_SIZE);
+    m_context->collectable_manager->initialisePool(m_context);
     std::cout << "[GameState] Loading " << data.items.size() << " items from save." << std::endl;
+
     for (const auto& item_data : data.items) {
         if (item_data.item_type == "oxygen_tank") {
             std::cout << "[GameState] Spawning Oxygen Tank at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
-            auto tank = std::make_unique<OxygenTank>(m_context);
-            tank->setGridPos({item_data.grid_x, item_data.grid_y});
-            collectables.push_back(std::move(tank));
+            m_context->collectable_manager->summonCollectable(
+                CollectableTypes::OXYGEN,
+                {item_data.grid_x, item_data.grid_y},
+                m_context);
         }
         else if (item_data.item_type == "health_pack") {
             std::cout << "[GameState] Spawning Health Pack at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
-            auto pack = std::make_unique<MedPack>(m_context);
-            pack->setGridPos({item_data.grid_x, item_data.grid_y});
-            collectables.push_back(std::move(pack));
+            m_context->collectable_manager->summonCollectable(
+            CollectableTypes::HEALTH,
+                {item_data.grid_x, item_data.grid_y},
+                 m_context);
         }
         else if (item_data.item_type == "ammo_pickup") {
             std::cout << "[GameState] Spawning Ammo at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
-            auto pack = std::make_unique<AmmoPickup>(m_context);
-            pack->setGridPos({item_data.grid_x, item_data.grid_y});
-            collectables.push_back(std::move(pack));
+            m_context->collectable_manager->summonCollectable(
+                CollectableTypes::AMMO,
+                {item_data.grid_x, item_data.grid_y},
+                m_context);
         }
         else {
             std::cerr << "[GameState] Unknown item type in save: " << item_data.item_type << std::endl;
         }
-        // Other types
     }
 
     // Enemies
@@ -250,10 +253,14 @@ void GameState::loadSavedGame(const std::string &path) {
     m_context->enemy_manager->setPoolSize(data.enemy_pool_size);
     m_context->enemy_manager->initialisePool(m_context, &tilemap);
     std::cout << "[GameState] Loading " << data.enemies.size() << " enemies from save." << std::endl;
+
     for (const auto& enemy_data : data.enemies) {
         if (enemy_data.enemy_type == "Alien") {
             std::cout << "[GameState] Spawning Alien at " << enemy_data.grid_x << ", " << enemy_data.grid_y << std::endl;
-            m_context->enemy_manager->summonEnemy(EnemyType::ALIEN, { enemy_data.grid_x, enemy_data.grid_y }, &player, m_context, &tilemap);
+            m_context->enemy_manager->summonEnemy(
+                EnemyType::ALIEN,
+                { enemy_data.grid_x, enemy_data.grid_y },
+                &player, m_context, &tilemap);
         } else {
             std::cerr << "[GameState] Unknown item type in save: " << enemy_data.enemy_type << std::endl;
         }
@@ -287,23 +294,28 @@ void GameState::fillSaveData(SaveData &data) const {
 
     // Items
     data.items.clear();
-    data.item_count = collectables.size();
+    data.item_pool_size = m_context->collectable_manager->getPoolSize();
+    const auto& item_pool = m_context->collectable_manager->getPool();
 
-    for (const auto& item : collectables) {
-        ItemSaveData item_data;
-        item_data.item_type = item->getType();
-        item_data.grid_x = item->getGridPos().x;
-        item_data.grid_y = item->getGridPos().y;
+    for (const auto& item : item_pool) {
+        if (item.object && item.type != CollectableTypes::UNKNOWN) {
+            ItemSaveData item_data;
+            item_data.id = item.collectable_id;
+            item_data.item_type = Tools::collectableTypeToString(item.type);
+            item_data.grid_x = item.object->getGridPos().x;
+            item_data.grid_y = item.object->getGridPos().y;
 
-        data.items.push_back(item_data);
+            data.items.push_back(item_data);
+        }
     }
+    data.item_count = static_cast<int>(data.items.size());
 
     // Enemies
     data.enemies.clear();
     data.enemy_pool_size = m_context->enemy_manager->getPoolSize();
-    const auto& pool = m_context->enemy_manager->getPool();
+    const auto& enemy_pool = m_context->enemy_manager->getPool();
 
-    for (const auto& enemy : pool) {
+    for (const auto& enemy : enemy_pool) {
         if (enemy.object && enemy.type != EnemyType::UNKNOWN) {
             EnemySaveData enemy_data;
             enemy_data.id = enemy.enemy_id;
@@ -314,7 +326,6 @@ void GameState::fillSaveData(SaveData &data) const {
             data.enemies.push_back(enemy_data);
         }
     }
-
     data.enemy_count = static_cast<int>(data.enemies.size());
 }
 
@@ -540,14 +551,15 @@ void GameState::handleSaveFlags() {
 
 // --- Collectables ---
 void GameState::handleCollectables(float dt) {
+    auto& collectables = m_context->collectable_manager->getPool();
+    m_context->collectable_manager->update(dt);
     for (auto& collectable : collectables) {
-        collectable->update(dt);
 
         // Handle collision with collectable objects
-        if (collectable->getGlobalBounds().contains(player.getSpritePos())) {
-            collectable->onPickup(&player);
+        if (collectable.object->getGlobalBounds().contains(player.getSpritePos())) {
+            collectable.object->onPickup(&player);
 
-            auto collectable_type = collectable->getType();
+            auto collectable_type = Tools::collectableTypeToString(collectable.type);
             std::string msg;
 
             std::cout << collectable_type << std::endl;
@@ -563,13 +575,9 @@ void GameState::handleCollectables(float dt) {
 
 
             notification_feed.addNotification( msg);
+            m_context->collectable_manager->destroyCollectable(collectable.collectable_id);
         }
     }
-
-    // Handle deletion of collected objets
-    std::erase_if(collectables, [](const std::unique_ptr<Collectable>& item) {
-        return item->isCollected();
-    });
 }
 
 

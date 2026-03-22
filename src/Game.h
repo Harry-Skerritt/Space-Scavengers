@@ -10,6 +10,7 @@
 #include "Managers/EnemyManager/EnemyManager.h"
 #include "Managers/StateManager/StateManager.h"
 #include "Managers/TextureManager/TextureManager.h"
+#include "Managers/CollectableManager/CollectableManager.h"
 
 class Game
 {
@@ -44,6 +45,7 @@ private:
 	FontManager fonts;
 	ShaderManager shaders;
 	EnemyManager enemies;
+	CollectableManager collectables;
 
 	SharedContext shared_context;
 

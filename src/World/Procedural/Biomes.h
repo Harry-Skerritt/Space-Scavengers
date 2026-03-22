@@ -10,15 +10,9 @@
 #include <string>
 
 #include "../Tilemap/Tiles.h"
+#include "../../Managers/CollectableManager/CollectableData.h"
 
 // --- Collectable Spawning ---
-enum class CollectableTypes {
-    OXYGEN,
-    HEALTH,
-    SHIP_PARTS,
-    AMMO,
-};
-
 struct CollectableSpawn {
     CollectableTypes type;
     float spawn_chance;

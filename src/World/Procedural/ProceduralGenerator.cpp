@@ -12,6 +12,7 @@
 #include "../../GameObjects/Collectables/Base/Collectable.h"
 #include "../../GameObjects/Collectables/MedPack/MedPack.h"
 #include "../../GameObjects/Collectables/OxygenTank/OxygenTank.h"
+#include "../../Managers/CollectableManager/CollectableManager.h"
 
 ProceduralGenerator::ProceduralGenerator(TileMap *tilemap)
    : m_tilemap(tilemap)
@@ -164,12 +165,7 @@ bool ProceduralGenerator::isInRadius(const int x, const int y, const int r) cons
    return true;
 }
 
-std::vector<std::unique_ptr<Collectable>> ProceduralGenerator::placeCollectables(SharedContext* context, const std::optional<long> world_seed) {
-   // Collectables cannot be placed on solid tiles
-   // Collectables can only be placed within certain biomes
-   // Needs to be seed based (although item placement is only done for a new world)
-
-   std::vector<std::unique_ptr<Collectable>> spawned_items;
+void ProceduralGenerator::placeCollectables(SharedContext* context, const std::optional<long> world_seed) {
 
    if (world_seed.has_value()) {
       m_current_seed = world_seed.value();
@@ -213,33 +209,24 @@ std::vector<std::unique_ptr<Collectable>> ProceduralGenerator::placeCollectables
                }
             }
 
-            // Place Item
-            std::unique_ptr<Collectable> item = nullptr;
-
             if (chosen_type == CollectableTypes::OXYGEN) {
-               item = std::make_unique<OxygenTank>(context);
+               context->collectable_manager->summonCollectable(CollectableTypes::OXYGEN, {x, y}, context);
+               break;
             }
             else if (chosen_type == CollectableTypes::HEALTH) {
-               item = std::make_unique<MedPack>(context);
+               context->collectable_manager->summonCollectable(CollectableTypes::HEALTH, {x, y}, context);
+               break;
             }
             else if (chosen_type == CollectableTypes::SHIP_PARTS) {
-               // Todo: Add
-               std::cout << "[ProcGen] - Ship Part Generated -" << std::endl;
+               context->collectable_manager->summonCollectable(CollectableTypes::SHIP_PARTS, {x, y}, context);
+               break;
             }
             else if (chosen_type == CollectableTypes::AMMO) {
-               item = std::make_unique<AmmoPickup>(context);
-            }
-
-            if (item) {
-               item->setGridPos({x, y});
-               spawned_items.push_back(std::move(item));
+               context->collectable_manager->summonCollectable(CollectableTypes::AMMO, {x, y}, context);
                break;
             }
          }
       }
    }
-
-   std::cout << "[ProcGen] Placed " << spawned_items.size() << " items" << std::endl;
-   return spawned_items;
 }
 

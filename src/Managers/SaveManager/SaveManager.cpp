@@ -53,11 +53,13 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data, b
     save_data["player"]["death_count"] = data.death_count;
 
     // Items
+    save_data["items"]["pool_size"] = data.item_pool_size;
     save_data["items"]["count"] = data.items.size();
     nlohmann::json item_array = nlohmann::json::array();
 
     for (const auto& item : data.items) {
         nlohmann::json item_json;
+        item_json["id"] = item.id;
         item_json["type"] = item.item_type;
         item_json["x"] = item.grid_x;
         item_json["y"] = item.grid_y;
@@ -148,6 +150,8 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
         // Items
         if (j.contains("items") && j["items"].is_object()) {
             save_data.item_count = j["items"].value("count", 0);
+            save_data.item_pool_size = j["items"].value("pool_size", 0);
+
 
             if (j["items"].contains("data") && j["items"]["data"].is_array()) {
                 auto& item_array = j["items"]["data"];
@@ -155,6 +159,7 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
                 save_data.items.reserve(item_array.size());
                 for (const auto& item_json : j["items"]["data"]) {
                     ItemSaveData item_data;
+                    item_data.id = item_json.value("id", 0);
                     item_data.item_type = item_json.value("type", "Unknown");
                     item_data.grid_x = item_json.value("x", 0);
                     item_data.grid_y = item_json.value("y", 0);
@@ -164,6 +169,7 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
             }
         } else {
             save_data.item_count = 0;
+            save_data.item_pool_size = 128;
             save_data.items.clear();
         }
 

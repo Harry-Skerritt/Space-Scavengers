@@ -14,10 +14,11 @@
 #include "../GameObjects/Cursor/Cursor.h"
 
 
-enum class CursorState; // Forward Dec
-class TextureManager;   // Forward Dec
-class EnemyManager;     // Forward Dec
-class Player;           // Forward Dec
+enum class CursorState;     // Forward Dec
+class TextureManager;       // Forward Dec
+class EnemyManager;         // Forward Dec
+class CollectableManager;   // Forward Dec
+class Player;               // Forward Dec
 
 struct SharedContext {
     // Managers
@@ -26,6 +27,7 @@ struct SharedContext {
     ShaderManager* shaders = nullptr;
     StateManager* state_manager = nullptr;
     EnemyManager* enemy_manager = nullptr;
+    CollectableManager* collectable_manager = nullptr;
 
     // Player
     Player* player = nullptr;

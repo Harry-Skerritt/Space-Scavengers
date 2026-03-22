@@ -31,6 +31,7 @@ bool Game::init()
 	shared_context.fonts = &fonts;
 	shared_context.shaders = &shaders;
 	shared_context.enemy_manager = &enemies;
+	shared_context.collectable_manager = &collectables;
 
 	shared_context.tilemap_size = {WORLD_SIZE, WORLD_SIZE};
 	shared_context.state_manager = &state_manager;

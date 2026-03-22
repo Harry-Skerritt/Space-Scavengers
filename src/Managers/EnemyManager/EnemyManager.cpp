@@ -13,13 +13,17 @@
 
 void EnemyManager::update(float dt) const {
 	for (const auto& enemy : m_enemy_pool) {
-		enemy.object->update(dt);
+		if (enemy.type != EnemyType::UNKNOWN) {
+			enemy.object->update(dt);
+		}
 	}
 }
 
 void EnemyManager::render(sf::RenderWindow *window) const {
 	for (const auto& enemy : m_enemy_pool) {
-		window->draw(*enemy.object);
+		if (enemy.type != EnemyType::UNKNOWN) {
+			window->draw(*enemy.object);
+		}
 	}
 }
 
@@ -51,7 +55,7 @@ void EnemyManager::initialisePool(SharedContext* context, TileMap* tile_map) {
 	}
 
 	m_next_free_id = getNextFreeID();
-	std::cout << "[EnemyManager] Next free pool id: " << std::to_string(m_next_free_id) << std::endl;
+	std::cout << "[EnemyManager] Next free pool id: #" << std::to_string(m_next_free_id) << std::endl;
 }
 
 std::vector<EnemyData>& EnemyManager::getPool() {
@@ -68,6 +72,9 @@ bool EnemyManager::summonEnemy(const EnemyType type, const sf::Vector2i grid_pos
 
 		if (type == EnemyType::ALIEN) {
 			enemy.object = std::make_unique<AlienEnemy>(context, tile_map);
+		}
+		else {
+			std::cerr << "[EnemyManager] Unknown Enemy type" << std::endl;
 		}
 
 		enemy.object->setGridPos(grid_pos);
@@ -89,6 +96,7 @@ void EnemyManager::destroyEnemy(const int id) {
 		auto& enemy = m_enemy_pool[id];
 		enemy.type = EnemyType::UNKNOWN;
 		enemy.pos = { -1000, -1000 };
+		enemy.object->setGridPos(enemy.pos);
 		enemy.object->setMovementTarget(nullptr);
 		m_next_free_id = id;
 	}

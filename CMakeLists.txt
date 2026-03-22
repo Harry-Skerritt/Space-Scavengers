@@ -58,6 +58,9 @@ set(SOURCE_FILES
         src/Managers/EnemyManager/EnemyManager.h
         src/Managers/EnemyManager/EnemyManager.cpp
         src/Managers/EnemyManager/EnemyData.h
+        src/Managers/CollectableManager/CollectableManager.h
+        src/Managers/CollectableManager/CollectableManager.cpp
+        src/Managers/CollectableManager/CollectableData.h
         src/Managers/SharedContext.h
 
         src/States/GameState/GameState.h

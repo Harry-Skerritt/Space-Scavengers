@@ -6,14 +6,13 @@
 #define ENEMYDATA_H
 #pragma once
 
-
 #include <SFML/Graphics.hpp>
 
 #include "../../GameObjects/Enemies/Base/EnemyObject.h"
 
 enum class EnemyType {
 	UNKNOWN = 0,
-	ALIEN = 1,
+	ALIEN,
 };
 
 struct EnemyData {

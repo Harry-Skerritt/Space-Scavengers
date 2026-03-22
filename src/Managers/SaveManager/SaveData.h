@@ -10,6 +10,7 @@
 #include "../../World/Camera.h"
 
 struct ItemSaveData {
+    int id;
     std::string item_type;
     int grid_x;
     int grid_y;
@@ -56,6 +57,7 @@ struct SaveData {
     int death_count = 0;
 
     // Items
+    int item_pool_size = 0;
     int item_count = 0 ;
     std::vector<ItemSaveData> items = {};
 

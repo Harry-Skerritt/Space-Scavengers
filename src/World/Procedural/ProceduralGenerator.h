@@ -25,7 +25,7 @@ public:
 
     [[nodiscard]] long getWorldSeed() const { return m_current_seed; }
 
-    std::vector<std::unique_ptr<Collectable>> placeCollectables(SharedContext* context, const std::optional<long> world_seed = std::nullopt);
+    void placeCollectables(SharedContext* context, std::optional<long> world_seed = std::nullopt);
 
 private:
     // Cellular Automata

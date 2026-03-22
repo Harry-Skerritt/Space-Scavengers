@@ -7,6 +7,7 @@
 #pragma once
 #include <iostream>
 
+#include "Managers/CollectableManager/CollectableData.h"
 #include "Managers/EnemyManager/EnemyData.h"
 
 namespace Tools {
@@ -42,6 +43,25 @@ namespace Tools {
 
             case(EnemyType::UNKNOWN):
                 return "Unknown";
+
+            default:
+                return "Unknown";
+        }
+    }
+
+    inline std::string collectableTypeToString(const CollectableTypes type) {
+        switch (type) {
+            case (CollectableTypes::AMMO):
+                return "ammo-pickup";
+
+            case(CollectableTypes::HEALTH):
+                return "health_pack";
+
+            case(CollectableTypes::OXYGEN):
+                return "oxygen_tank";
+
+            case(CollectableTypes::SHIP_PARTS):
+                return "ship_parts";
 
             default:
                 return "Unknown";
