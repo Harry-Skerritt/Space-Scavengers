@@ -555,10 +555,14 @@ void GameState::handleCollectables(float dt) {
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {
     m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
-    m_camera.setCameraZoom(1.0f);
+    m_camera.setCameraZoom(m_camera.getCameraZoom());
 
     sf::FloatRect default_view(0, 0, width, height);
     m_context->window->setView(sf::View(default_view));
+
+    player_hurt_effect.setScale((width / 1280.0f), (height / 720.0f));
+
+
 
     setupUI();
 }
