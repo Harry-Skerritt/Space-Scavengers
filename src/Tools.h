@@ -5,6 +5,9 @@
 #ifndef TOOLS_H
 #define TOOLS_H
 #pragma once
+#include <iostream>
+
+#include "Managers/EnemyManager/EnemyData.h"
 
 namespace Tools {
     inline sf::Vector2f getPositionScaling(const sf::RenderWindow& window, const sf::Vector2f base_pos) {
@@ -32,6 +35,18 @@ namespace Tools {
         return str;
     }
 
+    inline std::string enemyTypeToString(const EnemyType type) {
+        switch (type) {
+            case (EnemyType::ALIEN):
+                return "Alien";
+
+            case(EnemyType::UNKNOWN):
+                return "Unknown";
+
+            default:
+                return "Unknown";
+        }
+    }
 }
 
 #endif //TOOLS_H

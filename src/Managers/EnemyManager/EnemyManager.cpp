@@ -7,12 +7,9 @@
 #include <iostream>
 #include <string>
 
+#include "../../Tools.h"
 #include "../../GameObjects/Enemies/AlienEnemy.h"
 #include "../../GameObjects/Enemies/Base/EnemyObject.h"
-
-EnemyManager::EnemyManager() {
-	setPoolSize(m_enemy_pool_size);
-}
 
 void EnemyManager::update(float dt) const {
 	for (const auto& enemy : m_enemy_pool) {
@@ -64,7 +61,7 @@ std::vector<EnemyData>& EnemyManager::getPool() {
 
 // Enemies
 bool EnemyManager::summonEnemy(const EnemyType type, const sf::Vector2i grid_pos, Player* player_target, SharedContext* context, TileMap* tile_map) {
-	if (m_next_free_id <= m_enemy_pool_size) {
+	if (m_next_free_id != -1) {
 		auto& enemy = m_enemy_pool.at(m_next_free_id);
 		enemy.pos = grid_pos;
 		enemy.type = type;
@@ -76,32 +73,28 @@ bool EnemyManager::summonEnemy(const EnemyType type, const sf::Vector2i grid_pos
 		enemy.object->setGridPos(grid_pos);
 		enemy.object->setMovementTarget(player_target);
 
-		std::cout << "[EnemyManager] Enemy successfully summoned with ID: " << enemy.enemy_id << std::endl;
+		std::cout << "[EnemyManager] Enemy successfully summoned with ID: " << enemy.enemy_id << " and type: " << Tools::enemyTypeToString(enemy.type) << std::endl;
 
 		
 		m_next_free_id = getNextFreeID();
-		if (m_next_free_id == -1) {
-			std::cerr << "[EnemyManager] Could not summon enemy: No ID's left" << std::endl;
-			return false;
-		}
-
 		return true;
 	}
 
+	std::cerr << "[EnemyManager] Could not summon enemy: No ID's left" << std::endl;
 	return false;
 }
 
 void EnemyManager::destroyEnemy(const int id) {
-	for (auto& enemy : m_enemy_pool) {
-		if (enemy.enemy_id == id) {
-			enemy.type = EnemyType::UNKNOWN;
-			enemy.pos = { -1000, -1000 };
-			enemy.object->setMovementTarget(nullptr);
-
-			m_next_free_id = id;
-		}
+	if (id >= 0 && id < m_enemy_pool.size()) {
+		auto& enemy = m_enemy_pool[id];
+		enemy.type = EnemyType::UNKNOWN;
+		enemy.pos = { -1000, -1000 };
+		enemy.object->setMovementTarget(nullptr);
+		m_next_free_id = id;
 	}
 }
+
+
 
 
 

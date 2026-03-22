@@ -12,8 +12,8 @@
 #include "../../GameObjects/Enemies/Base/EnemyObject.h"
 
 enum class EnemyType {
-	ALIEN,
-	UNKNOWN
+	UNKNOWN = 0,
+	ALIEN = 1,
 };
 
 struct EnemyData {

@@ -6,7 +6,6 @@
 #define ENEMYOBJECT_H
 #pragma once
 
-#include "../../../Game.h"
 #include "../../Base/Animations/AnimatedObject.h"
 #include "../../Pathfinding/Pathfinding.h"
 

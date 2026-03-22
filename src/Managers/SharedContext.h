@@ -16,6 +16,8 @@
 
 enum class CursorState; // Forward Dec
 class TextureManager;   // Forward Dec
+class EnemyManager;     // Forward Dec
+class Player;           // Forward Dec
 
 struct SharedContext {
     // Managers
@@ -23,6 +25,10 @@ struct SharedContext {
     FontManager* fonts = nullptr;
     ShaderManager* shaders = nullptr;
     StateManager* state_manager = nullptr;
+    EnemyManager* enemy_manager = nullptr;
+
+    // Player
+    Player* player = nullptr;
 
     // Other Data
     sf::Vector2i tilemap_size;

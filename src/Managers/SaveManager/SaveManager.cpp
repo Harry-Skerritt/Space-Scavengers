@@ -10,7 +10,7 @@ SaveManager::SaveManager() {
 }
 
 
-std::string SaveManager::saveGame(const std::string &filename, SaveData &data) const {
+std::string SaveManager::saveGame(const std::string &filename, SaveData &data, bool existing_save) const {
     nlohmann::json save_data;
 
     auto now = std::chrono::system_clock::now();
@@ -65,8 +65,32 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data) c
     }
     save_data["items"]["data"] = item_array;
 
+    // Enemies
+    save_data["enemies"]["pool_size"] = data.enemy_pool_size;
+    save_data["enemies"]["count"] = data.enemies.size();
+    nlohmann::json enemies_array = nlohmann::json::array();
 
-    std::string file_path = m_save_dir + filename;
+    for (const auto& enemy : data.enemies) {
+        nlohmann::json enemy_json;
+        enemy_json["id"] = enemy.id;
+        enemy_json["type"] = enemy.enemy_type;
+        enemy_json["x"] = enemy.grid_x;
+        enemy_json["y"] = enemy.grid_y;
+
+        enemies_array.push_back(enemy_json);
+    }
+    save_data["enemies"]["data"] = enemies_array;
+
+
+
+    // Save
+    std::string file_path;
+    if (existing_save) {
+        file_path = filename;
+    } else {
+        file_path = m_save_dir + filename;
+    }
+
     std::ofstream file(file_path);
     if (file.is_open()) {
         file << save_data.dump(4);
@@ -141,6 +165,31 @@ std::optional<SaveData> SaveManager::loadGame(const std::string &filename) const
         } else {
             save_data.item_count = 0;
             save_data.items.clear();
+        }
+
+        // Enemies
+        if (j.contains("enemies") && j["enemies"].is_object()) {
+            save_data.enemy_count = j["enemies"].value("count", 0);
+            save_data.enemy_pool_size = j["enemies"].value("pool_size", 0);
+
+            if (j["enemies"].contains("data") && j["enemies"]["data"].is_array()) {
+                auto& enemies_array = j["enemies"]["data"];
+
+                save_data.enemies.reserve(enemies_array.size());
+                for (const auto& enemy_json : j["enemies"]["data"]) {
+                    EnemySaveData enemy_data;
+                    enemy_data.id = enemy_json.value("id", 0);
+                    enemy_data.enemy_type = enemy_json.value("type", "Unknown");
+                    enemy_data.grid_x = enemy_json.value("x", 0);
+                    enemy_data.grid_y = enemy_json.value("y", 0);
+
+                    save_data.enemies.push_back(enemy_data);
+                }
+            }
+        } else {
+            save_data.enemy_count = 0;
+            save_data.enemy_pool_size = 128; // Create a new pool
+            save_data.enemies.clear();
         }
 
         return save_data;

@@ -15,6 +15,13 @@ struct ItemSaveData {
     int grid_y;
 };
 
+struct EnemySaveData {
+    int id;
+    std::string enemy_type;
+    int grid_x;
+    int grid_y;
+};
+
 struct LoadData {
     int slot_no = 0;
     std::string creation_date = "";
@@ -51,6 +58,11 @@ struct SaveData {
     // Items
     int item_count = 0 ;
     std::vector<ItemSaveData> items = {};
+
+    // Enemies
+    int enemy_pool_size = 0;
+    int enemy_count = 0;
+    std::vector<EnemySaveData> enemies = {};
 };
 
 #endif //SAVEDATA_H

@@ -14,14 +14,6 @@ class EnemyManager {
 // Funcs
 public:
 
-	EnemyManager(const EnemyManager&) = delete;
-	EnemyManager& operator=(const EnemyManager&) = delete;
-
-	static EnemyManager& getInstance() {
-		static EnemyManager instance;
-		return instance;
-	}
-
 	void update(float dt) const;
 	void render(sf::RenderWindow* window) const;
 
@@ -30,12 +22,13 @@ public:
 	void setPoolSize(int size);
 	void initialisePool(SharedContext* context, TileMap* tile_map);
 	std::vector<EnemyData>& getPool();
+	void clearPool() { m_enemy_pool.clear(); }
 	[[nodiscard]] int nextID() const { return m_next_free_id; }
+	[[nodiscard]] int getPoolSize() const { return m_enemy_pool_size; }
 
 	// Actual Enemies
 	bool summonEnemy(EnemyType type, sf::Vector2i grid_pos, Player* player_target, SharedContext* context, TileMap* tile_map);
 	void destroyEnemy(int id);
-
 
 private:
 	int getNextFreeID() const;
@@ -43,8 +36,7 @@ private:
 
 // Vars
 private:
-	EnemyManager();
-	int m_enemy_pool_size = 128;
+	int m_enemy_pool_size = 0;
 	int m_next_free_id = 0;
 
 	std::vector<EnemyData> m_enemy_pool;

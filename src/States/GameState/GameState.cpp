@@ -52,10 +52,6 @@ GameState::GameState(SharedContext* context) :
 
     // World Gen
     generator.setFillPercent(0.55f);
-
-    // Enemy Pool
-    EnemyManager::getInstance().initialisePool(context, &tilemap);
-   
     // Handle Loading a Save
     if (!m_context->file_to_load.empty()) {
         // IS loading a save
@@ -80,6 +76,11 @@ GameState::GameState(SharedContext* context) :
         // Player
         player.setPlayerSpawn(chooseSafePlayerSpawn());
         player.respawnPlayer();
+        m_context->player = &player;
+
+        // Enemy Pool
+        m_context->enemy_manager->setPoolSize(ENEMY_POOL_SIZE);
+        m_context->enemy_manager->initialisePool(context, &tilemap);
 
         // UI
         setupUI();
@@ -97,7 +98,7 @@ void GameState::update(float dt) {
     m_camera.updateMovement(window);
 
     // --- Enemies ---
-    EnemyManager::getInstance().update(dt);
+    m_context->enemy_manager->update(dt);
 
     // --- Flags ---
     handleRespawnFlag();
@@ -135,7 +136,7 @@ void GameState::render(sf::RenderWindow &window) {
     }
 
     // Enemies
-    EnemyManager::getInstance().render(&window);
+    m_context->enemy_manager->render(&window);
 
 
     // UI
@@ -171,7 +172,7 @@ void GameState::modifySave() {
 
     fillSaveData(m_current_save_data);
 
-    SaveManager::getInstance().saveGame(m_current_save_path, m_current_save_data);
+    SaveManager::getInstance().saveGame(m_current_save_path, m_current_save_data, true);
     std::cout << "[GameState] Amended save file: " << m_current_save_path << std::endl;
 }
 
@@ -203,6 +204,7 @@ void GameState::loadSavedGame(const std::string &path) {
     player.setPlayerAlive(data.player_alive);
     player.setAmmo(data.player_ammo);
     death_count = data.death_count;
+    m_context->player = &player;
 
     // Items
     collectables.clear();
@@ -232,6 +234,21 @@ void GameState::loadSavedGame(const std::string &path) {
         }
         // Other types
     }
+
+    // Enemies
+    m_context->enemy_manager->clearPool();
+    m_context->enemy_manager->setPoolSize(data.enemy_pool_size);
+    m_context->enemy_manager->initialisePool(m_context, &tilemap);
+    std::cout << "[GameState] Loading " << data.enemies.size() << " enemies from save." << std::endl;
+    for (const auto& enemy_data : data.enemies) {
+        if (enemy_data.enemy_type == "Alien") {
+            std::cout << "[GameState] Spawning Alien at " << enemy_data.grid_x << ", " << enemy_data.grid_y << std::endl;
+            m_context->enemy_manager->summonEnemy(EnemyType::ALIEN, { enemy_data.grid_x, enemy_data.grid_y }, &player, m_context, &tilemap);
+        } else {
+            std::cerr << "[GameState] Unknown item type in save: " << enemy_data.enemy_type << std::endl;
+        }
+    }
+
 
     setupUI(); // Ensure it has saved values
 }
@@ -270,6 +287,25 @@ void GameState::fillSaveData(SaveData &data) const {
 
         data.items.push_back(item_data);
     }
+
+    // Enemies
+    data.enemies.clear();
+    data.enemy_pool_size = m_context->enemy_manager->getPoolSize();
+    const auto& pool = m_context->enemy_manager->getPool();
+
+    for (const auto& enemy : pool) {
+        if (enemy.object && enemy.type != EnemyType::UNKNOWN) {
+            EnemySaveData enemy_data;
+            enemy_data.id = enemy.enemy_id;
+            enemy_data.enemy_type = Tools::enemyTypeToString(enemy.type);
+            enemy_data.grid_x = enemy.object->getGridPos().x;
+            enemy_data.grid_y = enemy.object->getGridPos().y;
+
+            data.enemies.push_back(enemy_data);
+        }
+    }
+
+    data.enemy_count = static_cast<int>(data.enemies.size());
 }
 
 
@@ -545,7 +581,7 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
 
     if (key == sf::Keyboard::S) {
         auto pos = player.getGridPos() + sf::Vector2i(2, 2);
-        EnemyManager::getInstance().summonEnemy(EnemyType::ALIEN, pos, &player, m_context, &tilemap);
+        m_context->enemy_manager->summonEnemy(EnemyType::ALIEN, pos, &player, m_context, &tilemap);
     }
 
     // Debug

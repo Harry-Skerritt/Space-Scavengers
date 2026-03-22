@@ -25,12 +25,13 @@ bool Game::init()
 	std::cout << "### GAME LOADED ###\n" << std::endl;
 
 
-
 	// Create Context
 	shared_context.window = &window;
 	shared_context.textures = &textures;
 	shared_context.fonts = &fonts;
 	shared_context.shaders = &shaders;
+	shared_context.enemy_manager = &enemies;
+
 	shared_context.tilemap_size = {WORLD_SIZE, WORLD_SIZE};
 	shared_context.state_manager = &state_manager;
 

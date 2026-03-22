@@ -83,6 +83,9 @@ private:
     int death_count = 0;
     std::vector<Bullet> bullets;
 
+    // Enemies
+    const int ENEMY_POOL_SIZE = 128;
+
     // --- UI ---
     sf::Sprite pp_vignette;
 

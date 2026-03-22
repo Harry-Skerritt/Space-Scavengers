@@ -2,8 +2,10 @@
 // Created by Harry Skerritt on 21/03/2026.
 //
 
+#include <iostream>
 #include <cmath>
 #include "EnemyObject.h"
+#include "../../../Managers/SharedContext.h"
 
 EnemyObject::EnemyObject(SharedContext *context, TileMap *tile_map)
     : AnimatedObject(context), tile_map(tile_map), pathfinding(tile_map)
@@ -41,32 +43,33 @@ void EnemyObject::draw(sf::RenderTarget &target, sf::RenderStates states) const 
 
 // --- Movement ---
 void EnemyObject::move(float dt) {
-    if (movement_target == nullptr) {
-        std::cerr << "[EnemyObject] (ID: " << enemy_id << ") movement_target is null" << std::endl;
-        return;
-    }
+    if (movement_target == nullptr) { return; } // Assume non summoned
+
     auto target_grid_pos = movement_target->getGridPos();
 
+    // Check if loc is unreachable
     if (current_path.empty()) {
         current_path = pathfinding.findPath(m_grid_pos, target_grid_pos);
         current_target_index = 0;
 
-        if (current_path.empty()) {
-            // Unreachable
-            return;
-        }
+        if (current_path.empty()) return;
     }
 
+    // Check if arrived
     if (current_target_index >= current_path.size()) {
         // Finished moving
+        std::cout << "[Enemy " << enemy_id << "] Arrived at destination." << std::endl;
         current_path.clear();
         m_direction = Direction::NEUTRAL;
         return;
     }
 
+    // Occupancy Check
     const auto current_node = current_path.at(current_target_index);
     const sf::Vector2f target_pos = TileMap::mapGridToWorld(
         {current_node->x, current_node->y}, m_context->tilemap_size);
+
+
 
     const sf::Vector2 dir = target_pos - m_sprite.getPosition();
     const auto distance = static_cast<float>(sqrt(dir.x * dir.x + dir.y * dir.y));

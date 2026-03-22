@@ -4,6 +4,8 @@
 
 #include "AlienEnemy.h"
 
+#include "../../Managers/SharedContext.h"
+#include "../../Managers/TextureManager/TextureManager.h"
 
 AlienEnemy::AlienEnemy(SharedContext *context, TileMap *tile_map)
     : EnemyObject(context, tile_map)
