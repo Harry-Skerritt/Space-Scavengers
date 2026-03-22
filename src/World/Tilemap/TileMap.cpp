@@ -6,6 +6,10 @@
 
 #include <iostream>
 
+#include "../../GameObjects/Player/Player.h"
+#include "../../Managers/EnemyManager/EnemyManager.h"
+#include "../../Managers/SharedContext.h"
+
 TileMap::TileMap(const int width, const int height) : m_width(width), m_height(height) {
     m_grid.resize(width * height);
 
@@ -217,6 +221,50 @@ void TileMap::renderGrid(sf::RenderTarget& target, sf::RenderStates states) cons
     }
 }
 
+// --- Occupancy Map ---
+void TileMap::initOccupancyMap() {
+    // Make the map with every tile not occupied
+    m_occupancy_map.assign(m_width * m_height, OccupancyType::UNOCCUPIED);
+}
+
+void TileMap::updateOccupancyMap(const SharedContext* context) {
+    std::fill(m_occupancy_map.begin(), m_occupancy_map.end(), OccupancyType::UNOCCUPIED);
+
+    auto markOccupied = [&](const sf::Vector2i pos, OccupancyType occupied) {
+        if (pos.x >= 0 && pos.x < m_width && pos.y >= 0 && pos.y < m_height) {
+            m_occupancy_map[pos.x + pos.y * m_width] = occupied;
+        }
+    };
+
+    // Mark player as occupied
+    markOccupied(context->player->getGridPos(), OccupancyType::PLAYER);
+
+    // Mark enemies as occupied
+    for (const auto& enemy : context->enemy_manager->getPool()) {
+        if (enemy.object && enemy.type != EnemyType::UNKNOWN) {
+            markOccupied(enemy.object->getGridPos(), OccupancyType::ENEMY);
+        }
+    }
+
+    // Todo: Add collectables as occupied
+
+    // Mark solid tiles as occupied
+    for (const auto& tile : m_grid) {
+        if (tile.is_solid) {
+            markOccupied({tile.x, tile.y}, OccupancyType::SOLID_TILE);
+        }
+    }
+}
+
+
+OccupancyType TileMap::isTileOccupied(const sf::Vector2i pos) const {
+    if (pos.x < 0 || pos.x >= m_width || pos.y < 0 || pos.y >= m_height) {
+        return OccupancyType::OUT_OF_BOUNDS;
+    }
+
+    return m_occupancy_map[pos.x + (pos.y * m_width)];
+}
+
 
 // --- Static ---
 sf::Vector2i TileMap::mapWorldToGrid(const sf::Vector2f world_pos, const sf::Vector2i map_size) {
@@ -241,5 +289,7 @@ sf::Vector2f TileMap::mapGridToWorld(const sf::Vector2i grid_pos, const sf::Vect
 
     return { world_x, world_y };
 }
+
+
 
 

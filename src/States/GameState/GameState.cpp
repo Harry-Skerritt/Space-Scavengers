@@ -52,6 +52,8 @@ GameState::GameState(SharedContext* context) :
 
     // World Gen
     generator.setFillPercent(0.55f);
+
+
     // Handle Loading a Save
     if (!m_context->file_to_load.empty()) {
         // IS loading a save
@@ -66,6 +68,7 @@ GameState::GameState(SharedContext* context) :
 
         // World Generator
         generator.generateMap();
+        tilemap.initOccupancyMap();
 
         // Item placement
         collectables = generator.placeCollectables(m_context);
@@ -91,6 +94,10 @@ GameState::GameState(SharedContext* context) :
 }
 
 void GameState::update(float dt) {
+    // World
+    tilemap.updateOccupancyMap(m_context);
+
+    // Player
     player.update(dt);
 
     // Camera
@@ -190,6 +197,7 @@ void GameState::loadSavedGame(const std::string &path) {
     m_context->tilemap_size = { data.tile_map_x, data.tile_map_y };
     tilemap.setWorldSize(m_context->tilemap_size);
     generator.generateMap(std::nullopt, data.world_seed);
+    tilemap.initOccupancyMap();
     m_context->debug_mode = data.debug_mode;
 
     // Camera
