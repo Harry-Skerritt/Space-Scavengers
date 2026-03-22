@@ -47,6 +47,9 @@ GameState::GameState(SharedContext* context) :
     // World Gen
     generator.setFillPercent(0.55f);
 
+    // Audio
+    m_context->audio_manager->setSoundVolume(255.0f);
+
 
     // Handle Loading a Save
     if (!m_context->file_to_load.empty()) {
@@ -412,6 +415,7 @@ void GameState::handlePlayerDeath() {
 void GameState::hurtPlayer(float amount) {
     player.changeHealth(amount);
     player_hurt_effect.startFeedback();
+    m_context->audio_manager->playSound("player-hurt");
 }
 
 sf::Vector2i GameState::chooseSafePlayerSpawn() {
@@ -530,14 +534,25 @@ void GameState::handleCollectables(float dt) {
             auto collectable_type = Tools::collectableTypeToString(collectable.type);
             std::string msg;
 
-            if (collectable_type == "oxygen_tank")
+            if (collectable_type == "oxygen_tank") {
                 msg = "+20 Oxygen";
+                m_context->audio_manager->playSound("player-o2-pickup");
+            }
 
-            if (collectable_type == "health_pack")
+            if (collectable_type == "health_pack") {
                 msg = "+20 Health";
+                m_context->audio_manager->playSound("player-health-pickup");
+            }
 
-            if (collectable_type == "ammo_pickup")
+            if (collectable_type == "ammo_pickup") {
                 msg = "+10 Ammo";
+                m_context->audio_manager->playSound("player-ammo-pickup");
+            }
+
+            if (collectable_type == "ship-part") {
+                msg = "+1 Ship Part";
+                m_context->audio_manager->playSound("player-ship-part-pickup");
+            }
 
 
             notification_feed.addNotification( msg);
@@ -629,6 +644,7 @@ void GameState::handleMouseButtons(const sf::Event& event) {
                 );
                 bullets.push_back(Bullet(player_pos, mouse_pos, m_context));
                 player.changeAmmo(-1);
+                m_context->audio_manager->playSound("player-shoot");
             }
         }
     }

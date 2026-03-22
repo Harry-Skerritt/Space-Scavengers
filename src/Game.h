@@ -11,12 +11,13 @@
 #include "Managers/StateManager/StateManager.h"
 #include "Managers/TextureManager/TextureManager.h"
 #include "Managers/CollectableManager/CollectableManager.h"
+#include "Managers/AudioManager/AudioManager.h"
 
 class Game
 {
 // Funcs
 public:
-	Game(sf::RenderWindow& window);
+	explicit Game(sf::RenderWindow& window);
 	~Game();
 	bool init();
 	void update(float dt);
@@ -46,6 +47,7 @@ private:
 	ShaderManager shaders;
 	EnemyManager enemies;
 	CollectableManager collectables;
+	AudioManager audio;
 
 	SharedContext shared_context;
 

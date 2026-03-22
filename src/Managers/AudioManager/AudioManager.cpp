@@ -124,5 +124,7 @@ void AudioManager::setMusicVolume(const float volume) {
         m_music_volume = 255.0f;
     }
 
-    m_active_music->setVolume(volume);
+    if (m_active_music != nullptr) {
+        m_active_music->setVolume(volume);
+    }
 }

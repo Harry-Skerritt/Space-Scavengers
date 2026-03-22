@@ -13,7 +13,7 @@ Game::Game(sf::RenderWindow& game_window)
 	srand(time(NULL));
 }
 
-Game::~Game() {}
+Game::~Game() = default;
 
 bool Game::init()
 {
@@ -32,6 +32,7 @@ bool Game::init()
 	shared_context.shaders = &shaders;
 	shared_context.enemy_manager = &enemies;
 	shared_context.collectable_manager = &collectables;
+	shared_context.audio_manager = &audio;
 
 	shared_context.tilemap_size = {WORLD_SIZE, WORLD_SIZE};
 	shared_context.state_manager = &state_manager;
@@ -150,6 +151,36 @@ void Game::loadFonts() {
 }
 
 void Game::loadAudio() {
+	/*
+	 --- SFX Needed ---
+	 - Enemy Hurt x2
+	 - game over sound
+	 - game win sound
+	 - pause sound
+
+	 --- Music Needed ---
+	 - Main Menu Music
+	 - Game Music
+	 - Low health music?
+	 - Win music
+	 */
+
+	// SFX - Player
+	audio.loadSound("player-shoot", "sfx-player-shoot.mp3"); //
+	audio.loadSound("player-hurt", "sfx-player-hurt.mp3"); //
+	audio.loadSound("player-o2-pickup", "sfx-o2-pickup.mp3"); //
+	audio.loadSound("player-health-pickup", "sfx-health-pickup.mp3"); //
+	audio.loadSound("player-ammo-pickup", "sfx-ammo-pickup.mp3"); //
+	audio.loadSound("player-ship-part-pickup", "sfx-ship-part-pickup.mp3"); //
+	audio.loadSound("player-o2-low", "sfx-o2-low.mp3");
+
+	// SFX - UI
+	audio.loadSound("ui-button", "sfx-button-click.mp3");
+
+	// SFX - Enemy
+	audio.loadSound("alien-shoot", "sfx-enemy-shoot.mp3");
+	audio.loadSound("martian-hit", "sfx-enemy-hit.mp3");
+
 
 }
 
