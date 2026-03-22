@@ -26,7 +26,7 @@ Bullet::Bullet(sf::Vector2f position, sf::Vector2f target, SharedContext *contex
 }
 
 void Bullet::update(float dt) {
-    m_sprite.move(m_velocity);
+    m_sprite.move(m_velocity * dt);
 
     const float speed = std::sqrt(m_velocity.x * m_velocity.x + m_velocity.y * m_velocity.y);
     m_dist_traveled += speed;

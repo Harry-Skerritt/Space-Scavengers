@@ -16,16 +16,10 @@
 #include "../PauseMenuState/PauseMenuState.h"
 
 // Todo:
-
 // - Add Opening Cut scene / lore
 // - Allow pathfinding to not be used on [Shift]
 // - Add noise variation to world
 // - Add Sounds
-
-// - Add Ship Parts - Done
-// - Add Shooting - Done
-// - Add Enemies - Done
-// - Add win state - Done
 
 GameState::GameState(SharedContext* context) :
     m_context(context),
@@ -410,6 +404,7 @@ void GameState::handlePlayerDeath() {
         }
 
         death_count++;
+        player.clearWaypoints();
         m_context->state_manager->pushState(std::make_unique<GameOverState>(m_context));
     }
 }
@@ -554,10 +549,14 @@ void GameState::handleCollectables(float dt) {
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {
     m_camera.setNewCameraView(width, height, width / 2.0f, height / 2.0f);
-    m_camera.setCameraZoom(1.0f);
+    m_camera.setCameraZoom(m_camera.getCameraZoom());
 
     sf::FloatRect default_view(0, 0, width, height);
     m_context->window->setView(sf::View(default_view));
+
+    player_hurt_effect.setScale((width / 1280.0f), (height / 720.0f));
+
+
 
     setupUI();
 }
@@ -609,8 +608,6 @@ void GameState::handleMouseButtons(const sf::Event& event) {
             const sf::Vector2f world_pos = m_context->window->mapPixelToCoords({event.mouseButton.x, event.mouseButton.y} , *m_camera.getCameraView());
             sf::Vector2i grid_pos = tilemap.worldToGrid(world_pos);
             if (tilemap.inBounds(grid_pos.x, grid_pos.y)) {
-
-                // Todo: Maybe move this to the player move code
                 auto tile_occupied = tilemap.isTileOccupied({grid_pos.x, grid_pos.y});
                 if (tile_occupied != OccupancyType::SOLID_TILE || tile_occupied != OccupancyType::COLLECTABLE) {
                     // Not Solid or a collectable

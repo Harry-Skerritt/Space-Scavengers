@@ -43,7 +43,7 @@ public:
     bool setTileHovered(int x, int y, bool hovered);
 
     Tile* getTile(int x, int y);
-    std::vector<Tile*> getNavMap(); // Todo: Consider deprecating
+    std::vector<Tile*> getNavMap();
     std::vector<Tile*> getNeighbours(int x, int y);
 
     [[nodiscard]] bool isDirty() const { return is_dirty; }

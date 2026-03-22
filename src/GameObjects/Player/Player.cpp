@@ -105,6 +105,14 @@ void Player::enqueueWaypoint(const sf::Vector2i pos) {
     waypoints.push_back(pos);
 }
 
+void Player::clearWaypoints() {
+    waypoints.clear();
+    current_path.clear();
+    current_target_index = 0;
+    m_direction = Direction::NEUTRAL;
+}
+
+
 // --- Spawn ---
 void Player::respawnPlayer() {
     setGridPos(spawn_loc);

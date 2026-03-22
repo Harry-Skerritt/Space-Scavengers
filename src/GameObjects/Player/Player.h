@@ -25,6 +25,7 @@ public:
     // Movement
     void move(float dt);
     void enqueueWaypoint(sf::Vector2i pos);
+    void clearWaypoints();
 
     // Spawn
     void setPlayerSpawn(sf::Vector2i pos) { spawn_loc = pos; }

@@ -26,9 +26,9 @@ protected:
 private:
     sf::Vector2f m_velocity;
     float m_dist_traveled = 0;
-    float m_range = 1000.0f;
+    float m_range = 50000.0f;
     bool is_dead = false;
-    float m_speed = 100.0f;
+    float m_speed = 1500.0f;
 
 };
 
