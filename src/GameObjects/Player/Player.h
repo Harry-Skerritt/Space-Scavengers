@@ -52,7 +52,7 @@ public:
     // Ammo
     int getAmmo() const { return ammo_level; }
     void setAmmo(const int ammo) { ammo_level = ammo; }
-    void changeAmmo(float amount);
+    void changeAmmo(int amount);
     bool canPickupAmmo() const { return can_pickup_ammo; }
 
 protected:

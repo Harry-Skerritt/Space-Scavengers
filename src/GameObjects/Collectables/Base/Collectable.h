@@ -17,12 +17,12 @@ public:
 
     void update(float dt) override;
 
-    virtual std::string getType() = 0;
-
-    virtual void onPickup(Player* player) = 0;
+    virtual void onPickup(Player* player);
 
     bool isCollected() const { return m_collected; }
     void collect() { m_collected = true; }
+
+    void setCollectableID(const int id) { m_id = id; }
 
 
 protected:
@@ -31,6 +31,7 @@ protected:
 // Vars
 private:
     bool m_collected = false;
+    int m_id = -1;
 
 
 

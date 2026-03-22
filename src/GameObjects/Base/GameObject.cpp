@@ -6,6 +6,7 @@
 
 #include "../../Game.h"
 #include "../../Managers/SharedContext.h"
+#include "../../World/Tilemap/TileMap.h"
 
 GameObject::GameObject(SharedContext* context)
     : m_context(context), m_grid_pos(0, 0), m_world_pos(0.f, 0.f) {}
@@ -43,8 +44,8 @@ void GameObject::setWorldPos(const sf::Vector2f &pos) {
 
 sf::FloatRect GameObject::getGlobalBounds() const {
     return sf::FloatRect {
-        m_world_pos.x,
-        m_world_pos.y,
+        m_sprite.getPosition().x,
+        m_sprite.getPosition().y,
         sprite_size.x,
         sprite_size.y
     };

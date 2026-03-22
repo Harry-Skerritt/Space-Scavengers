@@ -17,8 +17,9 @@ UIBar::UIBar(sf::Vector2f size) {
 
     m_bar_fill.setPointCount(4);
     m_bar_fill.setFillColor(m_bar_fill_colour);
-    m_bar_outline.setPosition({ 0.0f, 0.0f });
+    m_bar_fill.setPosition({ 0.0f, 0.0f });
 
+    setOrigin(0.0f, 0.0f);
     setSize(size);
 }
 

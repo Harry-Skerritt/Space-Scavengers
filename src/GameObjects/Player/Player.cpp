@@ -19,9 +19,6 @@ Player::Player(SharedContext* context, TileMap* tile_map)
     animator.addAnimation("walk-side", side_walk_animation);
     animator.addAnimation("walk-rear", rear_walk_animation);
 
-
-
-
     // --- Setup Textures ---
     setTexture(m_context->textures->getTexture("player-main"));
     player_scale.x = TileMap::getTileSize() / sprite_size.x;
@@ -183,11 +180,11 @@ void Player::changeOxygen(const float amount) {
 }
 
 // --- Ammo ---
-void Player::changeAmmo(float amount) {
+void Player::changeAmmo(const int amount) {
     ammo_level += amount;
 
-    if (ammo_level < 0.0f) {
-        ammo_level = 0.0f;
+    if (ammo_level < 0) {
+        ammo_level = 0;
     } else if (ammo_level > MAX_AMMO) {
         ammo_level = MAX_AMMO;
     }

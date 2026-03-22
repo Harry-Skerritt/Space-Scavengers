@@ -55,6 +55,12 @@ set(SOURCE_FILES
         src/Managers/FontManager/FontManager.cpp
         src/Managers/ShaderManager/ShaderManager.h
         src/Managers/ShaderManager/ShaderManager.cpp
+        src/Managers/EnemyManager/EnemyManager.h
+        src/Managers/EnemyManager/EnemyManager.cpp
+        src/Managers/EnemyManager/EnemyData.h
+        src/Managers/CollectableManager/CollectableManager.h
+        src/Managers/CollectableManager/CollectableManager.cpp
+        src/Managers/CollectableManager/CollectableData.h
         src/Managers/SharedContext.h
 
         src/States/GameState/GameState.h
@@ -67,8 +73,6 @@ set(SOURCE_FILES
         src/States/PauseMenuState/PauseMenuState.cpp
         src/States/GameOverState/GameOverState.h
         src/States/GameOverState/GameOverState.cpp
-
-        src/UI/UIColourPalette.h
 
         src/GameObjects/Base/GameObject.h
         src/GameObjects/Base/GameObject.cpp
@@ -92,7 +96,14 @@ set(SOURCE_FILES
         src/GameObjects/Collectables/AmmoPickup/AmmoPickup.cpp
         src/GameObjects/Bullet/Bullet.h
         src/GameObjects/Bullet/Bullet.cpp
+        src/GameObjects/Enemies/Base/EnemyObject.h
+        src/GameObjects/Enemies/Base/EnemyObject.cpp
+        src/GameObjects/Enemies/AlienEnemy/AlienEnemy.h
+        src/GameObjects/Enemies/AlienEnemy/AlienEnemy.cpp
+        src/GameObjects/Enemies/MartianEnemy/MartianEnemy.h
+        src/GameObjects/Enemies/MartianEnemy/MartianEnemy.cpp
 
+        src/UI/UIColourPalette.h
         src/UI/Base/UIElement.h
         src/UI/Base/UIElement.cpp
         src/UI/MenuButton/MenuButton.h

@@ -7,7 +7,6 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-
 #include "../Base/GameObject.h"
 
 enum class CursorState {

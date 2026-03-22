@@ -25,18 +25,19 @@ bool Game::init()
 	std::cout << "### GAME LOADED ###\n" << std::endl;
 
 
-
 	// Create Context
 	shared_context.window = &window;
 	shared_context.textures = &textures;
 	shared_context.fonts = &fonts;
 	shared_context.shaders = &shaders;
+	shared_context.enemy_manager = &enemies;
+	shared_context.collectable_manager = &collectables;
+
 	shared_context.tilemap_size = {WORLD_SIZE, WORLD_SIZE};
 	shared_context.state_manager = &state_manager;
 
 	// Go To Menu
 	state_manager.pushState(std::make_unique<MainMenuState>(&shared_context));
-	//state_manager.pushState(std::make_unique<GameOverState>(&shared_context));
 
 	// Create Cursor
 	custom_cursor.init();
@@ -125,6 +126,10 @@ void Game::loadTextures() {
 	textures.loadTexture("player-shadow", "Player/static_shadow.png");
 	textures.loadTexture("player-dead", "Player/player-dead.png");
 	textures.loadTexture("bullet", "Player/bullet.png");
+
+	// Load Textures - Enemies
+	textures.loadTexture("enemy-alien", "Enemies/alien-enemy.png");
+	textures.loadTexture("enemy-martian", "Enemies/martian-enemy.png");
 
 	// Load Texture - Cursor
 	textures.loadTexture("cursor-point", "Cursor/pointer_scifi_b.png");

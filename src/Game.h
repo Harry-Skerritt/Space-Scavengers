@@ -7,8 +7,10 @@
 
 #include "GameObjects/Cursor/Cursor.h"
 #include "Managers/SharedContext.h"
+#include "Managers/EnemyManager/EnemyManager.h"
 #include "Managers/StateManager/StateManager.h"
 #include "Managers/TextureManager/TextureManager.h"
+#include "Managers/CollectableManager/CollectableManager.h"
 
 class Game
 {
@@ -42,6 +44,9 @@ private:
 	TextureManager textures;
 	FontManager fonts;
 	ShaderManager shaders;
+	EnemyManager enemies;
+	CollectableManager collectables;
+
 	SharedContext shared_context;
 
 	State* current_state = nullptr;

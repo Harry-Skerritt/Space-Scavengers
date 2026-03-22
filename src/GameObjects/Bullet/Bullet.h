@@ -28,7 +28,7 @@ private:
     float m_dist_traveled = 0;
     float m_range = 1000.0f;
     bool is_dead = false;
-    float m_speed = 200.0f;
+    float m_speed = 100.0f;
 
 };
 
