@@ -6,6 +6,7 @@
 
 #include <iostream>
 #include <string>
+#include <random>
 
 #include "../../Tools.h"
 #include "../../GameObjects/Enemies/AlienEnemy/AlienEnemy.h"
@@ -125,9 +126,36 @@ void EnemyManager::addSpawner(EnemySpawner spawner) {
 	m_enemy_spawners.push_back(spawner);
 }
 
-void EnemyManager::updateSpawners(float dt) {
-	for (auto& spawner : m_enemy_spawners) {
+void EnemyManager::updateSpawners(SharedContext* context, float dt) {
+	std::mt19937 gen(std::random_device{}());
 
+	for (auto& spawner : m_enemy_spawners) {
+		spawner.spawn_timer -= dt;
+
+		// Check if the spawner can spawn
+		const int enemies_surrounding = context->tilemap->countEnemiesInRadius(spawner.pos, spawner.spawner_radius);
+		spawner.spawner_active = (enemies_surrounding < spawner.max_enemies_surrounding);
+
+		// Actually Spawn
+		if (spawner.spawner_active && spawner.spawn_timer <= 0.0f) {
+			spawner.spawn_timer = 10.0f;
+
+			float roll = static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
+			if (roll <= spawner.spawn_chance) {
+				std::uniform_int_distribution<int> x_dist(-spawner.spawner_radius, spawner.spawner_radius);
+				std::uniform_int_distribution<int> y_dist(-spawner.spawner_radius, spawner.spawner_radius);
+
+				int spawn_x = spawner.pos.x + x_dist(gen);
+				int spawn_y = spawner.pos.y + y_dist(gen);
+
+				if (context->tilemap->inBounds(spawn_x, spawn_y) &&
+					!context->tilemap->getTile(spawn_x, spawn_y)->is_solid) {
+
+					summonEnemy(spawner.type, {spawn_x, spawn_y}, context->player, context, context->tilemap);
+					std::cout << "[Spawner] Summoned " << Tools::enemyTypeToString(spawner.type) << " at " << spawn_x << "," << spawn_y << std::endl;
+				 }
+			}
+		}
 	}
 }
 

@@ -260,16 +260,16 @@ void ProceduralGenerator::placeEnemySpawners(SharedContext *context, const std::
             if (roll < 0.5f) {
                // Alien
                spawner.type = EnemyType::ALIEN;
-               spawner.spawn_chance = 0.2f;
+               spawner.spawn_chance = 0.15f;
                spawner.spawner_radius = 6;
-               spawner.max_enemies_surrounding = 8;
+               spawner.max_enemies_surrounding = 6;
             }
             else {
                // Martian
                spawner.type =  EnemyType::MARTIAN;
-               spawner.spawn_chance = 0.3f;
+               spawner.spawn_chance = 0.2f;
                spawner.spawner_radius = 6;
-               spawner.max_enemies_surrounding = 8;
+               spawner.max_enemies_surrounding = 6;
             }
 
 

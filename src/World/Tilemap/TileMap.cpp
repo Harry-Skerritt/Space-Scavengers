@@ -289,6 +289,25 @@ OccupancyType TileMap::isTileOccupied(const sf::Vector2i pos) const {
     return m_occupancy_map[pos.x + (pos.y * m_width)];
 }
 
+int TileMap::countEnemiesInRadius(const sf::Vector2i centre, const int radius) const {
+    int enemy_count = 0;
+    for (int y = -radius; y <= radius; y++) {
+        for (int x = -radius; x <= radius; x++) {
+            if (std::abs(x) + std::abs(y) <= radius) {
+                sf::Vector2i target(centre.x + x, centre.y + y);
+
+                if (inBounds(target.x, target.y)) {
+                    if (isTileOccupied(target) == OccupancyType::ENEMY) {
+                        enemy_count++;
+                    }
+                }
+            }
+        }
+    }
+
+    return enemy_count;
+}
+
 
 // --- Static ---
 sf::Vector2i TileMap::mapWorldToGrid(const sf::Vector2f world_pos, const sf::Vector2i map_size) {

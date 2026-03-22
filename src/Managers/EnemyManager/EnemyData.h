@@ -31,6 +31,7 @@ struct EnemySpawner {
 	int spawner_radius = 0;
 	int max_enemies_surrounding = 0;
 	float spawn_chance = 0.0f;
+	float spawn_timer = 0.0f;
 };
 
 

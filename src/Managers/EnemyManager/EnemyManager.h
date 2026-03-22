@@ -33,7 +33,7 @@ public:
 	// Spawners
 	void addSpawner(EnemySpawner spawner);
 	std::vector<EnemySpawner>& getSpawners() { return m_enemy_spawners; }
-	void updateSpawners(float dt);
+	void updateSpawners(SharedContext* context, float dt);
 	void clearSpawners() { m_enemy_spawners.clear(); }
 
 private:
@@ -50,6 +50,7 @@ private:
 	// Enemy Spawners
 	std::vector<EnemySpawner> m_enemy_spawners;
 	int m_next_spawner_id = 0;
+
 
 };
 

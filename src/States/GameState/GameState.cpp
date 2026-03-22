@@ -110,7 +110,7 @@ void GameState::update(float dt) {
 
     // --- Enemies ---
     m_context->enemy_manager->update(dt);
-    m_context->enemy_manager->updateSpawners(dt);
+    m_context->enemy_manager->updateSpawners(m_context, dt);
 
     // --- Flags ---
     handleRespawnFlag();
@@ -302,9 +302,9 @@ void GameState::loadSavedGame(const std::string &path) {
             enemy_spawner.pos = { spawner.grid_x, spawner.grid_y };
 
             // Todo: Confirm these values
-            enemy_spawner.spawn_chance = 0.2f;
+            enemy_spawner.spawn_chance = 0.15f;
             enemy_spawner.spawner_radius = 6;
-            enemy_spawner.max_enemies_surrounding = 8;
+            enemy_spawner.max_enemies_surrounding = 6;
 
             m_context->tilemap->setTile(spawner.grid_x, spawner.grid_y, { 7, -1, false });
             m_context->enemy_manager->addSpawner(enemy_spawner);
@@ -319,9 +319,9 @@ void GameState::loadSavedGame(const std::string &path) {
             enemy_spawner.pos = { spawner.grid_x, spawner.grid_y };
 
             // Todo: Confirm these values
-            enemy_spawner.spawn_chance = 0.3f;
+            enemy_spawner.spawn_chance = 0.2f;
             enemy_spawner.spawner_radius = 6;
-            enemy_spawner.max_enemies_surrounding = 8;
+            enemy_spawner.max_enemies_surrounding = 6;
 
             m_context->tilemap->setTile(spawner.grid_x, spawner.grid_y, { 7, -1, false });
             m_context->enemy_manager->addSpawner(enemy_spawner);
