@@ -9,6 +9,11 @@
 #include "../../Base/Animations/AnimatedObject.h"
 #include "../../Pathfinding/Pathfinding.h"
 
+enum class EnemyState {
+    IDLE,
+    CHASE,
+    ATTACK
+};
 
 class EnemyObject : public AnimatedObject {
 // Funcs
@@ -21,8 +26,7 @@ public:
     // Movement
     void move(float dt);
     void setMovementTarget(GameObject* target) { movement_target = target; }
-    void setAttackRange(const float range) { m_attack_range = range; }
-    sf::Vector2i getNextGridPos() const { return m_next_grid_pos; }
+    sf::Vector2i getNextGridPos() const { return next_grid_pos; }
 
     // Stats
     float getHealth() const { return health_level; }
@@ -31,6 +35,10 @@ public:
     bool isAlive() const { return enemy_alive; }
     void setAlive(const bool alive) { enemy_alive = alive; }
 
+    // States
+    EnemyState getEnemyState() const { return state; };
+    void setAttackRange(const float range) { m_attack_range = range; }
+    void setDetectionRange(const float range) { detection_range = range; }
 
     virtual void attack();
 
@@ -42,18 +50,23 @@ private:
 
 // Vars
 protected:
+    int enemy_id;
     sf::Vector2f player_scale = {1.0f, 1.0f};
 
 private:
-
-    int enemy_id = -1;
+    // --- States ---
+    EnemyState state;
+    sf::Vector2i spawn_pos;
+    float detection_range = 20.0f;
+    float m_attack_range = 2.0f;
+    float m_idle_timer = 0.0f;
 
     // --- Movement ---
     std::vector<Tile*> nav_map;
     TileMap* tile_map;
     GameObject* movement_target;
 
-    sf::Vector2i m_next_grid_pos;
+    sf::Vector2i next_grid_pos;
 
     Pathfinding pathfinding;
     int current_target_index = 0;
@@ -66,7 +79,7 @@ private:
 
     bool enemy_alive = true;
 
-    float m_attack_range = 2.0f;
+
 
 
     // --- Animations ---

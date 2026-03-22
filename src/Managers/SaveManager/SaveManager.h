@@ -34,7 +34,7 @@ public:
         return instance;
     }
 
-    std::string saveGame(const std::string& filename, SaveData& data, bool existing_save = false) const;
+    std::string saveGame(const std::string& filename, SaveData& data) const;
     [[nodiscard]] std::optional<SaveData> loadGame(const std::string& filename) const;
 
     bool setSaveDirectory(const std::string& path);

@@ -36,6 +36,7 @@ void EnemyManager::setPoolSize(const int size) {
 }
 
 void EnemyManager::initialisePool(SharedContext* context, TileMap* tile_map) {
+	clearPool();
 	if (m_enemy_pool_size <= 0) {
 		std::cerr << "[EnemyManager] Pool Size is 0 - skipping pool creation" << std::endl;
 	}

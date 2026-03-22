@@ -10,7 +10,7 @@ SaveManager::SaveManager() {
 }
 
 
-std::string SaveManager::saveGame(const std::string &filename, SaveData &data, bool existing_save) const {
+std::string SaveManager::saveGame(const std::string &filename, SaveData &data) const {
     nlohmann::json save_data;
 
     auto now = std::chrono::system_clock::now();
@@ -87,9 +87,12 @@ std::string SaveManager::saveGame(const std::string &filename, SaveData &data, b
 
     // Save
     std::string file_path;
-    if (existing_save) {
+    std::filesystem::path p(filename);
+    if (p.is_absolute()) {
+        // Full path
         file_path = filename;
     } else {
+        // File name
         file_path = m_save_dir + filename;
     }
 

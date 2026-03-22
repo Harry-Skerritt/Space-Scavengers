@@ -177,9 +177,11 @@ void GameState::modifySave() {
         return;
     }
 
+    std::cout << "CSP: " << m_current_save_path << std::endl;
+
     fillSaveData(m_current_save_data);
 
-    SaveManager::getInstance().saveGame(m_current_save_path, m_current_save_data, true);
+    SaveManager::getInstance().saveGame(m_current_save_path, m_current_save_data);
     std::cout << "[GameState] Amended save file: " << m_current_save_path << std::endl;
 }
 
@@ -291,6 +293,9 @@ void GameState::fillSaveData(SaveData &data) const {
     data.player_alive = player.isPlayerAlive();
     data.player_ammo = player.getAmmo();
     data.death_count = death_count;
+
+    std::cout << "Player Spawn: " << player.getPlayerSpawn().x << ", " << player.getPlayerSpawn().y << std::endl;
+    std::cout << "Player Pos: "  << player.getGridPos().x << ", " << player.getGridPos().y << std::endl;
 
     // Items
     data.items.clear();
@@ -544,6 +549,7 @@ void GameState::handleSaveFlags() {
     if (m_context->save_and_quit_requested) {
         modifySave();
         m_context->save_and_quit_requested = false;
+        m_context->file_to_load = "";
         m_context->state_manager->changeState(std::make_unique<MainMenuState>(m_context));
     }
 }

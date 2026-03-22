@@ -38,6 +38,7 @@ void CollectableManager::setPoolSize(int size) {
 }
 
 void CollectableManager::initialisePool(SharedContext *context) {
+    clearPool();
     if (m_collectable_pool_size <= 0) {
         std::cerr << "[CollectableManager] Pool Size is 0 - skipping pool creations" << std::endl;
     }
@@ -69,6 +70,7 @@ std::vector<CollectableData> &CollectableManager::getPool() {
 bool CollectableManager::summonCollectable(CollectableTypes type, sf::Vector2i grid_pos, SharedContext *context) {
     if (m_next_free_id != -1) {
         auto& item = m_collectable_pool.at(m_next_free_id);
+        int curr_id = item.collectable_id;
         item.pos = grid_pos;
         item.type = type;
 
@@ -88,7 +90,10 @@ bool CollectableManager::summonCollectable(CollectableTypes type, sf::Vector2i g
             std::cerr << "[CollectableManager] Unknown Collectable type" << std::endl;
         }
 
-        item.object->setGridPos(grid_pos);
+        if (item.object) {
+            item.object->setCollectableID(curr_id);
+            item.object->setGridPos(grid_pos);
+        }
 
         std::cout << "[CollectableManager] Item successfully summoned with ID: " << item.collectable_id << " and type: " << Tools::collectableTypeToString(item.type) << std::endl;
 

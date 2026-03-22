@@ -35,22 +35,59 @@ void EnemyObject::move(float dt) {
     if (movement_target == nullptr) { return; } // Assume non summoned
 
     auto target_grid_pos = movement_target->getGridPos();
+    float dist_to_target = std::abs(m_grid_pos.x - target_grid_pos.x) + std::abs(m_grid_pos.y - target_grid_pos.y);
 
-    // As close as possible to target
-    float grid_dist = std::abs(m_grid_pos.x - target_grid_pos.x) + std::abs(m_grid_pos.y - target_grid_pos.y);
-    if (grid_dist <= m_attack_range) {
-        current_path.clear();
-        m_direction = Direction::NEUTRAL;
-        m_next_grid_pos = m_grid_pos;
-        attack();
-        return;
+    // State Changes
+    if (dist_to_target <= m_attack_range) {
+        if (state != EnemyState::ATTACK) {
+            state = EnemyState::ATTACK;
+            current_path.clear();
+        }
+    }
+    else if (dist_to_target <= detection_range) {
+        if (state != EnemyState::CHASE) {
+            state = EnemyState::CHASE;
+            current_path.clear();
+        }
+    }
+    else {
+        if (state != EnemyState::IDLE) {
+            state = EnemyState::IDLE;
+            current_path.clear();
+        }
     }
 
-    // Check if loc is unreachable
+    // State Logic
+    switch (state) {
+        case EnemyState::ATTACK:
+            m_direction = Direction::NEUTRAL;
+            attack();
+            return;
+
+        case EnemyState::CHASE:
+            if (current_path.empty()) {
+                current_path = pathfinding.findPath(m_grid_pos, target_grid_pos);
+                current_target_index = 0;
+            }
+            break;
+
+        case EnemyState::IDLE:
+            m_idle_timer -= dt;
+            if (current_path.empty() && m_idle_timer <= 0) {
+                const sf::Vector2i idle_target = spawn_pos + sf::Vector2i((rand() % 5) - 2, (rand() % 5) - 2);
+                std::cout << "Idle Target: " << idle_target.x << ", " << idle_target.y << std::endl;
+                current_path = pathfinding.findPath(m_grid_pos, idle_target);
+                current_target_index = 0;
+                m_idle_timer = 3.0;
+            }
+            break;
+    }
+
+
+    // No path
     if (current_path.empty()) {
-        current_path = pathfinding.findPath(m_grid_pos, target_grid_pos);
-        current_target_index = 0;
-        if (current_path.empty()) return;
+        m_direction = Direction::NEUTRAL;
+        return;
     }
 
     // Occupancy Check
@@ -64,7 +101,7 @@ void EnemyObject::move(float dt) {
     const auto current_node = current_path.at(current_target_index);
     sf::Vector2i next_tile(current_node->x, current_node->y);
 
-    if (next_tile != m_grid_pos && next_tile != m_next_grid_pos) {
+    if (next_tile != m_grid_pos && next_tile != next_grid_pos) {
         if (m_context->tilemap->isTileOccupied(next_tile) != OccupancyType::UNOCCUPIED) {
             m_direction = Direction::NEUTRAL;
             current_path.clear();
@@ -72,9 +109,9 @@ void EnemyObject::move(float dt) {
         }
     }
 
-    m_next_grid_pos = next_tile;
+    next_grid_pos = next_tile;
 
-
+    // Movement
     const sf::Vector2f target_pos = TileMap::mapGridToWorld(next_tile, m_context->tilemap_size);
     const sf::Vector2 dir = target_pos - m_sprite.getPosition();
     const auto distance = std::sqrt(dir.x * dir.x + dir.y * dir.y);
@@ -93,7 +130,7 @@ void EnemyObject::move(float dt) {
         // Arrived
         m_sprite.setPosition(target_pos);
         m_grid_pos = next_tile;
-        m_next_grid_pos = next_tile;
+        next_grid_pos = next_tile;
         current_target_index++;
     } else {
         const sf::Vector2f velocity = (dir / distance) * move_step;
