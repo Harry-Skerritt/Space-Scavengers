@@ -16,16 +16,10 @@
 #include "../PauseMenuState/PauseMenuState.h"
 
 // Todo:
-
 // - Add Opening Cut scene / lore
 // - Allow pathfinding to not be used on [Shift]
 // - Add noise variation to world
 // - Add Sounds
-
-// - Add Ship Parts - Done
-// - Add Shooting - Done
-// - Add Enemies - Done
-// - Add win state - Done
 
 GameState::GameState(SharedContext* context) :
     m_context(context),
