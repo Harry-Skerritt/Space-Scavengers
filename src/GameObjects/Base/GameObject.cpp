@@ -44,8 +44,8 @@ void GameObject::setWorldPos(const sf::Vector2f &pos) {
 
 sf::FloatRect GameObject::getGlobalBounds() const {
     return sf::FloatRect {
-        m_world_pos.x,
-        m_world_pos.y,
+        m_sprite.getPosition().x,
+        m_sprite.getPosition().y,
         sprite_size.x,
         sprite_size.y
     };

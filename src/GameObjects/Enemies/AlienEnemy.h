@@ -7,7 +7,7 @@
 #pragma once
 
 #include "Base/EnemyObject.h"
-
+#include "../../GameObjects/Bullet/Bullet.h"
 
 class AlienEnemy : public EnemyObject {
 // Funcs
@@ -16,8 +16,19 @@ public:
 
     void update(float dt) override;
 
+    void attack() override;
+
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+
+
+// Vars
+private:
+    float m_attack_cooldown = 2.0f;
+    float m_attack_timer = 0.0f;
+
+    std::vector<Bullet> bullets;
+
 
 };
 

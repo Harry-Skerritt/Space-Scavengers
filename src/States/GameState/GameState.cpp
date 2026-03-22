@@ -113,6 +113,7 @@ void GameState::update(float dt) {
     // --- Flags ---
     handleRespawnFlag();
     handleSaveFlags();
+    handlePlayerHurtFlags();
 
     // --- Collectables ---
     handleCollectables(dt);
@@ -140,6 +141,14 @@ void GameState::render(sf::RenderWindow &window) {
     // Bullets
     for (auto& bullet : bullets) {
         window.draw(bullet);
+
+        sf::RectangleShape rect;
+        rect.setFillColor(sf::Color::Transparent);
+        rect.setPosition(bullet.getGlobalBounds().getPosition());
+        rect.setSize(bullet.getGlobalBounds().getSize());
+        rect.setOutlineColor(sf::Color::Black);
+        rect.setOutlineThickness(2.0f);
+        window.draw(rect);
     }
 
     // Enemies
@@ -518,10 +527,27 @@ void GameState::updateBullets(float dt) {
                 bullet.setDead();
             }
         }
+
+        auto& enemy_pool = m_context->enemy_manager->getPool();
+        for (auto& enemy : enemy_pool) {
+            if (enemy.type == EnemyType::UNKNOWN) continue;
+
+            // bullet.getGlobalBounds().contains(enemy.object->getSpritePos())
+            if (bullet.getGlobalBounds().intersects(enemy.object->getGlobalBounds())) {
+                enemy.object->enemyHit(-bullet_damage);
+                bullet.setDead();
+
+                if (enemy.object->getHealth() <= 0.0f) {
+                    m_context->enemy_manager->destroyEnemy(enemy.enemy_id);
+                    notification_feed.addNotification("Enemy Killed");
+                }
+                break;
+            }
+        }
     }
 
-    bullets.erase(std::remove_if(bullets.begin(), bullets.end(),
-              [](const Bullet& b) { return b.isDead(); }), bullets.end());
+    std::erase_if(bullets,
+                  [](const Bullet& b) { return b.isDead(); });
 }
 
 
@@ -553,6 +579,14 @@ void GameState::handleSaveFlags() {
         m_context->state_manager->changeState(std::make_unique<MainMenuState>(m_context));
     }
 }
+
+void GameState::handlePlayerHurtFlags() {
+    if (m_context->player_hit_by_bullet) {
+        hurtPlayer(-enemy_bullet_damage);
+        m_context->player_hit_by_bullet = false;
+    }
+}
+
 
 
 // --- Collectables ---

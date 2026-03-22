@@ -31,6 +31,7 @@ struct SharedContext {
 
     // Player
     Player* player = nullptr;
+    bool player_hit_by_bullet = false;
 
     // Tile Map
     sf::Vector2i tilemap_size;

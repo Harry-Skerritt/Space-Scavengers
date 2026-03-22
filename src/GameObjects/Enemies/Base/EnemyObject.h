@@ -29,16 +29,21 @@ public:
     sf::Vector2i getNextGridPos() const { return next_grid_pos; }
 
     // Stats
+    void setHealth(float health);
     float getHealth() const { return health_level; }
     void changeHealth(float amount);
+    void enemyHit(float amount);
 
     bool isAlive() const { return enemy_alive; }
     void setAlive(const bool alive) { enemy_alive = alive; }
 
     // States
     EnemyState getEnemyState() const { return state; };
-    void setAttackRange(const float range) { m_attack_range = range; }
+    void setAttackRange(const float range) { attack_range = range; }
     void setDetectionRange(const float range) { detection_range = range; }
+    float getAttackRange() const { return attack_range; }
+    float getDetectionRange() const { return detection_range; }
+
     void setEnemySpawn(sf::Vector2i pos) { spawn_pos = pos;}
 
     virtual void attack();
@@ -53,20 +58,19 @@ private:
 protected:
     int enemy_id;
     sf::Vector2f player_scale = {1.0f, 1.0f};
+    GameObject* movement_target;
 
 private:
     // --- States ---
     EnemyState state;
     sf::Vector2i spawn_pos;
     float detection_range = 20.0f;
-    float m_attack_range = 2.0f;
-    float m_idle_timer = 0.0f;
+    float attack_range = 2.0f;
+    float idle_timer = 0.0f;
 
     // --- Movement ---
     std::vector<Tile*> nav_map;
     TileMap* tile_map;
-    GameObject* movement_target;
-
     sf::Vector2i next_grid_pos;
 
     Pathfinding pathfinding;
@@ -77,11 +81,10 @@ private:
     // --- Stats ---
     const float MAX_HEALTH = 255;
     float health_level = MAX_HEALTH;
+    sf::Color hit_colour = sf::Color::Red;
+    float hit_timer = 0.0f;
 
     bool enemy_alive = true;
-
-
-
 
     // --- Animations ---
     float anim_hold_time = 0.12f;

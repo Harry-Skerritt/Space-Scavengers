@@ -65,6 +65,7 @@ private:
     // Flags
     void handleRespawnFlag();
     void handleSaveFlags();
+    void handlePlayerHurtFlags();
 
     // Collectables
     void handleCollectables(float dt);
@@ -80,8 +81,12 @@ private:
 
     // Player
     Player player;
+    int enemy_bullet_damage = 15;
+    int enemy_hit_damage = 5;
     int death_count = 0;
+
     std::vector<Bullet> bullets;
+    int bullet_damage = 25;
 
     // Enemies
     const int ENEMY_POOL_SIZE = 128;

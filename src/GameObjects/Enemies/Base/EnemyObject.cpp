@@ -24,6 +24,15 @@ void EnemyObject::update(float dt) {
     AnimatedObject::update(dt);
     handleAnimations();
     move(dt);
+
+    if (hit_timer > 0.0f) {
+        hit_timer -= dt;
+
+        if (hit_timer <= 0.0f) {
+            m_sprite.setColor(sf::Color::White);
+            hit_timer = 0.0f;
+        }
+    }
 }
 
 void EnemyObject::draw(sf::RenderTarget &target, sf::RenderStates states) const {
@@ -38,7 +47,7 @@ void EnemyObject::move(float dt) {
     float dist_to_target = std::abs(m_grid_pos.x - target_grid_pos.x) + std::abs(m_grid_pos.y - target_grid_pos.y);
 
     // State Changes
-    if (dist_to_target <= m_attack_range) {
+    if (dist_to_target <= attack_range) {
         if (state != EnemyState::ATTACK) {
             state = EnemyState::ATTACK;
             current_path.clear();
@@ -73,12 +82,12 @@ void EnemyObject::move(float dt) {
             break;
 
         case EnemyState::IDLE:
-            m_idle_timer -= dt;
-            if (current_path.empty() && m_idle_timer <= 0) {
+            idle_timer -= dt;
+            if (current_path.empty() && idle_timer <= 0) {
                 const sf::Vector2i idle_target = spawn_pos + sf::Vector2i((rand() % 5) - 2, (rand() % 5) - 2);
                 current_path = pathfinding.findPath(m_grid_pos, idle_target);
                 current_target_index = 0;
-                m_idle_timer = 1.5;
+                idle_timer = 1.5;
             }
             break;
     }
@@ -152,6 +161,26 @@ void EnemyObject::changeHealth(const float amount) {
         health_level = MAX_HEALTH;
     }
 }
+
+void EnemyObject::setHealth(const float health) {
+    health_level = health;
+
+    if (health_level <= 0.0f) {
+        health_level = 0.0f;
+        enemy_alive = false;
+    }
+
+    if (health_level > MAX_HEALTH) {
+        health_level = MAX_HEALTH;
+    }
+}
+
+void EnemyObject::enemyHit(float amount) {
+    changeHealth(amount);
+    m_sprite.setColor(hit_colour);
+    hit_timer = 0.2f;
+}
+
 
 void EnemyObject::attack() {
     std::cout << "EnemyObject::attack" << std::endl;
