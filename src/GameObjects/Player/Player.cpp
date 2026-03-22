@@ -190,6 +190,17 @@ void Player::changeAmmo(const int amount) {
     }
 }
 
+// --- Ship Parts ---
+void Player::changeShipParts(const int amount) {
+    collected_ship_parts += amount;
+
+    if (collected_ship_parts < 0) {
+        collected_ship_parts = 0;
+    } else if (collected_ship_parts > m_context->total_ship_parts) {
+        collected_ship_parts = m_context->total_ship_parts;
+    }
+}
+
 
 // --- PRIVATE ---
 void Player::handleAnimations() {

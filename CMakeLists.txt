@@ -94,6 +94,8 @@ set(SOURCE_FILES
         src/GameObjects/Collectables/MedPack/MedPack.cpp
         src/GameObjects/Collectables/AmmoPickup/AmmoPickup.h
         src/GameObjects/Collectables/AmmoPickup/AmmoPickup.cpp
+        src/GameObjects/Collectables/ShipParts/ShipParts.h
+        src/GameObjects/Collectables/ShipParts/ShipParts.cpp
         src/GameObjects/Bullet/Bullet.h
         src/GameObjects/Bullet/Bullet.cpp
         src/GameObjects/Enemies/Base/EnemyObject.h

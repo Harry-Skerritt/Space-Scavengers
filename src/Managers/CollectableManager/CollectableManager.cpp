@@ -12,6 +12,7 @@
 #include "../../GameObjects/Collectables/AmmoPickup/AmmoPickup.h"
 #include "../../GameObjects/Collectables/MedPack/MedPack.h"
 #include "../../GameObjects/Collectables/OxygenTank/OxygenTank.h"
+#include "../../GameObjects/Collectables/ShipParts/ShipParts.h"
 
 
 void CollectableManager::update(float dt) const {
@@ -84,7 +85,7 @@ bool CollectableManager::summonCollectable(CollectableTypes type, sf::Vector2i g
             item.object = std::make_unique<AmmoPickup>(context);
         }
         else if (type == CollectableTypes::SHIP_PARTS) {
-            std::cout << "Ship parts" << std::endl;
+            item.object = std::make_unique<ShipParts>(context);
         }
         else {
             std::cerr << "[CollectableManager] Unknown Collectable type" << std::endl;
@@ -170,6 +171,15 @@ void CollectableManager::loadFromSave(SaveData& data, SharedContext *context) {
 
             summonCollectable(
                 CollectableTypes::AMMO,
+                {item_data.grid_x, item_data.grid_y},
+                context);
+        }
+        else if (item_data.item_type == "ship_parts") {
+            if (context->debug_mode)
+                std::cout << "[CollectableManager] Spawning Ship Parts at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
+
+            summonCollectable(
+                CollectableTypes::SHIP_PARTS,
                 {item_data.grid_x, item_data.grid_y},
                 context);
         }

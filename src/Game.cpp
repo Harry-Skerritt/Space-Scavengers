@@ -108,7 +108,7 @@ void Game::handleMouseScrolled(float delta) const {
 // Loaders
 void Game::loadTextures() {
 	// Load Textures - Titles
-	textures.loadTexture("title-background", "title-blur.png");
+	textures.loadTexture("title-background", "Titles/title-blur.png");
 
 	// Load Textures - UI
 	textures.loadTexture("ui-bar-gradient", "UI/bar-gradient.png");
@@ -118,7 +118,6 @@ void Game::loadTextures() {
 	textures.loadTexture("ui-vignette", "UI/vignette.png");
 
 	// Load Textures - World
-	textures.loadTexture("main-tileset", "kenney_tiny-town/Tilemap/tilemap_packed.png");
 	textures.loadTexture("temp-moon-tileset", "World/temp_moon_tileset.png");
 
 	// Load Textures - Player
@@ -134,13 +133,12 @@ void Game::loadTextures() {
 	// Load Texture - Cursor
 	textures.loadTexture("cursor-point", "Cursor/pointer_scifi_b.png");
 	textures.loadTexture("cursor-not-allowed", "Cursor/disabled.png");
-	textures.loadTexture("cursor-pickaxe", "Cursor/tool_pickaxe.png");
-	textures.loadTexture("cursor-grab", "Cursor/hand_open.png");
 
 	// Load Texture - Collectables
 	textures.loadTexture("collectable-oxygen", "Collectables/oxygen.png");
 	textures.loadTexture("collectable-medpack", "Collectables/medpack.png");
 	textures.loadTexture("collectable-ammo", "Collectables/ammo.png");
+	textures.loadTexture("collectable-ship-parts", "Collectables/ship_parts.png");
 }
 
 void Game::loadFonts() {

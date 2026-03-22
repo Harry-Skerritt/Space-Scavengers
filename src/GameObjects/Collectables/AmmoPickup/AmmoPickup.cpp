@@ -42,12 +42,9 @@ void AmmoPickup::draw(sf::RenderTarget &target, sf::RenderStates states) const {
 
 void AmmoPickup::onPickup(Player *player) {
     if (!isCollected()) {
-        std::cout << "AmmoPickup::onPickup" << std::endl;
         if (player->canPickupAmmo()) {
             player->changeAmmo(ammo_amount);
             collect();
-        } else {
-            // Todo: Add an error here
         }
     }
 

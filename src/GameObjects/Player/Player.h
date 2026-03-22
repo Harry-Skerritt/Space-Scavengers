@@ -58,6 +58,7 @@ public:
     // Ship Parts
     int getShipParts() const { return collected_ship_parts; }
     void setShipParts(const int amount) { collected_ship_parts = amount; }
+    void changeShipParts(const int amount);
 
 protected:
     void draw(sf::RenderTarget& target, sf::RenderStates states) const override;

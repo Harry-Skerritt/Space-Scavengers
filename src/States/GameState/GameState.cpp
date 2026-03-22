@@ -325,7 +325,7 @@ void GameState::setupUI() {
     ));
     ship_part_qty.setFont(m_context->fonts->getFont("dream-mma"));
     ship_part_qty.setTextColour(sf::Color::White);
-    ship_part_qty.setIconTexture(m_context->textures->getTexture("collectable-oxygen"));
+    ship_part_qty.setIconTexture(m_context->textures->getTexture("collectable-ship-parts"));
     ship_part_qty.setTextSize(20);
     ship_part_qty.setSize({ 140.0f * ui_scale, 50.0f * ui_scale });
     ship_part_qty.setItemAmount(player.getShipParts());

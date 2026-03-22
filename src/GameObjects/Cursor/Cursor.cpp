@@ -14,9 +14,6 @@ Cursor::Cursor(SharedContext *context) : GameObject(context)
 
     cursor_registry[CursorState::POINT] = { "cursor-point", { 10.f, 10.f } };
     cursor_registry[CursorState::NOT_ALLOWED] = { "cursor-not-allowed", { 32.0f, 32.0f } };
-    cursor_registry[CursorState::PICKAXE] = { "cursor-pickaxe", { 18.0f, 18.0f } };
-    cursor_registry[CursorState::GRAB] = { "cursor-grab",{ 24.0f, 10.f } };
-
 }
 
 void Cursor::init() {
