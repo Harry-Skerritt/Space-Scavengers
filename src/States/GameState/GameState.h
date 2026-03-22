@@ -82,7 +82,7 @@ private:
 
     // Player
     Player player;
-    int enemy_bullet_damage = 15;
+    int enemy_bullet_damage = 10;
     int enemy_hit_damage = 5;
     int death_count = 0;
 
@@ -107,7 +107,7 @@ private:
     UIBar oxygen_bar;
     bool oxygen_low_colour = false;
     float oxygen_flash_timer = 0.0f;
-    float oxygen_depreciation_rate = 0.6f; // ~ 5 minutes
+    float oxygen_depreciation_rate = 1.2f; // ~ 2.5 minutes
     float no_oxygen_harm_amount = 20.0f;
     float oxygen_timer = 0.0f;
 

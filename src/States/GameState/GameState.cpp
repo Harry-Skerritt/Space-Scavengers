@@ -410,6 +410,7 @@ void GameState::handlePlayerDeath() {
         }
 
         death_count++;
+        player.clearWaypoints();
         m_context->state_manager->pushState(std::make_unique<GameOverState>(m_context));
     }
 }
