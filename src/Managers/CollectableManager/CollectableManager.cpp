@@ -118,6 +118,68 @@ void CollectableManager::destroyCollectable(int id) {
     }
 }
 
+void CollectableManager::fillSaveData(SaveData &data) const {
+    data.items.clear();
+    data.item_pool_size = getPoolSize();
+
+    for (const auto& item : m_collectable_pool) {
+        if (item.object && item.type != CollectableTypes::UNKNOWN) {
+            ItemSaveData item_data;
+            item_data.id = item.collectable_id;
+            item_data.item_type = Tools::collectableTypeToString(item.type);
+            item_data.grid_x = item.object->getGridPos().x;
+            item_data.grid_y = item.object->getGridPos().y;
+
+            data.items.push_back(item_data);
+        }
+    }
+    data.item_count = static_cast<int>(data.items.size());
+}
+
+
+void CollectableManager::loadFromSave(SaveData& data, SharedContext *context) {
+    clearPool();
+    setPoolSize(data.item_pool_size);
+    initialisePool(context);
+
+    if (context->debug_mode)
+        std::cout << "[CollectableManager] Loading " << data.items.size() << " items from save." << std::endl;
+
+    for (const auto& item_data : data.items) {
+        if (item_data.item_type == "oxygen_tank") {
+            if (context->debug_mode)
+                std::cout << "[CollectableManager] Spawning Oxygen Tank at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
+
+            summonCollectable(
+                CollectableTypes::OXYGEN,
+                {item_data.grid_x, item_data.grid_y},
+                context);
+        }
+        else if (item_data.item_type == "health_pack") {
+            if (context->debug_mode)
+                std::cout << "[CollectableManager] Spawning Health Pack at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
+
+            summonCollectable(
+            CollectableTypes::HEALTH,
+                {item_data.grid_x, item_data.grid_y},
+                 context);
+        }
+        else if (item_data.item_type == "ammo_pickup") {
+            if (context->debug_mode)
+                std::cout << "[CollectableManager] Spawning Ammo at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
+
+            summonCollectable(
+                CollectableTypes::AMMO,
+                {item_data.grid_x, item_data.grid_y},
+                context);
+        }
+        else {
+            if (context->debug_mode)
+                std::cerr << "[CollectableManager] Unknown item type in save: " << item_data.item_type << std::endl;
+        }
+    }
+}
+
 
 // --- Private ---
 int CollectableManager::getNextFreeID() const {

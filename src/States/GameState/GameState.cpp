@@ -31,7 +31,6 @@ GameState::GameState(SharedContext* context) :
     generator(&tilemap),
     notification_feed(m_context->fonts->getFont("space-ranger"))
 {
-
     main_tileset.setTexture(
         m_context->textures->getTexture("temp-moon-tileset"),{ 64, 64 });
 
@@ -63,8 +62,6 @@ GameState::GameState(SharedContext* context) :
         }
     } else {
         // IS NOT loading a save
-
-
         // World Generator
         generator.generateMap(m_world_interation_count);
         tilemap.initOccupancyMap();
@@ -93,20 +90,19 @@ GameState::GameState(SharedContext* context) :
         setupUI();
 
         // Create Initial Save
-        saveGame(); // Todo: Reinstate
+        saveGame();
     }
 }
 
 void GameState::update(float dt) {
-    // World
+    // --- World ---
     tilemap.updateOccupancyMap(m_context);
 
-    // Player
+    // --- Player ---
     player.update(dt);
 
-    // Camera
-    const auto window = m_context->window;
-    m_camera.updateMovement(window);
+    // --- Camera ---
+    m_camera.updateMovement(m_context->window);
 
     // --- Enemies ---
     m_context->enemy_manager->update(dt);
@@ -127,7 +123,6 @@ void GameState::update(float dt) {
 
     // --- UI ---
     updateUI(dt);
-
 }
 
 void GameState::render(sf::RenderWindow &window) {
@@ -140,27 +135,18 @@ void GameState::render(sf::RenderWindow &window) {
 
     // Collectables
     m_context->collectable_manager->render(&window);
+
     // Bullets
     for (auto& bullet : bullets) {
         window.draw(bullet);
-
-        sf::RectangleShape rect;
-        rect.setFillColor(sf::Color::Transparent);
-        rect.setPosition(bullet.getGlobalBounds().getPosition());
-        rect.setSize(bullet.getGlobalBounds().getSize());
-        rect.setOutlineColor(sf::Color::Black);
-        rect.setOutlineThickness(2.0f);
-        window.draw(rect);
     }
 
     // Enemies
     m_context->enemy_manager->render(&window);
 
-
     // UI
     sf::View ui_view(sf::FloatRect(0, 0, window.getSize().x, window.getSize().y));
     window.setView(ui_view);
-
     window.draw(pp_vignette);
     window.draw(player_hurt_effect);
     window.draw(oxygen_bar);
@@ -205,7 +191,6 @@ void GameState::loadSavedGame(const std::string &path) {
 
     auto data = loaded_data.value();
 
-
     // World
     m_context->tilemap_size = { data.tile_map_x, data.tile_map_y };
     tilemap.setWorldSize(m_context->tilemap_size);
@@ -229,108 +214,13 @@ void GameState::loadSavedGame(const std::string &path) {
     m_context->player = &player;
 
     // Items
-    m_context->collectable_manager->clearPool();
-    m_context->collectable_manager->setPoolSize(COLLECTABLE_POOL_SIZE);
-    m_context->collectable_manager->initialisePool(m_context);
-    std::cout << "[GameState] Loading " << data.items.size() << " items from save." << std::endl;
-
-    for (const auto& item_data : data.items) {
-        if (item_data.item_type == "oxygen_tank") {
-            std::cout << "[GameState] Spawning Oxygen Tank at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
-            m_context->collectable_manager->summonCollectable(
-                CollectableTypes::OXYGEN,
-                {item_data.grid_x, item_data.grid_y},
-                m_context);
-        }
-        else if (item_data.item_type == "health_pack") {
-            std::cout << "[GameState] Spawning Health Pack at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
-            m_context->collectable_manager->summonCollectable(
-            CollectableTypes::HEALTH,
-                {item_data.grid_x, item_data.grid_y},
-                 m_context);
-        }
-        else if (item_data.item_type == "ammo_pickup") {
-            std::cout << "[GameState] Spawning Ammo at " << item_data.grid_x << ", " << item_data.grid_y << std::endl;
-            m_context->collectable_manager->summonCollectable(
-                CollectableTypes::AMMO,
-                {item_data.grid_x, item_data.grid_y},
-                m_context);
-        }
-        else {
-            std::cerr << "[GameState] Unknown item type in save: " << item_data.item_type << std::endl;
-        }
-    }
+    m_context->collectable_manager->loadFromSave(data, m_context);
 
     // Enemies
-    m_context->enemy_manager->clearPool();
-    m_context->enemy_manager->setPoolSize(data.enemy_pool_size);
-    m_context->enemy_manager->initialisePool(m_context, &tilemap);
-    std::cout << "[GameState] Loading " << data.enemies.size() << " enemies from save." << std::endl;
-
-    for (const auto& enemy_data : data.enemies) {
-        if (enemy_data.enemy_type == "Alien") {
-            std::cout << "[GameState] Spawning Alien at " << enemy_data.grid_x << ", " << enemy_data.grid_y << std::endl;
-            m_context->enemy_manager->summonEnemy(
-                EnemyType::ALIEN,
-                { enemy_data.grid_x, enemy_data.grid_y },
-                &player, m_context, &tilemap);
-        }
-        else if (enemy_data.enemy_type == "Martian") {
-            std::cout << "[GameState] Spawning Martian at " << enemy_data.grid_x << ", " << enemy_data.grid_y << std::endl;
-            m_context->enemy_manager->summonEnemy(
-                EnemyType::MARTIAN,
-                { enemy_data.grid_x, enemy_data.grid_y },
-                &player, m_context, &tilemap);
-        }
-        else {
-            std::cerr << "[GameState] Unknown item type in save: " << enemy_data.enemy_type << std::endl;
-        }
-    }
+    m_context->enemy_manager->loadEnemiesFromSave(data, m_context);
 
     // Spawners
-    m_context->enemy_manager->clearSpawners();
-    auto spawners = m_context->enemy_manager->getSpawners();
-    spawners.reserve(data.spawners.size());
-    std::cout << "[GameState] Loading " << data.spawners.size() << " spawners from save." << std::endl;
-
-    for (const auto& spawner : data.spawners) {
-        if (spawner.enemy_type == "Alien") {
-            std::cout << "[GameState] Adding Alien spawner at " << spawner.grid_x << ", " << spawner.grid_y << std::endl;
-
-            EnemySpawner enemy_spawner;
-            enemy_spawner.spawner_id = spawner.id;
-            enemy_spawner.type = EnemyType::ALIEN;
-            enemy_spawner.spawner_active = spawner.is_active;
-            enemy_spawner.pos = { spawner.grid_x, spawner.grid_y };
-
-            enemy_spawner.spawn_chance = 0.15f;
-            enemy_spawner.spawner_radius = 6;
-            enemy_spawner.max_enemies_surrounding = 6;
-
-            m_context->tilemap->setTile(spawner.grid_x, spawner.grid_y, { 7, -1, false });
-            m_context->enemy_manager->addSpawner(enemy_spawner);
-        }
-        else if (spawner.enemy_type == "Martian") {
-            std::cout << "[GameState] Adding Martian spawner at " << spawner.grid_x << ", " << spawner.grid_y << std::endl;
-
-            EnemySpawner enemy_spawner;
-            enemy_spawner.spawner_id = spawner.id;
-            enemy_spawner.type = EnemyType::MARTIAN;
-            enemy_spawner.spawner_active = spawner.is_active;
-            enemy_spawner.pos = { spawner.grid_x, spawner.grid_y };
-
-            enemy_spawner.spawn_chance = 0.2f;
-            enemy_spawner.spawner_radius = 6;
-            enemy_spawner.max_enemies_surrounding = 6;
-
-            m_context->tilemap->setTile(spawner.grid_x, spawner.grid_y, { 7, -1, false });
-            m_context->enemy_manager->addSpawner(enemy_spawner);
-        }
-        else {
-            std::cerr << "[GameState] Unknown spawner type in save: " << spawner.enemy_type << std::endl;
-        }
-    }
-
+    m_context->enemy_manager->loadSpawnerFromSave(data, m_context);
 
     setupUI(); // Ensure it has saved values
 }
@@ -358,58 +248,13 @@ void GameState::fillSaveData(SaveData &data) const {
     data.death_count = death_count;
 
     // Items
-    data.items.clear();
-    data.item_pool_size = m_context->collectable_manager->getPoolSize();
-    const auto& item_pool = m_context->collectable_manager->getPool();
-
-    for (const auto& item : item_pool) {
-        if (item.object && item.type != CollectableTypes::UNKNOWN) {
-            ItemSaveData item_data;
-            item_data.id = item.collectable_id;
-            item_data.item_type = Tools::collectableTypeToString(item.type);
-            item_data.grid_x = item.object->getGridPos().x;
-            item_data.grid_y = item.object->getGridPos().y;
-
-            data.items.push_back(item_data);
-        }
-    }
-    data.item_count = static_cast<int>(data.items.size());
+    m_context->collectable_manager->fillSaveData(data);
 
     // Enemies
-    data.enemies.clear();
-    data.enemy_pool_size = m_context->enemy_manager->getPoolSize();
-    const auto& enemy_pool = m_context->enemy_manager->getPool();
-
-    for (const auto& enemy : enemy_pool) {
-        if (enemy.object && enemy.type != EnemyType::UNKNOWN) {
-            EnemySaveData enemy_data;
-            enemy_data.id = enemy.enemy_id;
-            enemy_data.enemy_type = Tools::enemyTypeToString(enemy.type);
-            enemy_data.grid_x = enemy.object->getGridPos().x;
-            enemy_data.grid_y = enemy.object->getGridPos().y;
-
-            data.enemies.push_back(enemy_data);
-        }
-    }
-    data.enemy_count = static_cast<int>(data.enemies.size());
+    m_context->enemy_manager->fillEnemySaveData(data);
 
     // Spawners
-    data.spawners.clear();
-    const auto& spawners = m_context->enemy_manager->getSpawners();
-
-    for (const auto& spawner : spawners) {
-        if (spawner.type != EnemyType::UNKNOWN) {
-            SpawnerSaveData spawner_data;
-            spawner_data.id = spawner.spawner_id;
-            spawner_data.enemy_type = Tools::enemyTypeToString(spawner.type);
-            spawner_data.is_active = spawner.spawner_active;
-            spawner_data.grid_x = spawner.pos.x;
-            spawner_data.grid_y = spawner.pos.y;
-
-            data.spawners.push_back(spawner_data);
-        }
-    }
-    data.spawner_count = static_cast<int>(data.spawners.size());
+    m_context->enemy_manager->fillSpawnerSaveData(data);
 }
 
 
@@ -435,22 +280,18 @@ void GameState::setupUI() {
     oxygen_bar.setOutlineColour(UIPalette::oxygen_outline_colour);
     oxygen_bar.setOutlineThickness(4.0f);
     oxygen_bar.setPosition(Tools::getPositionScaling(
-        *window,
-        { 0.0, 550.0f }
+        *window,{ 0.0, 550.0f }
     ));
     oxygen_bar.setSize({ 310.0f * ui_scale, 40.0f * ui_scale });
     oxygen_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
     oxygen_bar.setGradientColour(UIPalette::oxygen_fill_colour);
     oxygen_bar.setIconTexture(m_context->textures->getTexture("ui-oxygen-icon"));
 
-
-
     // Health Bar
     health_bar.setOutlineColour(UIPalette::health_outline_colour);
     health_bar.setOutlineThickness(4.0f);
     health_bar.setPosition(Tools::getPositionScaling(
-        *window,
-        { 0.0,  610.0f }
+        *window,{ 0.0,  610.0f }
     ));
     health_bar.setSize({ 280.0f * ui_scale, 40.0f * ui_scale });
     health_bar.setGradientTexture(m_context->textures->getTexture("ui-bar-gradient"));
@@ -458,11 +299,9 @@ void GameState::setupUI() {
     health_bar.setFillPercent(player.getHealthPercentage());
     health_bar.setIconTexture(m_context->textures->getTexture("ui-health-icon"));
 
-
     // Ammo Slot
     ammo_qty.setPosition(Tools::getPositionScaling(
-        *window,
-        { 0.0,  660.0f }
+        *window,{ 0.0,  660.0f }
     ));
     ammo_qty.setFont(m_context->fonts->getFont("dream-mma"));
     ammo_qty.setTextColour(sf::Color::White);
@@ -473,8 +312,7 @@ void GameState::setupUI() {
 
     // Ship Part
     ship_part_qty.setPosition(Tools::getPositionScaling(
-        *window,
-        { 150.0,  660.0f }
+        *window,{ 150.0,  660.0f }
     ));
     ship_part_qty.setFont(m_context->fonts->getFont("dream-mma"));
     ship_part_qty.setTextColour(sf::Color::White);
@@ -626,7 +464,6 @@ void GameState::updateBullets(float dt) {
                   [](const Bullet& b) { return b.isDead(); });
 }
 
-
 // --- Flags ---
 void GameState::handleRespawnFlag() {
     if (!m_context->respawn_requested) return;
@@ -668,8 +505,6 @@ void GameState::handlePlayerHurtFlags() {
     }
 }
 
-
-
 // --- Collectables ---
 void GameState::handleCollectables(float dt) {
     auto& collectables = m_context->collectable_manager->getPool();
@@ -698,8 +533,6 @@ void GameState::handleCollectables(float dt) {
         }
     }
 }
-
-
 
 // --- Event Handlers ---
 void GameState::handleResize(const float width, const float height) {

@@ -115,7 +115,63 @@ void EnemyManager::destroyEnemy(const int id) {
 	}
 }
 
-// Spawners
+
+// Saves
+void EnemyManager::fillEnemySaveData(SaveData &data) const {
+	data.enemies.clear();
+	data.enemy_pool_size = getPoolSize();
+
+	for (const auto& enemy : m_enemy_pool) {
+		if (enemy.object && enemy.type != EnemyType::UNKNOWN) {
+			EnemySaveData enemy_data;
+			enemy_data.id = enemy.enemy_id;
+			enemy_data.enemy_type = Tools::enemyTypeToString(enemy.type);
+			enemy_data.grid_x = enemy.object->getGridPos().x;
+			enemy_data.grid_y = enemy.object->getGridPos().y;
+
+			data.enemies.push_back(enemy_data);
+		}
+	}
+	data.enemy_count = static_cast<int>(data.enemies.size());
+}
+
+
+void EnemyManager::loadEnemiesFromSave(SaveData &data, SharedContext *context) {
+	clearPool();
+	setPoolSize(data.enemy_pool_size);
+	initialisePool(context, context->tilemap);
+
+	if (context->debug_mode)
+		std::cout << "[EnemyManager] Loading " << data.enemies.size() << " enemies from save." << std::endl;
+
+	for (const auto& enemy_data : data.enemies) {
+		if (enemy_data.enemy_type == "Alien") {
+			if (context->debug_mode)
+				std::cout << "[EnemyManager] Spawning Alien at " << enemy_data.grid_x << ", " << enemy_data.grid_y << std::endl;
+
+			summonEnemy(
+				EnemyType::ALIEN,
+				{ enemy_data.grid_x, enemy_data.grid_y },
+				context->player, context, context->tilemap);
+		}
+		else if (enemy_data.enemy_type == "Martian") {
+			if (context->debug_mode)
+				std::cout << "[EnemyManager] Spawning Martian at " << enemy_data.grid_x << ", " << enemy_data.grid_y << std::endl;
+
+			summonEnemy(
+				EnemyType::MARTIAN,
+				{ enemy_data.grid_x, enemy_data.grid_y },
+				context->player, context, context->tilemap);
+		}
+		else {
+			if (context->debug_mode)
+				std::cerr << "[EnemyManager] Unknown item type in save: " << enemy_data.enemy_type << std::endl;
+		}
+	}
+}
+
+
+// --- Spawners ---
 void EnemyManager::addSpawner(EnemySpawner spawner) {
 	if (spawner.spawner_id < 0) {
 		spawner.spawner_id = m_next_spawner_id++;
@@ -162,6 +218,80 @@ void EnemyManager::updateSpawners(SharedContext* context, float dt) {
 		}
 	}
 }
+
+// Saves
+void EnemyManager::fillSpawnerSaveData(SaveData &data) const {
+	data.spawners.clear();
+
+	for (const auto& spawner : m_enemy_spawners) {
+		if (spawner.type != EnemyType::UNKNOWN) {
+			SpawnerSaveData spawner_data;
+			spawner_data.id = spawner.spawner_id;
+			spawner_data.enemy_type = Tools::enemyTypeToString(spawner.type);
+			spawner_data.is_active = spawner.spawner_active;
+			spawner_data.grid_x = spawner.pos.x;
+			spawner_data.grid_y = spawner.pos.y;
+
+			data.spawners.push_back(spawner_data);
+		}
+	}
+
+	data.spawner_count = static_cast<int>(data.spawners.size());
+}
+
+void EnemyManager::loadSpawnerFromSave(SaveData &data, SharedContext *context) {
+	clearSpawners();
+	m_enemy_spawners.reserve(data.spawners.size());
+
+	if (context->debug_mode)
+		std::cout << "[EnemyManager] Loading " << data.spawners.size() << " spawners from save." << std::endl;
+
+	for (const auto& spawner : data.spawners) {
+		if (spawner.enemy_type == "Alien") {
+			if (context->debug_mode)
+				std::cout << "[EnemyManager] Adding Alien spawner at " << spawner.grid_x << ", " << spawner.grid_y << std::endl;
+
+			EnemySpawner enemy_spawner;
+			enemy_spawner.spawner_id = spawner.id;
+			enemy_spawner.type = EnemyType::ALIEN;
+			enemy_spawner.spawner_active = spawner.is_active;
+			enemy_spawner.pos = { spawner.grid_x, spawner.grid_y };
+
+			enemy_spawner.spawn_chance = 0.15f;
+			enemy_spawner.spawner_radius = 6;
+			enemy_spawner.max_enemies_surrounding = 6;
+
+			if (context->debug_mode)
+				context->tilemap->setTile(spawner.grid_x, spawner.grid_y, { 7, -1, false });
+
+			addSpawner(enemy_spawner);
+		}
+		else if (spawner.enemy_type == "Martian") {
+			if (context->debug_mode)
+				std::cout << "[EnemyManager] Adding Martian spawner at " << spawner.grid_x << ", " << spawner.grid_y << std::endl;
+
+			EnemySpawner enemy_spawner;
+			enemy_spawner.spawner_id = spawner.id;
+			enemy_spawner.type = EnemyType::MARTIAN;
+			enemy_spawner.spawner_active = spawner.is_active;
+			enemy_spawner.pos = { spawner.grid_x, spawner.grid_y };
+
+			enemy_spawner.spawn_chance = 0.2f;
+			enemy_spawner.spawner_radius = 6;
+			enemy_spawner.max_enemies_surrounding = 6;
+
+			if (context->debug_mode)
+				context->tilemap->setTile(spawner.grid_x, spawner.grid_y, { 7, -1, false });
+
+			addSpawner(enemy_spawner);
+		}
+		else {
+			if (context->debug_mode)
+				std::cerr << "[GameState] Unknown spawner type in save: " << spawner.enemy_type << std::endl;
+		}
+	}
+}
+
 
 
 

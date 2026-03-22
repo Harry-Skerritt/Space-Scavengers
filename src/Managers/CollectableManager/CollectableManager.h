@@ -8,6 +8,7 @@
 
 #include <SFML/Graphics.hpp>
 #include "CollectableData.h"
+#include "../SaveManager/SaveData.h"
 
 
 class CollectableManager {
@@ -28,6 +29,9 @@ public:
     // Collectables
     bool summonCollectable(CollectableTypes type, sf::Vector2i grid_pos, SharedContext* context);
     void destroyCollectable(int id);
+
+    void fillSaveData(SaveData& data) const;
+    void loadFromSave(SaveData& data, SharedContext* context);
 
 private:
     int getNextFreeID() const;

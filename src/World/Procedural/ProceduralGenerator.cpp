@@ -278,7 +278,8 @@ void ProceduralGenerator::placeEnemySpawners(SharedContext *context, const std::
 
             context->enemy_manager->addSpawner(spawner);
 
-            context->tilemap->setTile(x, y, { 7, -1, false });
+            if (context->debug_mode)
+               context->tilemap->setTile(x, y, { 7, -1, false });
          }
       }
    }

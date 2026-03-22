@@ -9,6 +9,7 @@
 #include "../../GameObjects/Base/GameObject.h"
 #include "EnemyData.h"
 #include "../../GameObjects/Player/Player.h"
+#include "../SaveManager/SaveData.h"
 
 class EnemyManager {
 // Funcs
@@ -30,11 +31,17 @@ public:
 	bool summonEnemy(EnemyType type, sf::Vector2i grid_pos, Player* player_target, SharedContext* context, TileMap* tile_map);
 	void destroyEnemy(int id);
 
+	void fillEnemySaveData(SaveData& data) const;
+	void loadEnemiesFromSave(SaveData& data, SharedContext* context);
+
 	// Spawners
 	void addSpawner(EnemySpawner spawner);
 	std::vector<EnemySpawner>& getSpawners() { return m_enemy_spawners; }
 	void updateSpawners(SharedContext* context, float dt);
 	void clearSpawners() { m_enemy_spawners.clear(); }
+
+	void fillSpawnerSaveData(SaveData& data) const;
+	void loadSpawnerFromSave(SaveData& data, SharedContext* context);
 
 private:
 	int getNextFreeID() const;
