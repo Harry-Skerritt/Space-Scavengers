@@ -458,7 +458,6 @@ void GameState::updateBullets(float dt) {
         for (auto& enemy : enemy_pool) {
             if (enemy.type == EnemyType::UNKNOWN) continue;
 
-            // bullet.getGlobalBounds().contains(enemy.object->getSpritePos())
             if (bullet.getGlobalBounds().intersects(enemy.object->getGlobalBounds())) {
                 enemy.object->enemyHit(-bullet_damage);
                 bullet.setDead();
