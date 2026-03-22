@@ -53,6 +53,7 @@ void EnemyObject::move(float dt) {
     else {
         if (state != EnemyState::IDLE) {
             state = EnemyState::IDLE;
+            setEnemySpawn(m_grid_pos);
             current_path.clear();
         }
     }
@@ -75,10 +76,9 @@ void EnemyObject::move(float dt) {
             m_idle_timer -= dt;
             if (current_path.empty() && m_idle_timer <= 0) {
                 const sf::Vector2i idle_target = spawn_pos + sf::Vector2i((rand() % 5) - 2, (rand() % 5) - 2);
-                std::cout << "Idle Target: " << idle_target.x << ", " << idle_target.y << std::endl;
                 current_path = pathfinding.findPath(m_grid_pos, idle_target);
                 current_target_index = 0;
-                m_idle_timer = 3.0;
+                m_idle_timer = 1.5;
             }
             break;
     }

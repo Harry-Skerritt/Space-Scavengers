@@ -68,6 +68,7 @@ std::vector<EnemyData>& EnemyManager::getPool() {
 bool EnemyManager::summonEnemy(const EnemyType type, const sf::Vector2i grid_pos, Player* player_target, SharedContext* context, TileMap* tile_map) {
 	if (m_next_free_id != -1) {
 		auto& enemy = m_enemy_pool.at(m_next_free_id);
+		int curr_id = enemy.enemy_id;
 		enemy.pos = grid_pos;
 		enemy.type = type;
 
@@ -78,8 +79,12 @@ bool EnemyManager::summonEnemy(const EnemyType type, const sf::Vector2i grid_pos
 			std::cerr << "[EnemyManager] Unknown Enemy type" << std::endl;
 		}
 
-		enemy.object->setGridPos(grid_pos);
-		enemy.object->setMovementTarget(player_target);
+		if (enemy.object) {
+			enemy.object->setGridPos(grid_pos);
+			enemy.object->setEnemySpawn(grid_pos);
+			enemy.object->setMovementTarget(player_target);
+			enemy.object->setEnemyID(curr_id);
+		}
 
 		std::cout << "[EnemyManager] Enemy successfully summoned with ID: " << enemy.enemy_id << " and type: " << Tools::enemyTypeToString(enemy.type) << std::endl;
 

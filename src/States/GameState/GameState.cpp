@@ -608,7 +608,7 @@ void GameState::handleKey(sf::Keyboard::Key key, float dt) {
     }
 
     if (key == sf::Keyboard::S) {
-        auto pos = player.getGridPos() + sf::Vector2i(2, 2);
+        auto pos = player.getGridPos() + sf::Vector2i(20, 20);
         m_context->enemy_manager->summonEnemy(EnemyType::ALIEN, pos, &player, m_context, &tilemap);
     }
 

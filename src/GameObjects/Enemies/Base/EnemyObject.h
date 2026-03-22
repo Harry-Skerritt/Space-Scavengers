@@ -39,6 +39,7 @@ public:
     EnemyState getEnemyState() const { return state; };
     void setAttackRange(const float range) { m_attack_range = range; }
     void setDetectionRange(const float range) { detection_range = range; }
+    void setEnemySpawn(sf::Vector2i pos) { spawn_pos = pos;}
 
     virtual void attack();
 
