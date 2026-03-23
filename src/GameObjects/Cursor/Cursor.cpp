@@ -49,6 +49,11 @@ void Cursor::updateCursorTexture() {
     // Texture
     auto [texture_name, offset] = cursor_registry.find(m_context->cursor_state)->second;
     const auto texture = m_context->textures->getTexture(texture_name);
+
+    if (texture == nullptr) {
+        std::cerr << "[Cursor] Texture is null" << std::endl;
+        return;
+    }
     m_sprite.setTexture(*texture);
 
     // Origin
